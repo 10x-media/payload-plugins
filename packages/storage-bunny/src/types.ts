@@ -24,7 +24,7 @@ export type StorageRegion =
 export type BunnyZoneOptions = {
 	/** Storage zone name. */
 	zoneName: string
-	/** Storage zone password (FTP and API access), not the account API key. */
+	/** Storage zone password (Access > API / HTTP > Password), not the read-only password or the account API key. */
 	apiKey: string
 	/** Pull zone hostname, such as `my-zone.b-cdn.net`. A protocol and trailing slash are stripped. */
 	hostname: string
