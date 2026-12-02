@@ -91,8 +91,11 @@ const adminThumbnailFor =
 type AdminThumbnail = (args: { doc: Record<string, unknown> }) => null | string
 
 /**
- * A Stream video's thumbnail is Bunny's `thumbnail.jpg`. Other files keep the configured
- * thumbnail, or their own URL when they are images.
+ * A Stream video's thumbnail is Bunny's `thumbnail.jpg`, signed when the library uses token
+ * authentication. Payload builds `thumbnailURL` only for a reader who passed read access, so an
+ * access-controlled collection needs no redirect here: the signed URL reaches the same readers the
+ * playlist redirect does. Other files keep the configured thumbnail, or their own URL when they
+ * are images.
  */
 const streamThumbnailFor =
 	(
@@ -102,7 +105,7 @@ const streamThumbnailFor =
 	): AdminThumbnail =>
 	({ doc }) => {
 		const videoId = videoIdOf(doc)
-		if (videoId && instance.library && collection.disablePayloadAccessControl) {
+		if (videoId && instance.library) {
 			return streamFileUrl({
 				library: instance.library,
 				videoId,
@@ -110,9 +113,6 @@ const streamThumbnailFor =
 				expiresIn: streamExpiresIn(collection),
 				now: Date.now(),
 			})
-		}
-		if (videoId) {
-			return null
 		}
 		if (fallback) {
 			return fallback({ doc })

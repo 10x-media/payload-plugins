@@ -197,6 +197,16 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 				)
 			)
 		})
+
+		it('signs the thumbnail of an access-controlled video for a reader of the document', async () => {
+			const doc = await create('private-videos', videoFile('private-thumb.mp4'))
+			expect(doc.url).toMatch(/^\/api\/private-videos\/file\//)
+			expect(doc.thumbnailURL).toMatch(
+				new RegExp(
+					`^https://vz-abc\\.b-cdn\\.net/bcdn_token=[^/]+/${doc.bunny?.videoId}/thumbnail\\.jpg$`
+				)
+			)
+		})
 	})
 
 	describe('replacing', () => {
