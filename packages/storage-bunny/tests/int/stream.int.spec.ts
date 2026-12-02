@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
 import { handleEndpoints, type PayloadRequest } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -33,6 +34,7 @@ const textFile = (name: string) => ({
 })
 
 const LIBRARY = { libraryId: 42, apiKey: 'library-key', hostname: 'vz-abc.b-cdn.net' }
+const WEBHOOK_SECRET = 'read-only-key'
 
 type StreamDoc = {
 	id: number | string
@@ -58,7 +60,11 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 				storage: [
 					bunnyStorage({
 						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
-						stream: { ...LIBRARY, tokenSecurityKey: 'stream-token-key' },
+						stream: {
+							...LIBRARY,
+							tokenSecurityKey: 'stream-token-key',
+							webhookSecret: WEBHOOK_SECRET,
+						},
 						collections: {
 							videos: { disablePayloadAccessControl: true, stream: true },
 							'private-videos': { stream: true },
@@ -225,6 +231,84 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 
 			expect(updated.bunny?.videoId).not.toBe(doc.bunny?.videoId)
 			expect(bunny.videos.has(`42/${doc.bunny?.videoId}`)).toBe(true)
+		})
+	})
+
+	describe('status webhook', () => {
+		const webhook = (event: Record<string, unknown>, secret = WEBHOOK_SECRET) => {
+			const body = JSON.stringify(event)
+			return handleEndpoints({
+				config: booted.payload.config,
+				payloadInstanceCacheKey: booted.cacheKey,
+				request: new Request('http://localhost:3000/api/bunny-storage/stream/webhook', {
+					method: 'POST',
+					body,
+					headers: {
+						'Content-Type': 'application/json',
+						'X-BunnyStream-Signature-Version': 'v1',
+						'X-BunnyStream-Signature-Algorithm': 'hmac-sha256',
+						'X-BunnyStream-Signature': createHmac('sha256', secret).update(body).digest('hex'),
+					},
+				}),
+			})
+		}
+
+		const read = async (collection: string, id: number | string) =>
+			(await booted.payload.findByID({
+				collection,
+				id,
+				overrideAccess: true,
+			})) as unknown as StreamDoc & { updatedAt: string }
+
+		it('refuses an event signed with another key', async () => {
+			const doc = await create('videos', videoFile('unsigned.mp4'))
+			const response = await webhook(
+				{ VideoLibraryId: 42, VideoGuid: doc.bunny?.videoId, Status: 3 },
+				'someone-else'
+			)
+			expect(response.status).toBe(401)
+			expect((await read('videos', doc.id)).bunny?.status).toBe('processing')
+		})
+
+		it('records a finished video without touching updatedAt', async () => {
+			const doc = await create('videos', videoFile('finished.mp4'))
+			const before = await read('videos', doc.id)
+			const response = await webhook({
+				VideoLibraryId: 42,
+				VideoGuid: doc.bunny?.videoId,
+				Status: 3,
+			})
+			expect(response.status).toBe(200)
+			const after = await read('videos', doc.id)
+			expect(after.bunny?.status).toBe('ready')
+			expect(after.updatedAt).toBe(before.updatedAt)
+		})
+
+		it('keeps an outcome when a late processing event arrives', async () => {
+			const doc = await create('videos', videoFile('late.mp4'))
+			await webhook({ VideoLibraryId: 42, VideoGuid: doc.bunny?.videoId, Status: 5 })
+			await webhook({ VideoLibraryId: 42, VideoGuid: doc.bunny?.videoId, Status: 1 })
+			expect((await read('videos', doc.id)).bunny?.status).toBe('failed')
+		})
+
+		it('asks Bunny to retry when no document records the video yet', async () => {
+			const response = await webhook({ VideoLibraryId: 42, VideoGuid: 'not-saved-yet', Status: 3 })
+			expect(response.status).toBe(503)
+		})
+
+		it('writes the status into the versions that record the video', async () => {
+			const doc = await create('versioned-videos', videoFile('versioned.mp4'))
+			await webhook({ VideoLibraryId: 42, VideoGuid: doc.bunny?.videoId, Status: 3 })
+			const versions = await booted.payload.findVersions({
+				collection: 'versioned-videos',
+				where: { parent: { equals: doc.id } },
+				overrideAccess: true,
+			})
+			const statuses = versions.docs.map(
+				(row) => (row.version as unknown as StreamDoc).bunny?.status
+			)
+			expect(statuses.length).toBeGreaterThan(0)
+			expect(new Set(statuses)).toEqual(new Set(['ready']))
 		})
 	})
 

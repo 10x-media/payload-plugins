@@ -18,6 +18,7 @@ import { registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
 import { streamFileUrl, videoIdOf } from './stream/urls'
+import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
 import type { BunnyStorageOptions } from './types'
 
 /** Collection options with no adapter, so a disabled instance keeps the same schema. */
@@ -173,6 +174,21 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 	}),
 })
 
+/** Registers the Stream status webhook once, for the first instance whose library signs it. */
+const withWebhook = (config: Config, instance: NormalizedInstance): Config => {
+	const registered = config.endpoints?.some((endpoint) => endpoint.path === WEBHOOK_PATH)
+	if (!instance.library?.webhookSecret || registered) {
+		return config
+	}
+	return {
+		...config,
+		endpoints: [
+			...(config.endpoints ?? []),
+			{ path: WEBHOOK_PATH, method: 'post', handler: webhookHandler },
+		],
+	}
+}
+
 /**
  * Bunny.net storage adapter for Payload 4, passed to `storage: [...]`. One call serves one
  * storage zone; add another call for another zone.
@@ -195,7 +211,7 @@ export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 		assertCollectionsExist(instance, incomingConfig)
 		const { config } = registerInstance(incomingConfig, instance)
 		return cloudStoragePlugin({ collections: withAdapter(instance) })(
-			prepareCollections(config, instance)
+			withWebhook(prepareCollections(config, instance), instance)
 		)
 	},
 })

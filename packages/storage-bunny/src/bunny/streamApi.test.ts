@@ -161,6 +161,7 @@ describe('video states', () => {
 
 	it('maps webhook statuses, which use other codes', () => {
 		expect(webhookVideoStateOf(3)).toBe('ready')
+		expect(webhookVideoStateOf(4)).toBe('ready')
 		expect(webhookVideoStateOf(5)).toBe('failed')
 		expect(webhookVideoStateOf(8)).toBe('failed')
 		expect(webhookVideoStateOf(1)).toBe('processing')

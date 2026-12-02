@@ -84,14 +84,17 @@ const WEBHOOK_STATES: Partial<Record<number, VideoState>> = {
 	1: 'processing',
 	2: 'processing',
 	3: 'ready',
-	4: 'processing',
+	4: 'ready',
 	5: 'failed',
 	6: 'processing',
 	7: 'processing',
 	8: 'failed',
 }
 
-/** Bunny's webhook statuses, which number the steps differently from the API. */
+/**
+ * Bunny's webhook statuses, which number the steps differently from the API. 4 (a resolution
+ * finished) first arrives when the video becomes playable; 8 is a failed presigned upload.
+ */
 export const webhookVideoStateOf = (status: number): VideoState | undefined =>
 	WEBHOOK_STATES[status]
 
