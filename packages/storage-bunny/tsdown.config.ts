@@ -6,5 +6,6 @@ export default definePluginBuild({
 		'exports/types': 'src/exports/types.ts',
 		'exports/client': 'src/exports/client.ts',
 		'exports/i18n': 'src/exports/i18n.ts',
+		'exports/shared': 'src/exports/shared.ts',
 	},
 })
