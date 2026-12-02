@@ -478,10 +478,10 @@ const withNewIdentity = (live: unknown): unknown => {
  *
  * - `initialValue` is taken from the live state, not the snapshot, so Payload's
  *   modified/"leave without saving" detection stays truthful after save cycles.
- * - Changed fields get `isModified: true`, which stops a stale in-flight
- *   autosave response from overwriting the restored value during the server
- *   form-state merge (local modified fields win in `mergeServerFormState`).
- * - Changed rich text fields additionally get a *new* `initialValue` reference:
+ * - A stale in-flight autosave response cannot overwrite the restored value:
+ *   dispatching a REPLACE_STATE that changes form data advances Payload's form
+ *   revision, and Payload drops responses from older revisions.
+ * - Changed rich text fields get a *new* `initialValue` reference:
  *   the mounted Lexical editor only re-initializes from the form value when the
  *   initialValue reference changes (see @payloadcms/richtext-lexical Field.tsx).
  */
@@ -498,11 +498,8 @@ export const buildRestoreState = (
 		const changed = !cur || !deepEqual(snapComparable, extractComparableField(cur))
 		const restored: FormState[string] = { ...snapField }
 		if (cur) restored.initialValue = cur.initialValue
-		if (changed) {
-			restored.isModified = true
-			if (isLexicalValue(snapField.value) || isLexicalValue(cur?.value)) {
-				restored.initialValue = withNewIdentity(cur?.initialValue)
-			}
+		if (changed && (isLexicalValue(snapField.value) || isLexicalValue(cur?.value))) {
+			restored.initialValue = withNewIdentity(cur?.initialValue)
 		}
 		out[path] = restored
 	}

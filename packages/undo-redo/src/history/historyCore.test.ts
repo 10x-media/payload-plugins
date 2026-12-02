@@ -172,16 +172,15 @@ describe('buildRestoreState', () => {
 		const restored = buildRestoreState(entryAt(history, 0), current)
 		expect(restored.title?.value).toBe('old')
 		expect(restored.title?.initialValue).toBe('saved-new')
-		expect(restored.title?.isModified).toBe(true)
 	})
 
-	it('does not flag unchanged fields as modified', () => {
+	it('leaves stale-response protection to Payload and sets no isModified flag', () => {
 		const history = createHistory()
 		pushSnapshot(history, { subtitle: textField('same'), title: textField('old') })
 		const current: FormState = { subtitle: textField('same'), title: textField('new') }
 		const restored = buildRestoreState(entryAt(history, 0), current)
-		expect(restored.title?.isModified).toBe(true)
-		expect(restored.subtitle?.isModified).toBeUndefined()
+		expect(restored.title).not.toHaveProperty('isModified')
+		expect(restored.subtitle).not.toHaveProperty('isModified')
 	})
 
 	it('drops fields that only exist in the live state (redo of a row deletion)', () => {
@@ -278,8 +277,6 @@ describe('buildRestoreState', () => {
 		const restored = buildRestoreState(entryAt(history, 0), current)
 		expect(restored.items?.rows).toHaveLength(2)
 		expect(restored['items.1.ean']?.value).toBe('222')
-		expect(restored['items.1.ean']?.isModified).toBe(true)
-		expect(restored.items?.isModified).toBe(true)
 	})
 })
 
