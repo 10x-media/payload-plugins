@@ -36,6 +36,9 @@ catalogs:
     '@payloadcms/tanstack-start':
       specifier: 4.0.0-beta.12
       version: 4.0.0-beta.12
+    '@payloadcms/transformer-sharp':
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/translations':
       specifier: 4.0.0-beta.12
       version: 4.0.0-beta.12
@@ -3483,6 +3486,9 @@ importers:
       '@payloadcms/plugin-cloud-storage':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/transformer-sharp':
+        specifier: 'catalog:'
+        version: 4.0.0-beta.12(@types/node@24.19.2)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
@@ -5862,6 +5868,12 @@ packages:
         optional: true
       vite:
         optional: true
+
+  '@payloadcms/transformer-sharp@4.0.0-beta.12':
+    resolution: {integrity: sha512-VAQ61yxxIlzUkjeJnhMN7PJlRocjujGP8fiqD01EJ+IYX8W6uaUkGaZnck8Ar1bBC8Gq1ywxBSrg+nSrTzd3yA==}
+    engines: {node: ^24.22.3 || >=26.13.1}
+    peerDependencies:
+      payload: 4.0.0-beta.12
 
   '@payloadcms/translations@4.0.0-beta.12':
     resolution: {integrity: sha512-vllWIHcUoNZzd1i6ctMFbKktc2+9MDUMNLoNB1HkRKHEcW/zzRP4trD+ZFjfKwhX3MHrRIHeAskvvZRPcRfYgA==}
@@ -12917,8 +12929,7 @@ snapshots:
     dependencies:
       hono: 4.12.25
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.5':
     optionalDependencies:
@@ -13876,6 +13887,13 @@ snapshots:
       - monaco-editor
       - supports-color
       - typescript
+
+  '@payloadcms/transformer-sharp@4.0.0-beta.12(@types/node@24.19.2)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))':
+    dependencies:
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
+      sharp: 0.35.5(@types/node@24.19.2)
+    transitivePeerDependencies:
+      - '@types/node'
 
   '@payloadcms/translations@4.0.0-beta.12':
     dependencies:
@@ -19290,7 +19308,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 24.19.2
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:

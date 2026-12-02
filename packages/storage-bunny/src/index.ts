@@ -36,19 +36,34 @@ const withAdapter = (instance: NormalizedInstance): Record<string, CollectionOpt
 	return collections
 }
 
-const disableLocalStorage = (config: Config, slugs: Set<string>): Config => ({
+/** Thumbnail from the configured variant's URL, falling back to the file's own URL. */
+const adminThumbnailFor =
+	(sizeName: string) =>
+	({ doc }: { doc: Record<string, unknown> }): null | string => {
+		const variants = doc.variants as Record<string, { url?: null | string } | undefined> | undefined
+		const url = variants?.[sizeName]?.url ?? doc.url
+		return typeof url === 'string' ? url : null
+	}
+
+/** Turns off local storage on the instance's collections and wires their admin thumbnails. */
+const prepareCollections = (config: Config, instance: NormalizedInstance): Config => ({
 	...config,
-	collections: (config.collections ?? []).map((collection) =>
-		slugs.has(collection.slug)
-			? {
-					...collection,
-					upload: {
-						...(typeof collection.upload === 'object' ? collection.upload : {}),
-						disableLocalStorage: true,
-					},
-				}
-			: collection
-	),
+	collections: (config.collections ?? []).map((collection) => {
+		const options = instance.collections.get(collection.slug)
+		if (!options) {
+			return collection
+		}
+		return {
+			...collection,
+			upload: {
+				...(typeof collection.upload === 'object' ? collection.upload : {}),
+				disableLocalStorage: true,
+				...(options.thumbnail
+					? { adminThumbnail: adminThumbnailFor(options.thumbnail.sizeName) }
+					: {}),
+			},
+		}
+	}),
 })
 
 /**
@@ -73,7 +88,7 @@ export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 		assertCollectionsExist(instance, incomingConfig)
 		const { config } = registerInstance(incomingConfig, instance)
 		return cloudStoragePlugin({ collections: withAdapter(instance) })(
-			disableLocalStorage(config, new Set(instance.collections.keys()))
+			prepareCollections(config, instance)
 		)
 	},
 })

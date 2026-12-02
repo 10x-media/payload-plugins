@@ -7,6 +7,7 @@ import type { PayloadRequest } from 'payload'
 import { purgeCdnUrl } from '../bunny/purge'
 import { encodeKey, type StorageApi } from '../bunny/storageApi'
 import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
+import { createGenerateURL } from './generateURL'
 
 type CreateBunnyAdapterArgs = {
 	instance: NormalizedInstance
@@ -54,6 +55,7 @@ export const createBunnyAdapter =
 		return {
 			name: 'bunny',
 			supportsTempFiles: true,
+			generateURL: createGenerateURL({ instance, collection }),
 			handleUpload: async ({ data, file, storageFilePath }) => {
 				const { body, contentLength } = await bodyOf(file)
 				await api.put(storageFilePath, body, { contentType: file.mimeType, contentLength })

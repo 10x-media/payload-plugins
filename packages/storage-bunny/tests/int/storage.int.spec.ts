@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
+import { sharpTransformer } from '@payloadcms/transformer-sharp'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { bunnyStorage } from '../../src/index'
@@ -16,7 +17,14 @@ afterAll(() => bunny.server.close())
 const collections = [
 	{ slug: 'media', upload: true, fields: [] },
 	{ slug: 'private-files', upload: true, fields: [] },
+	{ slug: 'images', upload: true, fields: [] },
 ]
+
+/** An 8x8 RGB PNG, so the sharp transformer can make a real variant. */
+const PNG_8X8 = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAaUlEQVR4nAXBgQAAAAgDwZGMJJJIIokkkgl9d0LCokSLEStORELGpkybMWvOxEKFiyq6mGKLK1JCjZtquplmm2vSQoOHGnqYYYcbMkKLl1p6mWWXW7JCh486+phjjztyQsGhQocJGy4kD0MvdEGxwD80AAAAAElFTkSuQmCC',
+	'base64'
+)
 
 const pngFile = (name: string) => ({
 	data: Buffer.from('png'),
@@ -40,13 +48,23 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 					bunnyStorage({
 						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
 						accountApiKey: 'account-key',
-						collections: { media: { purge: true } },
+						collections: {
+							media: { purge: true },
+							images: { disablePayloadAccessControl: true, thumbnail: { sizeName: 'thumbnail' } },
+						},
 					}),
 					bunnyStorage({
 						storage: { zoneName: 'zone-b', apiKey: 'key-b', hostname: 'cdn-b.example.com' },
 						collections: { 'private-files': { prefix: 'private' } },
 					}),
 				],
+				upload: {
+					transformers: [
+						sharpTransformer({
+							collections: { images: { variants: [{ name: 'thumbnail', width: 4 }] } },
+						}),
+					],
+				},
 			},
 		})
 	})
@@ -103,6 +121,25 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 		expect(purged.startsWith('https://cdn-a.example.com/')).toBe(true)
 		expect(purged.endsWith('/purge%20me.png*')).toBe(true)
 		expect(purge?.headers.get('AccessKey')).toBe('account-key')
+	})
+
+	it('points url at the CDN when the CDN serves the collection', async () => {
+		const created = await booted.payload.create({
+			collection: 'images',
+			data: {},
+			overrideAccess: true,
+			file: { data: PNG_8X8, mimetype: 'image/png', name: 'photo.png', size: PNG_8X8.length },
+		})
+		const doc = await booted.payload.findByID({
+			collection: 'images',
+			id: created.id,
+			overrideAccess: true,
+		})
+		expect(doc.url).toMatch(/^https:\/\/cdn-a\.example\.com\/[^/]+\/photo\.png$/)
+		const thumbnailUrl = doc.variants?.thumbnail?.url
+		expect(thumbnailUrl).toMatch(/^https:\/\/cdn-a\.example\.com\/.+\.png$/)
+		expect(doc.thumbnailURL).toBe(thumbnailUrl)
+		expect(puts()).toHaveLength(2)
 	})
 
 	it('streams a file Payload left in a temp file', async () => {

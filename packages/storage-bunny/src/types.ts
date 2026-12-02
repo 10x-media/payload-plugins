@@ -37,7 +37,11 @@ export type BunnyZoneOptions = {
 export type SignedUrlsOptions = {
 	/** Lifetime of a signed URL in seconds. @default 7200 */
 	expiresIn?: number
-	/** Decide per file whether to sign. Every file is signed when omitted. */
+	/**
+	 * Decide per file whether Payload's file route redirects to a signed URL. Every file is signed
+	 * when omitted. URLs stored for a `disablePayloadAccessControl` collection are always signed,
+	 * since they are built without a request.
+	 */
 	shouldUseSignedURL?: (args: {
 		collection: CollectionConfig
 		filename: string

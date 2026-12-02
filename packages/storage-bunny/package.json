@@ -93,6 +93,7 @@
 		"@payloadcms/db-mongodb": "catalog:",
 		"@payloadcms/db-postgres": "catalog:",
 		"@payloadcms/plugin-cloud-storage": "catalog:",
+		"@payloadcms/transformer-sharp": "catalog:",
 		"@payloadcms/ui": "catalog:",
 		"@playwright/test": "catalog:",
 		"@types/node": "catalog:",
