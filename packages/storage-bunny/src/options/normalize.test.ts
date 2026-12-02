@@ -33,6 +33,7 @@ describe('normalizeOptions', () => {
 			apiKey: API_KEY,
 			hostname: 'cdn.example.com',
 			region: 'de',
+			s3: false,
 		})
 	})
 
@@ -134,12 +135,42 @@ describe('normalizeOptions with a Stream library', () => {
 		})
 	})
 
-	it('rejects client uploads on a collection that does not stream', () => {
+	it('rejects client uploads on a collection that neither streams nor has an S3 zone', () => {
 		const error = errorOf(() =>
 			normalizeOptions(base({ stream: library, collections: { media: { clientUploads: true } } }))
 		)
 		expect(error.message).toBe(
-			'[@10x-media/storage-bunny] collections.media.clientUploads needs stream: only Stream collections upload from the browser'
+			'[@10x-media/storage-bunny] collections.media.clientUploads needs storage.s3 (a zone created with S3 compatibility) or stream'
+		)
+	})
+
+	it('allows client uploads on a zone with S3', () => {
+		const instance = normalizeOptions(
+			base({
+				storage: { zoneName: 'zone', apiKey: API_KEY, hostname: 'cdn.example.com', s3: true },
+				collections: { media: { clientUploads: true } },
+			})
+		)
+		expect(instance.zone.s3).toBe(true)
+		expect(instance.collections.get('media')?.clientUploads).toBe(true)
+	})
+
+	it('rejects S3 in a region without it', () => {
+		const error = errorOf(() =>
+			normalizeOptions(
+				base({
+					storage: {
+						zoneName: 'zone',
+						apiKey: API_KEY,
+						hostname: 'cdn.example.com',
+						region: 'br',
+						s3: true,
+					},
+				})
+			)
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] storage.s3 is not available in region "br"; Bunny offers S3 in de, ny, sg, uk, se, la, jh, syd'
 		)
 	})
 

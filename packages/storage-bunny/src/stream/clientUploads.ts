@@ -1,6 +1,7 @@
 import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
 import type { GenerateUploadInstructions, PayloadHandler } from 'payload'
 
+import type { S3Api } from '../bunny/s3Api'
 import type { StorageApi } from '../bunny/storageApi'
 import { type StreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedLibrary } from '../options/normalize'
@@ -14,34 +15,39 @@ import { matchesMimeType } from './urls'
 const TUS_TTL_SECONDS = 24 * 60 * 60
 /** How long a browser has to send a file through the relay endpoint. */
 const RELAY_TTL_SECONDS = 60 * 60
+/** How long a presigned S3 PUT can be started. */
+const PUT_TTL_SECONDS = 60 * 60
+
+type StreamTarget = {
+	library: NormalizedLibrary
+	streamApi: StreamApi
+	pointers: Pointers
+}
 
 type ClientUploadsArgs = {
 	collection: NormalizedCollection
-	library: NormalizedLibrary
-	streamApi: StreamApi
 	api: StorageApi
-	pointers: Pointers
+	/** The zone's S3 API, when it was created with S3. */
+	s3?: S3Api
+	/** The collection's Stream library, when it streams. */
+	stream?: StreamTarget
 	/** Clock in milliseconds, for tests. */
 	now?: () => number
 }
 
 /**
- * Upload instructions for a Stream collection. A video gets a Stream video, a TUS upload the
- * browser sends it to, and a pointer at its key; the receipt signs the video's id. Any other file
- * gets a short-lived token for the plugin's relay endpoint, which streams it to Storage. Payload
- * checks access and the file's type and size before calling this.
+ * Upload instructions for browser uploads. A video in a Stream collection gets a Stream video, a
+ * TUS upload the browser sends it to, and a pointer at its key; the receipt signs the video's id.
+ * Any other file gets a presigned S3 PUT when the zone has S3, or else a short-lived token for the
+ * plugin's relay endpoint, which streams it to Storage. Payload checks access and the file's type
+ * and size before calling this.
  */
 export const createGenerateUploadInstructions =
-	({
-		collection,
-		library,
-		streamApi,
-		pointers,
-		now = Date.now,
-	}: ClientUploadsArgs): GenerateUploadInstructions =>
+	({ collection, s3, stream, now = Date.now }: ClientUploadsArgs): GenerateUploadInstructions =>
 	async ({ collectionSlug, docPrefix, filename, filesize, mimeType, req }) => {
 		const nowSeconds = Math.floor(now() / 1000)
-		const isVideo = collection.stream && matchesMimeType(mimeType, collection.stream.mimeTypes)
+		const isVideo =
+			stream && collection.stream && matchesMimeType(mimeType, collection.stream.mimeTypes)
 		if (!isVideo) {
 			const { sanitizedFilename, storageFilePath, uploadReference } = await resolveSignedURLKey({
 				collectionPrefix: collection.prefix ?? '',
@@ -50,6 +56,16 @@ export const createGenerateUploadInstructions =
 				filename,
 				req,
 			})
+			const file = { filename: sanitizedFilename, mimeType, size: filesize, uploadReference }
+			if (s3) {
+				const { url, headers } = s3.presignPut({
+					key: storageFilePath,
+					contentType: mimeType,
+					contentLength: filesize,
+					expiresIn: PUT_TTL_SECONDS,
+				})
+				return { type: 'http', file, request: { method: 'PUT', url, headers } }
+			}
 			const token = createRelayToken(req.payload.secret, {
 				collection: collectionSlug,
 				key: storageFilePath,
@@ -58,14 +74,10 @@ export const createGenerateUploadInstructions =
 				expiresAt: nowSeconds + RELAY_TTL_SECONDS,
 			})
 			const data: UploadDispatchData = { kind: 'relay', token }
-			return {
-				type: 'dispatch',
-				name: UPLOAD_DISPATCH_NAME,
-				data,
-				file: { filename: sanitizedFilename, mimeType, size: filesize, uploadReference },
-			}
+			return { type: 'dispatch', name: UPLOAD_DISPATCH_NAME, data, file }
 		}
 
+		const { library, streamApi, pointers } = stream
 		const videoId = await streamApi.createVideo(filename)
 		try {
 			const { sanitizedFilename, storageFilePath, uploadReference } = await resolveSignedURLKey({

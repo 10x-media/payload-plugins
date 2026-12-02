@@ -12,6 +12,7 @@ const zone = (region: NormalizedZone['region'] = 'de'): NormalizedZone => ({
 	apiKey: API_KEY,
 	hostname: 'cdn.example.com',
 	region,
+	s3: false,
 })
 
 type Seen = { method: string; pathname: string; headers: Headers; body: string }

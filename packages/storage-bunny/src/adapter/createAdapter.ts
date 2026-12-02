@@ -6,6 +6,7 @@ import type { PayloadRequest } from 'payload'
 
 import { BunnyApiError } from '../bunny/errors'
 import { purgeCdnUrl } from '../bunny/purge'
+import { createS3Api } from '../bunny/s3Api'
 import { encodeKey, type StorageApi } from '../bunny/storageApi'
 import { createStreamApi } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
@@ -14,6 +15,7 @@ import { recordUploadedVideo } from '../stream/fields'
 import { createPointers } from '../stream/pointers'
 import { matchesMimeType } from '../stream/urls'
 import { createGenerateURL } from './generateURL'
+import { createSegmentedUpload } from './segmentedUpload'
 import { createStaticHandler } from './staticHandler'
 
 type CreateBunnyAdapterArgs = {
@@ -52,6 +54,9 @@ export const createBunnyAdapter =
 		const stream = collection.stream && library ? collection.stream : undefined
 		const streamApi = stream && library ? createStreamApi(library) : undefined
 		const pointers = createPointers(api)
+		const s3 = instance.zone.s3 ? createS3Api(instance.zone) : undefined
+		const streamTarget =
+			stream && streamApi && library ? { library, streamApi, pointers } : undefined
 
 		/** Deletes the pointer at a key, and the video with the last pointer to it. */
 		const releasePointer = async (storageFilePath: string, req: PayloadRequest) => {
@@ -140,24 +145,34 @@ export const createBunnyAdapter =
 				}
 			},
 			staticHandler: createStaticHandler({ instance, collection, api })(collectionConfig),
-			...(stream && streamApi && library
+			...(streamTarget || s3
 				? {
 						uploadInstructions: {
 							enabled: collection.clientUploads,
 							generate: createGenerateUploadInstructions({
 								collection,
-								library,
-								streamApi,
 								api,
-								pointers,
+								...(s3 ? { s3 } : {}),
+								...(streamTarget ? { stream: streamTarget } : {}),
 							}),
 							requiresUploadReceipt: true,
 							useInAdmin: true,
-							adminHandler: { path: '@10x-media/storage-bunny/client#BunnyUploadHandler' },
-							endpoint: {
-								path: '/bunny-storage/relay',
-								handler: createRelayHandler({ collection, api }),
-							},
+							// Payload's upload sessions send every large file as parts, videos too, so only
+							// a collection without Stream gets them: its videos have to go over TUS.
+							...(s3 && !streamTarget
+								? { segmented: createSegmentedUpload({ collection, s3, api }) }
+								: {}),
+							...(streamTarget
+								? {
+										adminHandler: {
+											path: '@10x-media/storage-bunny/client#BunnyUploadHandler',
+										},
+										endpoint: {
+											path: '/bunny-storage/relay',
+											handler: createRelayHandler({ collection, api }),
+										},
+									}
+								: {}),
 						},
 					}
 				: {}),

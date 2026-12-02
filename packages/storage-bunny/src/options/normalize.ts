@@ -1,4 +1,5 @@
 import type { Config } from 'payload'
+import { S3_REGIONS } from '../bunny/s3Api'
 
 import type {
 	BunnyCollectionOptions,
@@ -64,13 +65,23 @@ const required = (value: string | undefined, path: string): string => {
 const bareHostname = (hostname: string): string =>
 	hostname.replace(/^[a-z]+:\/\//i, '').replace(/\/+$/, '')
 
-const normalizeZone = (storage: BunnyZoneOptions | undefined): NormalizedZone => ({
-	zoneName: required(storage?.zoneName, 'storage.zoneName'),
-	apiKey: required(storage?.apiKey, 'storage.apiKey'),
-	hostname: bareHostname(required(storage?.hostname, 'storage.hostname')),
-	region: storage?.region ?? 'de',
-	...(storage?.tokenSecurityKey ? { tokenSecurityKey: storage.tokenSecurityKey } : {}),
-})
+const normalizeZone = (storage: BunnyZoneOptions | undefined): NormalizedZone => {
+	const region = storage?.region ?? 'de'
+	const s3 = storage?.s3 === true
+	if (s3 && !S3_REGIONS.includes(region)) {
+		throw configError(
+			`storage.s3 is not available in region "${region}"; Bunny offers S3 in ${S3_REGIONS.join(', ')}`
+		)
+	}
+	return {
+		zoneName: required(storage?.zoneName, 'storage.zoneName'),
+		apiKey: required(storage?.apiKey, 'storage.apiKey'),
+		hostname: bareHostname(required(storage?.hostname, 'storage.hostname')),
+		region,
+		s3,
+		...(storage?.tokenSecurityKey ? { tokenSecurityKey: storage.tokenSecurityKey } : {}),
+	}
+}
 
 const normalizeLibrary = (
 	stream: BunnyStreamOptions | undefined
@@ -141,9 +152,9 @@ const normalizeCollection = (
 	if (opts.purge && !accountApiKey) {
 		throw configError(`collections.${slug}.purge needs accountApiKey`)
 	}
-	if (opts.clientUploads && !opts.stream) {
+	if (opts.clientUploads && !opts.stream && !zone.s3) {
 		throw configError(
-			`collections.${slug}.clientUploads needs stream: only Stream collections upload from the browser`
+			`collections.${slug}.clientUploads needs storage.s3 (a zone created with S3 compatibility) or stream`
 		)
 	}
 	return {

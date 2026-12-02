@@ -32,6 +32,11 @@ export type BunnyZoneOptions = {
 	region?: StorageRegion
 	/** The pull zone's token authentication key. Required by `signedUrls`. */
 	tokenSecurityKey?: string
+	/**
+	 * The zone was created with S3 compatibility, which Bunny only offers when a zone is created
+	 * and only in some regions. Lets `clientUploads` send files from the browser straight to it.
+	 */
+	s3?: boolean
 }
 
 /** A Bunny Stream library and the pull zone that serves its videos. */
@@ -97,7 +102,8 @@ export type BunnyCollectionOptions = {
 	stream?: boolean | StreamCollectionOptions
 	/**
 	 * Upload from the browser instead of through the server: videos go to Stream over TUS, other
-	 * files through the plugin's endpoint. Needs `stream`.
+	 * files to the zone over S3 when it has `s3`, or through the plugin's endpoint otherwise. Needs
+	 * `storage.s3` or `stream`.
 	 */
 	clientUploads?: boolean
 }
