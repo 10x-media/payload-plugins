@@ -48,6 +48,7 @@ The plugin needs the storage zone too: it keeps a small pointer file there for e
 | --- | --- | --- | --- |
 | `mimeTypes` | `string[]` | `['video/*', 'audio/*']` | Files sent to Stream. Everything else goes to Storage. |
 | `statusSync` | `boolean` | `false` | Ask Bunny every five minutes about videos still processing. See [Status](#status). |
+| `preview` | `boolean` | `true` | Play the collection's videos in the admin. See [In the admin](#in-the-admin). |
 
 A Stream collection cannot set `upload.mimeTypes`: Payload would read each video in full to check its type. Restrict what it accepts with `stream.mimeTypes` and a `beforeValidate` hook of your own instead.
 
@@ -107,13 +108,34 @@ export default buildConfig({
 })
 ```
 
+## In the admin
+
+The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and checks the document's status every ten seconds, so it switches to the player without a reload. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
+
+The list view shows Bunny's poster frame as each document's thumbnail. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
+
+The preview is registered as the collection's `upload.admin.components.filePreview` for the MIME types in `stream.mimeTypes`. A collection that sets its own `filePreview`, or `stream.preview: false`, keeps Payload's default.
+
 ## Versions, copies, and deletes
 
 Restoring a version, renaming a file, or any other copy of a stored file shares the video rather than uploading it again. The plugin counts which stored files point at each video, and deletes the video from the library only when the last one goes. A version that still records a video keeps it playable after the document moves on to another one.
 
 ## Players of your own
 
-`@10x-media/storage-bunny/shared` builds a video's unsigned URLs, for a player in your frontend:
+`BunnyStreamPlayer` from `@10x-media/storage-bunny/client` is the admin's player, usable in any React frontend. It takes a document's `url` and every prop of a `<video>` element. Browsers that play HLS natively get the playlist directly; others load [hls.js](https://github.com/video-dev/hls.js) on demand.
+
+```tsx
+'use client'
+import { BunnyStreamPlayer } from '@10x-media/storage-bunny/client'
+
+export const Video = ({ doc }: { doc: { url: string; thumbnailURL?: string } }) => (
+  <BunnyStreamPlayer src={doc.url} poster={doc.thumbnailURL} style={{ width: '100%' }} />
+)
+```
+
+On Payload's file route the request carries the reader's cookies, so `url` works for a signed-in reader on the same site; the player follows the redirect to the signed playlist.
+
+`@10x-media/storage-bunny/shared` builds a video's unsigned URLs, for a player of your own:
 
 ```ts
 import { getStreamUrls } from '@10x-media/storage-bunny/shared'

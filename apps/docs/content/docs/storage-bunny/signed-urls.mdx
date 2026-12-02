@@ -62,7 +62,7 @@ documents: {
 
 With `disablePayloadAccessControl: true` as well, the adapter signs the CDN URL it writes into `url` and every variant's `url`. Payload's `read` access then only decides who can read the document, and anyone holding the document can fetch the file until the link expires.
 
-URLs are built on every read, so each response carries a fresh link valid for `expiresIn` seconds. A URL copied out of a response, cached in a page, or stored elsewhere stops working after that. `shouldUseSignedURL` is not consulted here, since there is no file request to decide on: every URL is signed.
+URLs are built on every read, so each response carries a fresh link valid for `expiresIn` seconds. Payload's cache tags are turned off for such a collection: they append the document's `updatedAt` as a query parameter, which the signature does not cover, so Bunny would refuse the admin's thumbnails. A URL copied out of a response, cached in a page, or stored elsewhere stops working after that. `shouldUseSignedURL` is not consulted here, since there is no file request to decide on: every URL is signed.
 
 ## The signature
 

@@ -18,7 +18,7 @@ import { REGISTRY_KEY, type Registry, registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
 import { SESSIONS_SLUG, sessionsCollection } from './stream/sessions'
-import { CLEANUP_TASK, STATUS_SYNC_TASK, streamTasks } from './stream/tasks'
+import { CLEANUP_TASK, streamTasks } from './stream/tasks'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
 import type { BunnyStorageOptions } from './types'
@@ -141,6 +141,40 @@ const adminThumbnailOf = (
 	return options.stream ? streamThumbnailFor(instance, options, configured) : configured
 }
 
+const STREAM_PREVIEW_PATH = '@10x-media/storage-bunny/client#BunnyStreamPreview'
+
+type UploadOptions = Exclude<NonNullable<CollectionConfig['upload']>, boolean>
+
+/**
+ * Plays a Stream collection's videos in the admin's file preview, for the MIME types it sends to
+ * Stream. A collection that sets its own `filePreview` keeps it.
+ */
+const withStreamPreview = (upload: UploadOptions, options: NormalizedCollection): UploadOptions => {
+	if (
+		options.stream === false ||
+		!options.stream.preview ||
+		upload.admin?.components?.filePreview
+	) {
+		return upload
+	}
+	const filePreview = Object.fromEntries(
+		options.stream.mimeTypes.map((mimeType) => [mimeType, STREAM_PREVIEW_PATH])
+	)
+	return {
+		...upload,
+		admin: { ...upload.admin, components: { ...upload.admin?.components, filePreview } },
+	}
+}
+
+/**
+ * Whether the admin shows the collection's files through signed CDN URLs. Payload's cache tags
+ * append the document's `updatedAt` as a query parameter, which the signature does not cover, so
+ * Bunny refuses such a URL. A signed URL changes on every read anyway.
+ */
+const signsCdnUrls = (instance: NormalizedInstance, options: NormalizedCollection): boolean =>
+	(options.stream !== false && Boolean(instance.library?.tokenSecurityKey)) ||
+	(Boolean(options.signedUrls) && Boolean(options.disablePayloadAccessControl))
+
 /**
  * Turns off local storage on the instance's collections, wires their admin thumbnails and gives
  * Stream collections the hidden group that records their video.
@@ -167,11 +201,18 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 						},
 					}
 				: {}),
-			upload: {
-				...(typeof collection.upload === 'object' ? collection.upload : {}),
-				disableLocalStorage: true,
-				...(adminThumbnail ? { adminThumbnail } : {}),
-			},
+			upload: withStreamPreview(
+				{
+					...(typeof collection.upload === 'object' ? collection.upload : {}),
+					disableLocalStorage: true,
+					...(adminThumbnail ? { adminThumbnail } : {}),
+					...(signsCdnUrls(instance, options) &&
+					(typeof collection.upload !== 'object' || collection.upload.cacheTags === undefined)
+						? { cacheTags: false }
+						: {}),
+				},
+				options
+			),
 		}
 	}),
 })
@@ -188,7 +229,7 @@ const withStreamJobs = (config: Config, instance: NormalizedInstance): Config =>
 	const tasks = config.jobs?.tasks ?? []
 	const hasTask = (slug: string) => tasks.some((task) => task.slug === slug)
 	const wantsSync = [...instance.collections.values()].some(
-		(collection) => collection.stream && collection.stream.statusSync
+		(collection) => collection.stream !== false && collection.stream.statusSync
 	)
 	const added = streamTasks({ queue: instance.tasksQueue, statusSync: wantsSync }).filter(
 		(task) => !hasTask(task.slug)

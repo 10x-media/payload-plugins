@@ -5,6 +5,9 @@
  */
 export const keys = {
 	pluginName: 'storageBunny:pluginName',
+	streamProcessing: 'storageBunny:streamProcessing',
+	streamFailed: 'storageBunny:streamFailed',
+	streamPlaybackFailed: 'storageBunny:streamPlaybackFailed',
 } as const
 
 export type TranslationKey = (typeof keys)[keyof typeof keys]

@@ -37,7 +37,7 @@ export const syncStatuses = async (payload: Payload): Promise<SyncResult> => {
 		const api = createStreamApi(library)
 		const videoIds = new Set<string>()
 		for (const collection of instance.collections.values()) {
-			if (!collection.stream || !collection.stream.statusSync) {
+			if (collection.stream === false || !collection.stream.statusSync) {
 				continue
 			}
 			const where = { 'bunny.status': { equals: 'processing' } }

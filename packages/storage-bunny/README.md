@@ -18,7 +18,7 @@ Part of the [@10x-media Payload plugins](https://github.com/10x-media/payload-pl
 - **Payload's file route** with range requests, `ETag`, the document's content type, and a script-blocking policy on SVG.
 - **Signed URLs** with Bunny token authentication: a `302` to a short-lived CDN link after Payload's access check, or signed links stored on the document.
 - **Cache purge** on delete, with the account API key.
-- **Bunny Stream** for a collection's videos: signed HLS behind Payload's access check, encoding status from a webhook or a scheduled sync, videos shared between versions.
+- **Bunny Stream** for a collection's videos: signed HLS behind Payload's access check, encoding status from a webhook or a scheduled sync, an HLS player in the admin and for your frontend.
 - **Browser uploads** of videos straight to Stream over resumable TUS, with abandoned uploads cleaned up.
 - **Several zones** in one app, one `bunnyStorage()` call each, for example a public zone and a token-protected one.
 

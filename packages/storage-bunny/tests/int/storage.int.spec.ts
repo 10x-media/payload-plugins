@@ -19,6 +19,7 @@ const collections = [
 	{ slug: 'private-files', upload: true, fields: [] },
 	{ slug: 'images', upload: true, fields: [] },
 	{ slug: 'stamped-images', upload: true, fields: [] },
+	{ slug: 'signed-images', upload: true, fields: [] },
 ]
 
 /** Stamped into generated URLs, so a URL built on a read differs from the one stored at upload. */
@@ -63,8 +64,16 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 						},
 					}),
 					bunnyStorage({
-						storage: { zoneName: 'zone-b', apiKey: 'key-b', hostname: 'cdn-b.example.com' },
-						collections: { 'private-files': { prefix: 'private' } },
+						storage: {
+							zoneName: 'zone-b',
+							apiKey: 'key-b',
+							hostname: 'cdn-b.example.com',
+							tokenSecurityKey: 'token-b',
+						},
+						collections: {
+							'private-files': { prefix: 'private' },
+							'signed-images': { disablePayloadAccessControl: true, signedUrls: true },
+						},
 					}),
 				],
 				upload: {
@@ -170,6 +179,13 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 		})
 		expect(doc.variants?.thumbnail?.url).toMatch(/-4x4\.png\?v=read$/)
 		expect(doc.thumbnailURL).toBe(doc.variants?.thumbnail?.url)
+	})
+
+	it('turns off cache tags only where the admin shows signed CDN URLs', () => {
+		const cacheTags = (slug: string) => booted.payload.collections[slug]?.config.upload.cacheTags
+		expect(cacheTags('signed-images')).toBe(false)
+		expect(cacheTags('images')).toBe(true)
+		expect(cacheTags('private-files')).toBe(true)
 	})
 
 	it('streams a file Payload left in a temp file', async () => {

@@ -315,6 +315,21 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 		})
 	})
 
+	describe('admin preview', () => {
+		it('plays the MIME types it sends to Stream in the file preview', () => {
+			const upload = booted.payload.collections.videos?.config.upload
+			expect(upload?.admin?.components?.filePreview).toEqual({
+				'video/*': '@10x-media/storage-bunny/client#BunnyStreamPreview',
+				'audio/*': '@10x-media/storage-bunny/client#BunnyStreamPreview',
+			})
+		})
+
+		it('turns off cache tags where the admin shows signed URLs', () => {
+			expect(booted.payload.collections['private-videos']?.config.upload.cacheTags).toBe(false)
+			expect(booted.payload.collections.videos?.config.upload.cacheTags).toBe(false)
+		})
+	})
+
 	describe('status sync', () => {
 		it('registers its task when a collection asks for it', () => {
 			const slugs = booted.payload.config.jobs.tasks?.map((task) => task.slug)

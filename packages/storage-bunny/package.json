@@ -85,6 +85,7 @@
 		"clean": "rm -rf dist *.tsbuildinfo dev/.next"
 	},
 	"dependencies": {
+		"hls.js": "^1.7.4",
 		"tus-js-client": "^4.3.1"
 	},
 	"peerDependencies": {
