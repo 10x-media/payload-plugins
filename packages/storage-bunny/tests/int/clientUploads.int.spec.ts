@@ -21,7 +21,7 @@ type StreamDoc = {
 	bunny?: { videoId?: null | string; status?: null | string }
 }
 
-describeForDb('bunnyStorage uploads from the browser', { dbs: ['mongo'] }, (db) => {
+describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 	let booted: BootedPayload
 
 	beforeAll(async () => {
