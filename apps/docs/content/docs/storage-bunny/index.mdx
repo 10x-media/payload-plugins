@@ -1,0 +1,52 @@
+---
+title: Storage Bunny
+description: A Bunny.net storage adapter for Payload 4, with CDN URLs, signed URLs, cache purge, and several zones per app.
+---
+
+`@10x-media/storage-bunny` stores the files of Payload upload collections in [Bunny Storage](https://bunny.net/storage/) and serves them through the pull zone in front of it. It is a storage adapter for Payload 4's `storage` array, built on `@payloadcms/plugin-cloud-storage` like Payload's own S3, R2, and Azure adapters.
+
+```ts title="payload.config.ts"
+import { buildConfig } from 'payload'
+import { bunnyStorage } from '@10x-media/storage-bunny'
+
+export default buildConfig({
+  // ...
+  storage: [
+    bunnyStorage({
+      storage: {
+        zoneName: process.env.BUNNY_STORAGE_ZONE_NAME!,
+        apiKey: process.env.BUNNY_STORAGE_API_KEY!,
+        hostname: process.env.BUNNY_STORAGE_HOSTNAME!, // my-zone.b-cdn.net
+      },
+      collections: {
+        media: { disablePayloadAccessControl: true },
+      },
+    }),
+  ],
+})
+```
+
+<Callout type="info">
+Payload 4 only, released under the `alpha` dist-tag while Payload 4 is in beta.
+</Callout>
+
+## The pieces
+
+Each `bunnyStorage()` call is one storage zone and the pull zone that serves it. The collections it lists keep their files in that zone, under an optional per-collection folder. Uploads, deletes, copies, and moves go to the [Storage API](/storage-bunny/storage); large uploads that Payload spooled to a temporary file are streamed from disk rather than read into memory.
+
+How a file is read depends on the collection:
+
+- **Payload's file route** (the default). `url` points at `/api/<collection>/file/<filename>`, Payload checks the collection's `read` access, and the adapter streams the file from Bunny with range requests, `ETag`, and the document's content type. With [signed URLs](/storage-bunny/signed-urls) it redirects to a short-lived signed CDN URL instead, so the bytes never pass through your server.
+- **Straight from the CDN** (`disablePayloadAccessControl: true`). `url` is the pull zone URL, signed when the collection has `signedUrls`. Payload's access control does not apply to the file itself.
+
+On top of that a collection can purge its CDN URLs when a file is deleted, show an image variant's CDN URL as the admin thumbnail, and rewrite every generated URL with a `urlTransform`. An app can register [several instances](/storage-bunny/multiple-instances), for example a public zone for images and a token-protected zone for documents.
+
+## When to use it
+
+Use it when your uploads live, or should live, on Bunny: a CDN in front of your files without an S3 bucket, token-authenticated links for private files, and purge on delete.
+
+It does not cover Bunny Stream or browser-direct uploads yet.
+
+## Next
+
+[Quick start](/storage-bunny/quick-start), then [Storage](/storage-bunny/storage) and [Signed URLs](/storage-bunny/signed-urls). Two bugs in `@payloadcms/plugin-cloud-storage` affect every adapter built on it, this one included: see [Known issues](/storage-bunny/known-issues).

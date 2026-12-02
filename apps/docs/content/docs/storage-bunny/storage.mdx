@@ -1,0 +1,122 @@
+---
+title: Storage
+description: Every option of bunnyStorage(), where files land in the zone, and how they are served, purged, and shown in the admin.
+---
+
+## Options
+
+```ts
+bunnyStorage({
+  storage: { zoneName, apiKey, hostname, region, tokenSecurityKey },
+  accountApiKey,
+  collections: { media: true, documents: { prefix: 'documents', signedUrls: true } },
+  disabled,
+  translations,
+})
+```
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `storage` | `BunnyZoneOptions` | The zone this instance stores in. Required. |
+| `accountApiKey` | `string` | Bunny account API key. Only needed for `purge`, and it grants access to the whole account, so leave it out otherwise. |
+| `collections` | `Record<slug, true \| BunnyCollectionOptions>` | The upload collections stored in this zone. `true` takes the defaults. |
+| `disabled` | `boolean` | Store nothing in Bunny but keep the collections' storage fields, so the schema matches between environments. |
+| `translations` | `TranslationsOption` | Per-locale overrides for the plugin's strings, keyed by the constants from `@10x-media/storage-bunny/i18n`. |
+
+### `storage`
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `zoneName` | `string` | | Storage zone name. |
+| `apiKey` | `string` | | The zone's **Access > API / HTTP** password. The read-only password cannot write. |
+| `hostname` | `string` | | Pull zone hostname, such as `my-zone.b-cdn.net`, or your own CDN domain. A protocol and trailing slash are stripped. |
+| `region` | `StorageRegion` | `'de'` | The zone's main region: `de`, `uk`, `se`, `ny`, `la`, `sg`, `syd`, `br`, `jh`, `cz`, `es`, `mi`, `wa`, `hk`, `jp`. It picks the Storage API host: `storage.bunnycdn.com` for `de`, `<region>.storage.bunnycdn.com` otherwise. |
+| `tokenSecurityKey` | `string` | | The pull zone's token authentication key. Required when a collection has `signedUrls`. |
+
+### Collection options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `prefix` | `string` | | Folder inside the zone for this collection's files. |
+| `disablePayloadAccessControl` | `true` | | Point `url` at the CDN instead of Payload's file route. |
+| `signedUrls` | `boolean \| { expiresIn?, shouldUseSignedURL? }` | | Sign CDN URLs. See [Signed URLs](/storage-bunny/signed-urls). |
+| `purge` | `boolean` | `false` | Purge the file's CDN URLs when it is deleted. Needs `accountApiKey`. |
+| `thumbnail` | `{ sizeName: string } \| false` | | Use this image variant's URL as the admin thumbnail. |
+| `urlTransform` | `(args) => string` | | Rewrite the CDN URLs of a `disablePayloadAccessControl` collection. |
+
+Options are checked when Payload starts: a missing zone field, `signedUrls` without `tokenSecurityKey`, `purge` without `accountApiKey`, or a collection that does not exist or has no `upload` each stop the boot with a message that names the collection or the field.
+
+## Where files land
+
+A file's key in the zone is built by `@payloadcms/plugin-cloud-storage`, the same way for every adapter: the collection `prefix`, the document's own folder, then the filename.
+
+```
+<prefix>/<document folder>/<filename>
+media/3485ff70-a07a-4679-97a3-a46ed2c9cf46/photo.png
+media/3485ff70-a07a-4679-97a3-a46ed2c9cf46/photo-400x267.png
+```
+
+Image variants share the original's folder. Path segments are URL-encoded on the way to Bunny and in the URLs the adapter generates, so filenames with spaces or non-ASCII characters work.
+
+Uploads send the file's buffer, or stream it from disk when Payload spooled the upload to a temporary file (`upload.useTempFiles`), so a large file is never held in memory. Deletes ignore files that are already gone. A copy refuses to overwrite an existing key: Payload gives every file a unique name or folder, so an existing target means two documents would share one object.
+
+## Serving files
+
+**Through Payload's file route** (default). The adapter fetches the file from the Storage API and streams it back. It forwards `Range` and `If-None-Match`, so video seeking and browser caching work, and passes `Content-Length`, `Content-Range`, `ETag`, and `Last-Modified` through. The `Content-Type` comes from the document's recorded MIME type rather than Bunny's, which may be `application/octet-stream`. SVG and XML files get a `Content-Security-Policy` that blocks scripts, frames, and objects. A file missing in Bunny answers 404; any other Bunny failure answers 500 and is logged with the zone and key, never the key's password.
+
+**Straight from the CDN** (`disablePayloadAccessControl: true`). `url` and each variant's `url` are pull zone URLs, rebuilt on every read, so changing `hostname` or `urlTransform` takes effect on existing documents without a migration. Anyone with the URL can fetch the file unless the collection also has `signedUrls`.
+
+## Purge on delete
+
+With `purge: true` and an `accountApiKey`, deleting a file also purges `https://<hostname>/<key>*` from the CDN, which covers the file and any query-string variants Bunny cached. The purge is asynchronous on Bunny's side. If it fails, the delete still succeeds and the error is logged.
+
+Payload never overwrites a file in place (a re-upload gets a new name or folder), so purging on delete is what keeps a deleted file from being served from cache.
+
+## Admin thumbnails
+
+`thumbnail: { sizeName: 'thumbnail' }` sets the collection's `adminThumbnail` to that variant's URL, falling back to the original when a document has no such variant. In Payload 4, image variants come from an upload transformer such as `@payloadcms/transformer-sharp`:
+
+```ts title="payload.config.ts"
+import { sharpTransformer } from '@payloadcms/transformer-sharp'
+
+export default buildConfig({
+  // ...
+  upload: {
+    transformers: [
+      sharpTransformer({
+        collections: { media: { variants: [{ name: 'thumbnail', width: 400 }] } },
+      }),
+    ],
+  },
+  storage: [
+    bunnyStorage({
+      storage: { zoneName, apiKey, hostname },
+      collections: {
+        media: { disablePayloadAccessControl: true, thumbnail: { sizeName: 'thumbnail' } },
+      },
+    }),
+  ],
+})
+```
+
+The adapter stores every variant the transformer produces; the option only picks which one the admin shows.
+
+## Rewriting URLs
+
+For a `disablePayloadAccessControl` collection, `urlTransform` gets each CDN URL the adapter builds for `url` and the variants, and returns the one to use, for example to add Bunny Optimizer parameters or a cache-busting query:
+
+```ts
+media: {
+  disablePayloadAccessControl: true,
+  urlTransform: ({ url, data }) => `${url}?v=${String(data.updatedAt ?? '')}`,
+},
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `url` | `string` | The CDN URL the adapter built. |
+| `collection` | `CollectionConfig` | The collection. |
+| `data` | `Record<string, unknown>` | The document. |
+| `filename` | `string` | The file's name. |
+
+The transform runs before signing, so its query parameters are covered by the signature. It does not apply to the signed redirects of Payload's file route.

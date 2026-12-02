@@ -1,0 +1,82 @@
+---
+title: Quick start
+description: Create a storage zone, install the adapter, and store your first upload in Bunny.
+---
+
+## Install
+
+```bash
+pnpm add @10x-media/storage-bunny@alpha @payloadcms/plugin-cloud-storage
+```
+
+`@payloadcms/plugin-cloud-storage` is a peer dependency, so its version follows your Payload version.
+
+## Create the zones in Bunny
+
+In the [Bunny dashboard](https://dash.bunny.net):
+
+1. **Storage > Add Storage Zone.** Pick a name and the main region. The region code (`de`, `uk`, `ny`, ...) is what the adapter's `region` option takes; `de` is the default.
+2. **Connect a pull zone** to it (the zone's **Connected Pull Zones**, or **CDN > Add Pull Zone** with the storage zone as origin). Its hostname, such as `my-zone.b-cdn.net`, is where files are served from.
+3. Open the storage zone's **Access** page and copy the **API / HTTP** password. Not the read-only password (it cannot write), and not your account API key.
+
+## Configure
+
+```bash title=".env"
+BUNNY_STORAGE_ZONE_NAME=my-zone
+BUNNY_STORAGE_API_KEY=storage-zone-password
+BUNNY_STORAGE_HOSTNAME=my-zone.b-cdn.net
+```
+
+```ts title="payload.config.ts"
+import { buildConfig } from 'payload'
+import { bunnyStorage } from '@10x-media/storage-bunny'
+
+export default buildConfig({
+  // ...
+  collections: [
+    {
+      slug: 'media',
+      upload: true,
+      access: { read: () => true },
+      fields: [{ name: 'alt', type: 'text' }],
+    },
+  ],
+  storage: [
+    bunnyStorage({
+      storage: {
+        zoneName: process.env.BUNNY_STORAGE_ZONE_NAME!,
+        apiKey: process.env.BUNNY_STORAGE_API_KEY!,
+        hostname: process.env.BUNNY_STORAGE_HOSTNAME!,
+      },
+      collections: {
+        media: {
+          prefix: 'media',
+          disablePayloadAccessControl: true,
+        },
+      },
+    }),
+  ],
+})
+```
+
+The adapter turns local storage off for the collections it manages, so nothing is written to `staticDir`. Every collection it lists must exist and be an upload collection; otherwise Payload fails to start with an error that names it. All configuration errors start with `[@10x-media/storage-bunny]`, and none of them include a key.
+
+## Check it
+
+Upload an image in the admin. The document's `url` is now `https://my-zone.b-cdn.net/media/<folder>/<filename>`, and the file is listed under the zone's `media` folder in the Bunny dashboard. Delete the document and the file goes with it.
+
+Leave out `disablePayloadAccessControl` and `url` stays on Payload's file route, which checks the collection's `read` access on every request. For files only some users may read, add [signed URLs](/storage-bunny/signed-urls) so Payload redirects to the CDN after the access check.
+
+## Without Bunny in development
+
+`disabled: true` keeps the adapter registered, and the collection's storage fields in the schema, but stores files locally as if the adapter were not there. Useful when a developer has no Bunny keys:
+
+```ts
+bunnyStorage({
+  storage: { zoneName, apiKey, hostname },
+  collections: { media: true },
+  disabled: !process.env.BUNNY_STORAGE_API_KEY,
+})
+```
+
+While disabled, files land in the collection's `staticDir` (Payload's default is a folder named after the collection slug).
