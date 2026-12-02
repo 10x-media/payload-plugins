@@ -3,8 +3,13 @@ import { buildStoragePathData } from '@payloadcms/plugin-cloud-storage/utilities
 import type { CollectionConfig } from 'payload'
 
 import { encodeKey } from '../bunny/storageApi'
-import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
+import {
+	type NormalizedCollection,
+	type NormalizedInstance,
+	streamExpiresIn,
+} from '../options/normalize'
 import { expiresAtFrom, signCdnUrl } from '../signing/tokenAuth'
+import { streamFileUrl, videoIdOf } from '../stream/urls'
 
 type CreateGenerateURLArgs = {
 	instance: NormalizedInstance
@@ -59,16 +64,39 @@ export const buildCdnUrl = ({
 	return url
 }
 
-/** The `generateURL` Payload calls when the CDN serves the collection directly. */
+/** The Stream video behind a document's main file, when the collection streams. */
+export const streamVideoOf = (
+	collection: NormalizedCollection,
+	data: Record<string, unknown>,
+	filename: string
+): string | undefined =>
+	collection.stream && data.filename === filename ? videoIdOf(data) : undefined
+
+/**
+ * The `generateURL` Payload calls when the CDN serves the collection directly. A Stream video's
+ * URL is its playlist.
+ */
 export const createGenerateURL =
 	({ instance, collection, now = Date.now }: CreateGenerateURLArgs): GenerateURL =>
-	({ collection: collectionConfig, data, filename, prefix }) =>
-		buildCdnUrl({
+	({ collection: collectionConfig, data, filename, prefix }) => {
+		const record = (data ?? {}) as Record<string, unknown>
+		const videoId = streamVideoOf(collection, record, filename)
+		if (videoId && instance.library) {
+			return streamFileUrl({
+				library: instance.library,
+				videoId,
+				file: 'playlist',
+				expiresIn: streamExpiresIn(collection),
+				now: now(),
+			})
+		}
+		return buildCdnUrl({
 			instance,
 			collection,
 			collectionConfig,
-			data: (data ?? {}) as Record<string, unknown>,
+			data: record,
 			filename,
 			prefix: prefix ?? '',
 			now: now(),
 		})
+	}

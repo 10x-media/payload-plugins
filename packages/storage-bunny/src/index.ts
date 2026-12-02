@@ -11,9 +11,12 @@ import {
 	type NormalizedCollection,
 	type NormalizedInstance,
 	normalizeOptions,
+	streamExpiresIn,
 } from './options/normalize'
 import { registerTranslations } from './plugin/registerTranslations'
 import { registerInstance } from './registry'
+import { bunnyField } from './stream/fields'
+import { streamFileUrl, videoIdOf } from './stream/urls'
 import type { BunnyStorageOptions } from './types'
 
 /** Collection options with no adapter, so a disabled instance keeps the same schema. */
@@ -85,7 +88,59 @@ const adminThumbnailFor =
 		return typeof url === 'string' ? url : null
 	}
 
-/** Turns off local storage on the instance's collections and wires their admin thumbnails. */
+type AdminThumbnail = (args: { doc: Record<string, unknown> }) => null | string
+
+/**
+ * A Stream video's thumbnail is Bunny's `thumbnail.jpg`. Other files keep the configured
+ * thumbnail, or their own URL when they are images.
+ */
+const streamThumbnailFor =
+	(
+		instance: NormalizedInstance,
+		collection: NormalizedCollection,
+		fallback: AdminThumbnail | undefined
+	): AdminThumbnail =>
+	({ doc }) => {
+		const videoId = videoIdOf(doc)
+		if (videoId && instance.library && collection.disablePayloadAccessControl) {
+			return streamFileUrl({
+				library: instance.library,
+				videoId,
+				file: 'thumbnail',
+				expiresIn: streamExpiresIn(collection),
+				now: Date.now(),
+			})
+		}
+		if (videoId) {
+			return null
+		}
+		if (fallback) {
+			return fallback({ doc })
+		}
+		const isImage = typeof doc.mimeType === 'string' && doc.mimeType.startsWith('image/')
+		return isImage && typeof doc.url === 'string' ? doc.url : null
+	}
+
+const adminThumbnailOf = (
+	instance: NormalizedInstance,
+	options: NormalizedCollection,
+	collection: CollectionConfig
+): AdminThumbnail | undefined => {
+	const configured = options.thumbnail
+		? adminThumbnailFor({
+				instance,
+				collection: options,
+				collectionConfig: collection,
+				sizeName: options.thumbnail.sizeName,
+			})
+		: undefined
+	return options.stream ? streamThumbnailFor(instance, options, configured) : configured
+}
+
+/**
+ * Turns off local storage on the instance's collections, wires their admin thumbnails and gives
+ * Stream collections the hidden group that records their video.
+ */
 const prepareCollections = (config: Config, instance: NormalizedInstance): Config => ({
 	...config,
 	collections: (config.collections ?? []).map((collection) => {
@@ -93,21 +148,14 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 		if (!options) {
 			return collection
 		}
+		const adminThumbnail = adminThumbnailOf(instance, options, collection)
 		return {
 			...collection,
+			fields: options.stream ? [...collection.fields, bunnyField()] : collection.fields,
 			upload: {
 				...(typeof collection.upload === 'object' ? collection.upload : {}),
 				disableLocalStorage: true,
-				...(options.thumbnail
-					? {
-							adminThumbnail: adminThumbnailFor({
-								instance,
-								collection: options,
-								collectionConfig: collection,
-								sizeName: options.thumbnail.sizeName,
-							}),
-						}
-					: {}),
+				...(adminThumbnail ? { adminThumbnail } : {}),
 			},
 		}
 	}),

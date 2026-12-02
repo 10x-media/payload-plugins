@@ -1,0 +1,266 @@
+import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
+import { handleEndpoints, type PayloadRequest } from 'payload'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+
+import { bunnyStorage } from '../../src/index'
+import { createFakeBunny } from './fakeBunny'
+
+const bunny = createFakeBunny()
+
+beforeAll(() => bunny.server.listen({ onUnhandledRequest: 'error' }))
+afterEach(() => bunny.reset())
+afterAll(() => bunny.server.close())
+
+const box = (type: string, content = Buffer.alloc(0)): Buffer => {
+	const header = Buffer.alloc(8)
+	header.writeUInt32BE(content.length + 8)
+	header.write(type, 4, 4, 'latin1')
+	return Buffer.concat([header, content])
+}
+
+/** A small MP4 that passes Payload's ISO base media check: `ftyp`, then `mdat`. */
+const MP4 = Buffer.concat([
+	box('ftyp', Buffer.concat([Buffer.from('mp42'), Buffer.alloc(4), Buffer.from('mp42')])),
+	box('mdat', Buffer.from('frames')),
+])
+
+const videoFile = (name: string) => ({ data: MP4, mimetype: 'video/mp4', name, size: MP4.length })
+const textFile = (name: string) => ({
+	data: Buffer.from('plain words'),
+	mimetype: 'text/plain',
+	name,
+	size: 11,
+})
+
+const LIBRARY = { libraryId: 42, apiKey: 'library-key', hostname: 'vz-abc.b-cdn.net' }
+
+type StreamDoc = {
+	id: number | string
+	url?: string
+	thumbnailURL?: string | null
+	filename?: string
+	bunny?: { videoId?: string | null; status?: string | null }
+}
+
+describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
+	let booted: BootedPayload
+
+	beforeAll(async () => {
+		booted = await bootPayload({
+			plugin: (config) => config,
+			db,
+			collections: [
+				{ slug: 'videos', upload: true, fields: [] },
+				{ slug: 'private-videos', upload: true, access: { read: () => true }, fields: [] },
+				{ slug: 'versioned-videos', upload: true, versions: true, fields: [] },
+			],
+			configOverrides: {
+				storage: [
+					bunnyStorage({
+						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
+						stream: { ...LIBRARY, tokenSecurityKey: 'stream-token-key' },
+						collections: {
+							videos: { disablePayloadAccessControl: true, stream: true },
+							'private-videos': { stream: true },
+							'versioned-videos': { disablePayloadAccessControl: true, stream: true },
+						},
+					}),
+				],
+			},
+		})
+	})
+
+	afterAll(async () => {
+		await booted?.stop()
+	})
+
+	const create = async (collection: string, file: ReturnType<typeof videoFile>) =>
+		(await booted.payload.create({
+			collection,
+			data: {},
+			overrideAccess: true,
+			file,
+		})) as unknown as StreamDoc
+
+	const pointerKeys = () =>
+		[...bunny.files.keys()].filter(
+			(key) => key.startsWith('/zone-a/') && !key.includes('_storage-bunny')
+		)
+
+	describe('server uploads', () => {
+		it('sends a video to the Stream library and records it on the document', async () => {
+			const doc = await create('videos', videoFile('clip.mp4'))
+
+			expect(doc.bunny).toEqual({ videoId: expect.stringMatching(/^video-/), status: 'processing' })
+			const video = bunny.videos.get(`42/${doc.bunny?.videoId}`)
+			expect(video?.bytes).toBe(MP4.length)
+			const createRequest = bunny.seen.find((request) => request.pathname === '/library/42/videos')
+			expect(createRequest?.headers.get('AccessKey')).toBe('library-key')
+			expect(JSON.parse(createRequest?.body.toString() ?? '{}')).toEqual({ title: 'clip.mp4' })
+		})
+
+		it('keeps a pointer to the video at the file key instead of the bytes', async () => {
+			const doc = await create('videos', videoFile('pointed.mp4'))
+			const key = pointerKeys().find((candidate) => candidate.endsWith('/pointed.mp4'))
+			const stored = JSON.parse(bunny.files.get(key ?? '')?.body.toString() ?? '{}')
+			expect(stored).toMatchObject({ libraryId: 42, videoId: doc.bunny?.videoId })
+		})
+
+		it('puts a file that is not a video into the Storage zone', async () => {
+			const doc = await create('videos', textFile('notes.txt'))
+			expect(doc.bunny?.videoId ?? null).toBeNull()
+			const key = pointerKeys().find((candidate) => candidate.endsWith('/notes.txt'))
+			expect(bunny.files.get(key ?? '')?.body.toString()).toBe('plain words')
+		})
+
+		it('clears the video when the file is replaced by one that is not a video', async () => {
+			const doc = await create('videos', videoFile('replaced.mp4'))
+			const updated = (await booted.payload.update({
+				collection: 'videos',
+				id: doc.id,
+				data: {},
+				overrideAccess: true,
+				file: textFile('replacement.txt'),
+			})) as unknown as StreamDoc
+			expect(updated.bunny?.videoId ?? null).toBeNull()
+			expect(updated.bunny?.status ?? null).toBeNull()
+		})
+	})
+
+	describe('what clients may write', () => {
+		it('ignores a videoId or status sent with the data', async () => {
+			const doc = await create('videos', videoFile('guarded.mp4'))
+			const updated = (await booted.payload.update({
+				collection: 'videos',
+				id: doc.id,
+				data: { bunny: { videoId: 'someone-else', status: 'ready' } },
+				overrideAccess: true,
+			})) as unknown as StreamDoc
+			expect(updated.bunny).toEqual(doc.bunny)
+
+			const created = (await booted.payload.create({
+				collection: 'videos',
+				data: { bunny: { videoId: 'someone-else', status: 'ready' } },
+				overrideAccess: true,
+				file: textFile('claim.txt'),
+			})) as unknown as StreamDoc
+			expect(created.bunny?.videoId ?? null).toBeNull()
+		})
+
+		it('refuses to duplicate a document with a video, before writing anything', async () => {
+			const doc = await create('videos', videoFile('original.mp4'))
+			const videosBefore = bunny.videos.size
+			const docsBefore = (
+				await booted.payload.count({ collection: 'videos', overrideAccess: true })
+			).totalDocs
+
+			await expect(
+				booted.payload.duplicate({ collection: 'videos', id: doc.id, overrideAccess: true })
+			).rejects.toThrow('cannot be duplicated')
+
+			expect(bunny.videos.size).toBe(videosBefore)
+			expect(
+				(await booted.payload.count({ collection: 'videos', overrideAccess: true })).totalDocs
+			).toBe(docsBefore)
+		})
+	})
+
+	describe('URLs', () => {
+		it('points url at the signed playlist when the CDN serves the collection', async () => {
+			const doc = await create('videos', videoFile('direct.mp4'))
+			const url = new URL(doc.url ?? '')
+			expect(url.host).toBe('vz-abc.b-cdn.net')
+			expect(url.pathname).toMatch(
+				new RegExp(`^/bcdn_token=[^/]+/${doc.bunny?.videoId}/playlist\\.m3u8$`)
+			)
+			expect(doc.thumbnailURL).toMatch(
+				new RegExp(
+					`^https://vz-abc\\.b-cdn\\.net/bcdn_token=[^/]+/${doc.bunny?.videoId}/thumbnail\\.jpg$`
+				)
+			)
+		})
+
+		it('redirects a reader of an access-controlled video to its signed playlist', async () => {
+			const doc = await create('private-videos', videoFile('private.mp4'))
+			const response = await handleEndpoints({
+				config: booted.payload.config,
+				payloadInstanceCacheKey: booted.cacheKey,
+				request: new Request(
+					`http://localhost:3000/api/private-videos/file/${encodeURIComponent(doc.filename ?? '')}`
+				),
+			})
+			expect(response.status).toBe(302)
+			expect(response.headers.get('Cache-Control')).toBe('no-store')
+			expect(response.headers.get('Location')).toMatch(
+				new RegExp(
+					`^https://vz-abc\\.b-cdn\\.net/bcdn_token=[^/]+/${doc.bunny?.videoId}/playlist\\.m3u8$`
+				)
+			)
+		})
+	})
+
+	describe('replacing', () => {
+		const replace = async (collection: string, id: number | string, name: string) =>
+			(await booted.payload.update({
+				collection,
+				id,
+				data: {},
+				overrideAccess: true,
+				file: videoFile(name),
+			})) as unknown as StreamDoc
+
+		it('keeps the old video while a version still uses it', async () => {
+			const doc = await create('versioned-videos', videoFile('kept.mp4'))
+			const updated = await replace('versioned-videos', doc.id, 'newer.mp4')
+
+			expect(updated.bunny?.videoId).not.toBe(doc.bunny?.videoId)
+			expect(bunny.videos.has(`42/${doc.bunny?.videoId}`)).toBe(true)
+		})
+	})
+
+	describe('deleting', () => {
+		it('keeps the video until the last key pointing at it is deleted', async () => {
+			const doc = await create('videos', videoFile('copied.mp4'))
+			const key = pointerKeys()
+				.find((candidate) => candidate.endsWith('/copied.mp4'))
+				?.replace(/^\/zone-a\//, '')
+			const operations = booted.payload.collections.videos?.config.upload.fileOperations
+			const req = { payload: booted.payload, context: {} } as unknown as PayloadRequest
+			const videoKey = `42/${doc.bunny?.videoId}`
+
+			await operations?.copy({
+				from: key ?? '',
+				to: 'restored/copied.mp4',
+				req,
+				trackStagedObject: () => undefined,
+			})
+			await expect(
+				operations?.copy({
+					from: key ?? '',
+					to: 'restored/copied.mp4',
+					req,
+					trackStagedObject: () => undefined,
+				})
+			).rejects.toThrow('already exists')
+
+			await operations?.delete({ key: key ?? '', req })
+			expect(bunny.videos.has(videoKey)).toBe(true)
+			await operations?.delete({ key: 'restored/copied.mp4', req })
+			expect(bunny.videos.has(videoKey)).toBe(false)
+		})
+
+		it('deletes the video and its pointer with the document', async () => {
+			const doc = await create('videos', videoFile('gone.mp4'))
+			const videoKey = `42/${doc.bunny?.videoId}`
+			expect(bunny.videos.has(videoKey)).toBe(true)
+
+			await booted.payload.delete({ collection: 'videos', id: doc.id, overrideAccess: true })
+
+			expect(bunny.videos.has(videoKey)).toBe(false)
+			expect(pointerKeys().some((key) => key.endsWith('/gone.mp4'))).toBe(false)
+			expect([...bunny.files.keys()].some((key) => key.includes(String(doc.bunny?.videoId)))).toBe(
+				false
+			)
+		})
+	})
+})

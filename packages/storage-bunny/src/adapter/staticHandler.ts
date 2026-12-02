@@ -3,9 +3,14 @@ import { buildStoragePathData, getFilePrefix } from '@payloadcms/plugin-cloud-st
 import type { CollectionConfig } from 'payload'
 
 import type { StorageApi } from '../bunny/storageApi'
-import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
+import {
+	type NormalizedCollection,
+	type NormalizedInstance,
+	streamExpiresIn,
+} from '../options/normalize'
 import { expiresAtFrom, signCdnUrl } from '../signing/tokenAuth'
-import { cdnUrlOf } from './generateURL'
+import { streamFileUrl } from '../stream/urls'
+import { cdnUrlOf, streamVideoOf } from './generateURL'
 
 type CreateStaticHandlerArgs = {
 	instance: NormalizedInstance
@@ -68,8 +73,9 @@ const shouldRedirect = async (
 }
 
 /**
- * Serves a stored file through Payload's file route. With `signedUrls` a reader Payload let through
- * is redirected to a signed CDN URL; otherwise the bytes are streamed from Bunny Storage with
+ * Serves a stored file through Payload's file route. A Stream video redirects to its playlist, signed
+ * when the library uses token authentication. With `signedUrls` a reader Payload let through is
+ * redirected to a signed CDN URL; otherwise the bytes are streamed from Bunny Storage with
  * `Range` and `If-None-Match` passed on, and Bunny's status (206, 304, 404, 416) kept.
  */
 export const createStaticHandler =
@@ -89,6 +95,23 @@ export const createStaticHandler =
 			uploadReference,
 		})
 		const { storageFilePath } = buildStoragePathData({ collectionPrefix, docPrefix, filename })
+
+		const videoId = doc
+			? streamVideoOf(collection, doc as Record<string, unknown>, filename)
+			: undefined
+		if (videoId && instance.library && !uploadReference && !isTransformSource) {
+			const location = streamFileUrl({
+				library: instance.library,
+				videoId,
+				file: 'playlist',
+				expiresIn: streamExpiresIn(collection),
+				now: now(),
+			})
+			return new Response(null, {
+				status: 302,
+				headers: { Location: location, 'Cache-Control': 'no-store' },
+			})
+		}
 
 		const { signedUrls } = collection
 		if (

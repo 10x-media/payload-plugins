@@ -10,7 +10,7 @@ import type {
 } from '../types'
 import { configError } from './errors'
 
-const DEFAULT_SIGNED_URL_EXPIRES_IN = 7200
+export const DEFAULT_SIGNED_URL_EXPIRES_IN = 7200
 
 export type NormalizedZone = Required<Omit<BunnyZoneOptions, 'tokenSecurityKey'>> & {
 	tokenSecurityKey?: string
@@ -47,6 +47,10 @@ export type NormalizedInstance = {
 }
 
 const DEFAULT_STREAM_MIME_TYPES = ['video/*', 'audio/*']
+
+/** How long a signed Stream URL lasts: the collection's `signedUrls.expiresIn`, or two hours. */
+export const streamExpiresIn = (collection: NormalizedCollection): number =>
+	collection.signedUrls ? collection.signedUrls.expiresIn : DEFAULT_SIGNED_URL_EXPIRES_IN
 
 const required = (value: string | undefined, path: string): string => {
 	const trimmed = value?.trim()
