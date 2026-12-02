@@ -13,32 +13,32 @@ catalogs:
       specifier: 7.59.4
       version: 7.59.4
     '@payloadcms/db-mongodb':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/db-postgres':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/db-sqlite':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/next':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/plugin-multi-tenant':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/richtext-lexical':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/tanstack-start':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/translations':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/ui':
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@playwright/test':
       specifier: 1.60.0
       version: 1.60.0
@@ -112,8 +112,8 @@ catalogs:
       specifier: 16.4.6
       version: 16.4.6
     payload:
-      specifier: 4.0.0-beta.10
-      version: 4.0.0-beta.10
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     playwright:
       specifier: 1.60.0
       version: 1.60.0
@@ -270,19 +270,19 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -303,7 +303,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -321,7 +321,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.7(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@25.0.1)(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
+        version: 4.1.7(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@25.0.1)(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
 
   packages/admin-wiki/dev:
     dependencies:
@@ -333,22 +333,22 @@ importers:
         version: link:../../fields
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       lucide-react:
         specifier: 'catalog:'
         version: 0.561.0(react@19.3.1)
@@ -357,7 +357,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -394,22 +394,22 @@ importers:
         version: link:../../fields
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -421,7 +421,7 @@ importers:
         version: 0.561.0(react@19.3.1)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -498,19 +498,19 @@ importers:
         version: 6.1.0
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/db-sqlite':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -540,7 +540,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -567,25 +567,25 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/db-sqlite':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -601,7 +601,7 @@ importers:
         version: link:../../../config/typescript
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
@@ -628,22 +628,22 @@ importers:
         version: link:../../fields
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/db-sqlite':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -652,7 +652,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -707,16 +707,16 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -731,7 +731,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -761,25 +761,25 @@ importers:
         version: link:../../impersonation
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -816,19 +816,19 @@ importers:
         version: link:../../impersonation
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -837,7 +837,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -898,13 +898,13 @@ importers:
         version: link:../webhooks
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -919,7 +919,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -946,22 +946,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -995,16 +995,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1013,7 +1013,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1075,19 +1075,19 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -1108,7 +1108,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -1138,28 +1138,28 @@ importers:
         version: link:../../jobs
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1196,22 +1196,22 @@ importers:
         version: link:../../jobs
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1220,7 +1220,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1275,16 +1275,16 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -1308,7 +1308,7 @@ importers:
         version: 0.561.0(react@19.3.1)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -1344,22 +1344,22 @@ importers:
         version: 1.8.0(@date-fns/tz@1.2.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1374,7 +1374,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1426,22 +1426,22 @@ importers:
         version: 1.8.0(@date-fns/tz@1.2.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1459,7 +1459,7 @@ importers:
         version: 0.561.0(react@19.3.1)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1523,19 +1523,19 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -1550,7 +1550,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -1583,28 +1583,28 @@ importers:
         version: link:../../form-variants
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1644,22 +1644,22 @@ importers:
         version: link:../../form-variants
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1668,7 +1668,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1745,13 +1745,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -1772,7 +1772,7 @@ importers:
         version: 0.1.0
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -1799,22 +1799,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1854,16 +1854,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1872,7 +1872,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1934,13 +1934,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -1961,7 +1961,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -1988,22 +1988,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2037,16 +2037,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2055,7 +2055,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2126,16 +2126,16 @@ importers:
         version: 4.11.3(playwright-core@1.60.0)
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -2180,7 +2180,7 @@ importers:
         version: 0.561.0
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -2210,28 +2210,28 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2265,22 +2265,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2289,7 +2289,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2348,16 +2348,16 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -2372,7 +2372,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -2399,25 +2399,25 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2451,19 +2451,19 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2472,7 +2472,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2537,16 +2537,16 @@ importers:
         version: 4.11.3(playwright-core@1.60.0)
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -2579,7 +2579,7 @@ importers:
         version: 2.14.6(@types/node@24.19.2)(typescript@5.9.3)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -2609,25 +2609,25 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2661,19 +2661,19 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2682,7 +2682,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2737,19 +2737,19 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -2764,7 +2764,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -2791,28 +2791,28 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2846,22 +2846,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2870,7 +2870,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2928,13 +2928,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -2949,7 +2949,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -2979,22 +2979,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3031,16 +3031,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3049,7 +3049,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3108,13 +3108,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -3129,7 +3129,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -3156,22 +3156,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3208,16 +3208,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3226,7 +3226,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3285,19 +3285,19 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -3312,7 +3312,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -3339,28 +3339,28 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3394,22 +3394,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/plugin-multi-tenant':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3418,7 +3418,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3477,13 +3477,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -3498,7 +3498,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -3525,28 +3525,28 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3580,22 +3580,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/translations':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10
+        version: 4.0.0-beta.12
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3604,7 +3604,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3669,13 +3669,13 @@ importers:
         version: link:../../config/vitest
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
@@ -3693,7 +3693,7 @@ importers:
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       playwright:
         specifier: 'catalog:'
         version: 1.60.0
@@ -3726,22 +3726,22 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       next:
         specifier: 'catalog:'
         version: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3781,16 +3781,16 @@ importers:
         version: link:..
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)
+        version: 4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)
       '@payloadcms/ui':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3799,7 +3799,7 @@ importers:
         version: 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3847,16 +3847,16 @@ importers:
     dependencies:
       '@payloadcms/db-mongodb':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))
       '@payloadcms/db-sqlite':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+        version: 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       '@payloadcms/richtext-lexical':
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+        version: 4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
       mongodb-memory-server:
         specifier: ^10.1.0
         version: 10.4.3(socks@2.8.10)
@@ -3875,7 +3875,7 @@ importers:
         version: 24.19.2
       payload:
         specifier: 'catalog:'
-        version: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+        version: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -5623,59 +5623,59 @@ packages:
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
 
-  '@payloadcms/db-mongodb@4.0.0-beta.10':
-    resolution: {integrity: sha512-nJhC2JNr7wnzIJrfspP2JbUYtGTBmKkfV6y24+kzMO+yOmbHNw1yN85HKrOHCQKykvFuQoCqBu69mPyMECMuOg==}
+  '@payloadcms/db-mongodb@4.0.0-beta.12':
+    resolution: {integrity: sha512-QVaDeeyPDIogkJtg6zX2AXOJN6Bd6wQgTvffnZdt6uqmn+LGCOaK6qqhmqZPdalmMYyoPepekNLcE/IhmDNOiQ==}
     peerDependencies:
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/db-postgres@4.0.0-beta.10':
-    resolution: {integrity: sha512-OxInwru9Ofck795H1Pjje3wCCzgxodrsYT1kNhJW//YdWI2QCBgQPZLuYPDyYJAN9XMvdMMKX0glgz++TzyMng==}
+  '@payloadcms/db-postgres@4.0.0-beta.12':
+    resolution: {integrity: sha512-LMC5ord79optRTekQTwA7d3wpVguBhLswnt1AGNFiYOavR0M9Xxnq7xm13cjacf33wB3eA0mAVkUtHs+tCUdXQ==}
     peerDependencies:
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/db-sqlite@4.0.0-beta.10':
-    resolution: {integrity: sha512-UGLX8C6FdlU+IRQ0lGYIbSsV+G82/RxvPEpnW3ODiuCI1sQaW5KbxXABuP0s+ofX6LqAuVgpRiYrEEU6dH8Wkg==}
+  '@payloadcms/db-sqlite@4.0.0-beta.12':
+    resolution: {integrity: sha512-Nt2xRlJB0qaTmaSyp3lfum2wHDIEyyimSa5t3IT+ZSup5Ni8PUpK8qG/OuyT12JUs/5zPEa522fFfPnweh2msQ==}
     peerDependencies:
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/drizzle@4.0.0-beta.10':
-    resolution: {integrity: sha512-+1lhmP7pwrqXJK7QdEretJYqQ/5oxuK6r6EI+XCGvQc5DoioyXd3MVwjAa0s2XjUd8Tnpdz/RzbTCVO3fVOCpw==}
+  '@payloadcms/drizzle@4.0.0-beta.12':
+    resolution: {integrity: sha512-43ks8lHB185jDphHEMFeOl/QPPzQFANHwhqhYVuU5uJbN7MgQa9plypgddIvPKEN6D5mtTy9XrpVSP7Ao2FVww==}
     peerDependencies:
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/graphql@4.0.0-beta.10':
-    resolution: {integrity: sha512-jgW+sdhk73O0aJG6YMxMBHsRZDr3AL0srFwAMGZvnDJXG9SZMMYJXnbeYdxbgP80upWKW7PrDo6/z5gvQcGNoA==}
+  '@payloadcms/graphql@4.0.0-beta.12':
+    resolution: {integrity: sha512-Mm4L+yddVMPuWLeZwiy32Rv/d9FPLMzy21Mf5vOEvcTNU7K566cd6qU9vw53goC1yhEzLW1PpIzwYLN+wYSO3Q==}
     hasBin: true
     peerDependencies:
       graphql: ^16.8.1
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/next@4.0.0-beta.10':
-    resolution: {integrity: sha512-qkKdWQhu7edhlaHiDd/zOmYP9DVcL4UP7vkf8xVf+BAxTlcnCwpWSBcn8i8dsuXplEE2+ewjPFqQGC45PFlpHw==}
+  '@payloadcms/next@4.0.0-beta.12':
+    resolution: {integrity: sha512-KMCQzQN8pPl/87HSeUnxYhRWTC1JOgtiDtwgaVcT5nyC2l+hVRtqw4/Pv+Poo+AeHqBal8me2gYcT1VWXlCHjQ==}
     engines: {node: ^24.22.3 || >=26.13.1}
     peerDependencies:
       graphql: ^16.8.1
       next: '>=16.4.5 <17.0.0'
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/plugin-multi-tenant@4.0.0-beta.10':
-    resolution: {integrity: sha512-972yZvzaq1bj2WMyezBpNdmyZCGFD6iiXS/6PuRr4Ccz3vVe+WESpX62hw3VaLYnu8n2x9OLaCSwamL/mS+Phw==}
+  '@payloadcms/plugin-multi-tenant@4.0.0-beta.12':
+    resolution: {integrity: sha512-lRUtz6jcLSx6lRE1kSSksPA48idbEQ7AwUUQck6IjMcmAAl2Ftl+1JvDUWbqohLHB8Htgr/U9rVbrAyI+YUq0g==}
     peerDependencies:
-      '@payloadcms/ui': 4.0.0-beta.10
-      payload: 4.0.0-beta.10
+      '@payloadcms/ui': 4.0.0-beta.12
+      payload: 4.0.0-beta.12
 
-  '@payloadcms/richtext-lexical@4.0.0-beta.10':
-    resolution: {integrity: sha512-uSfxCmr+zstHmZjDTSwk4AvtA6KVoPHssQWX1yT/1coG/XTDWFcl8o/qAi1j0scz5NsvAoqnk46bhxIlcKnVtA==}
+  '@payloadcms/richtext-lexical@4.0.0-beta.12':
+    resolution: {integrity: sha512-jumV8vZxvuaXLKVcu3gknRywTxxe4F6YE7m+G/rNaxFhnJuZHoOnJ4mwz4uPWLiWKSOtaByG5N5YqYuYVJ+gpA==}
     engines: {node: ^24.22.3 || >=26.13.1}
     peerDependencies:
       '@faceless-ui/modal': 3.0.2
       '@faceless-ui/scroll-info': 2.0.0
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
       react: ^19.3.1
       react-dom: ^19.3.1
 
-  '@payloadcms/tanstack-start@4.0.0-beta.10':
-    resolution: {integrity: sha512-5i5rpqqh+qAHmWTJXStvZEtvf8B0mTZh3DSYZhVlYRBKACmc7Yz3lRW+4rsngd7jTSCmyEM5MIf6zKUSJbGLlQ==}
+  '@payloadcms/tanstack-start@4.0.0-beta.12':
+    resolution: {integrity: sha512-BbHz1omAHEZFWSCMOtm2Kt7TwErVxVsTEyY8XmLBNhES0OsYv2FUeFh7HHOwjAFhd+A5RMBGfPMA6nLhQSpNLg==}
     engines: {node: ^24.22.3 || >=26.13.1}
     peerDependencies:
       '@tanstack/react-router': ^1.170.44
@@ -5683,7 +5683,7 @@ packages:
       '@vitejs/plugin-react': ^6.0.0
       '@vitejs/plugin-rsc': ^0.5.38
       graphql: ^16.8.1
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
       react: ^19.3.1
       react-dom: ^19.3.1
       vite: '>=8.0.0'
@@ -5695,14 +5695,14 @@ packages:
       vite:
         optional: true
 
-  '@payloadcms/translations@4.0.0-beta.10':
-    resolution: {integrity: sha512-XCvJbVWiUxIE1pHjboX+7s1FhbR30jss9PdiuMSEJvtRi4vB8+GdZSH0H2D4YMQgDV5QSqNfmxpRr6os3Vhocg==}
+  '@payloadcms/translations@4.0.0-beta.12':
+    resolution: {integrity: sha512-vllWIHcUoNZzd1i6ctMFbKktc2+9MDUMNLoNB1HkRKHEcW/zzRP4trD+ZFjfKwhX3MHrRIHeAskvvZRPcRfYgA==}
 
-  '@payloadcms/ui@4.0.0-beta.10':
-    resolution: {integrity: sha512-5UwmhaqkpC5K3vyT60bu1dDH6EK1U+GeNSkd8Gzk17tzNjfew7wTl4uzXYDA0JIofz7+HlGZ1aJ8VnpN0qhVug==}
+  '@payloadcms/ui@4.0.0-beta.12':
+    resolution: {integrity: sha512-KMI0AOZQmCxJJOeGz8ytUizySV1/JML1EdhpUr0eq6+KsMJ5rv4a9HkusBMIKmgSvPpTVMpMJZji44tHiEOs4g==}
     engines: {node: ^24.22.3 || >=26.13.1}
     peerDependencies:
-      payload: 4.0.0-beta.10
+      payload: 4.0.0-beta.12
       react: ^19.3.1
       react-dom: ^19.3.1
 
@@ -10070,8 +10070,8 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
-  payload@4.0.0-beta.10:
-    resolution: {integrity: sha512-5df6I5+9/QCCdifLEScjrPZ1MFYyL+7wS/Ewzv/FA2SoI40p1HZA6Q4Fo5wAhBH2NNW+xIivX0MbM4aPgQXT7g==}
+  payload@4.0.0-beta.12:
+    resolution: {integrity: sha512-JbfL1SC8tmU8y5No5cqV7j8m/p5w5l86FPIZgyiVpblYCZGHjKwSGn6oQBK0vBQLb5hP7bD+YoO/f06zwqs/ig==}
     engines: {node: ^24.22.3 || >=26.13.1}
     hasBin: true
     peerDependencies:
@@ -13518,11 +13518,11 @@ snapshots:
 
   '@oxc-project/types@0.156.0': {}
 
-  '@payloadcms/db-mongodb@4.0.0-beta.10(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)':
+  '@payloadcms/db-mongodb@4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(socks@2.8.10)':
     dependencies:
       mongoose: 9.11.4(socks@2.8.10)
       mongoose-paginate-v2: 1.9.5(mongoose@9.11.4(socks@2.8.10))
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       prompts: 2.4.2
       uuid: 14.0.0
     transitivePeerDependencies:
@@ -13534,14 +13534,14 @@ snapshots:
       - snappy
       - socks
 
-  '@payloadcms/db-postgres@4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))':
+  '@payloadcms/db-postgres@4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))':
     dependencies:
-      '@payloadcms/drizzle': 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.15.0
       drizzle-kit: 0.31.7
       drizzle-orm: 0.45.2(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(pg@8.20.0)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       pg: 8.20.0
       prompts: 2.4.2
       to-snake-case: 1.0.0
@@ -13577,14 +13577,14 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/db-sqlite@4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)':
+  '@payloadcms/db-sqlite@4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)':
     dependencies:
       '@libsql/client': 0.14.0
-      '@payloadcms/drizzle': 4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)
       console-table-printer: 2.15.0
       drizzle-kit: 0.31.7
       drizzle-orm: 0.45.2(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(pg@8.20.0)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       prompts: 2.4.2
       to-snake-case: 1.0.0
       uuid: 14.0.0
@@ -13621,12 +13621,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@payloadcms/drizzle@4.0.0-beta.10(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)':
+  '@payloadcms/drizzle@4.0.0-beta.12(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.15.0
       dequal: 2.0.3
       drizzle-orm: 0.45.2(@electric-sql/pglite@0.3.16)(@libsql/client@0.14.0)(@types/pg@8.20.0)(pg@8.20.0)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       prompts: 2.4.2
       to-snake-case: 1.0.0
       uuid: 14.0.0
@@ -13661,25 +13661,25 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@payloadcms/graphql@4.0.0-beta.10(graphql@16.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)':
+  '@payloadcms/graphql@4.0.0-beta.12(graphql@16.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       graphql: 16.14.0
       graphql-scalars: 1.22.2(graphql@16.14.0)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       pluralize: 8.0.0
       ts-essentials: 10.0.3(typescript@5.9.3)
       tsx: 4.23.15
     transitivePeerDependencies:
       - typescript
 
-  '@payloadcms/next@4.0.0-beta.10(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
+  '@payloadcms/next@4.0.0-beta.12(@types/react@19.3.0)(graphql@16.14.0)(monaco-editor@0.55.1)(next@16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@payloadcms/graphql': 4.0.0-beta.10(graphql@16.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)
-      '@payloadcms/translations': 4.0.0-beta.10
-      '@payloadcms/ui': 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/graphql': 4.0.0-beta.12(graphql@16.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)
+      '@payloadcms/translations': 4.0.0-beta.12
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       busboy: 1.6.0
       dequal: 2.0.3
       file-type: 22.0.1
@@ -13688,7 +13688,7 @@ snapshots:
       graphql-playground-html: 1.6.30
       next: 16.4.6(@playwright/test@1.60.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       path-to-regexp: 6.3.0
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       qs-esm: 8.0.1
       sass: 1.77.4
       uuid: 14.0.0
@@ -13701,12 +13701,12 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/plugin-multi-tenant@4.0.0-beta.10(@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))':
+  '@payloadcms/plugin-multi-tenant@4.0.0-beta.12(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))':
     dependencies:
-      '@payloadcms/ui': 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
 
-  '@payloadcms/richtext-lexical@4.0.0-beta.10(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)':
+  '@payloadcms/richtext-lexical@4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)':
     dependencies:
       '@faceless-ui/modal': 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@faceless-ui/scroll-info': 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -13722,8 +13722,8 @@ snapshots:
       '@lexical/selection': 0.53.0(typescript@5.9.3)
       '@lexical/table': 0.53.0(typescript@5.9.3)
       '@lexical/utils': 0.53.0(typescript@5.9.3)
-      '@payloadcms/translations': 4.0.0-beta.10
-      '@payloadcms/ui': 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/translations': 4.0.0-beta.12
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       acorn: 8.16.0
       bson-objectid: 2.0.4
       csstype: 3.2.3
@@ -13734,7 +13734,7 @@ snapshots:
       mdast-util-from-markdown: 2.0.3
       mdast-util-mdx-jsx: 3.2.0
       micromark-extension-mdx-jsx: 3.0.2
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       qs-esm: 8.0.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -13751,16 +13751,16 @@ snapshots:
       - utf-8-validate
       - yjs
 
-  '@payloadcms/tanstack-start@4.0.0-beta.10(3b2793aa4021d3657baf4e5104c469ea)':
+  '@payloadcms/tanstack-start@4.0.0-beta.12(69df3d3fbdcc2d5701a190afcacfafc8)':
     dependencies:
-      '@payloadcms/graphql': 4.0.0-beta.10(graphql@16.14.0)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)
-      '@payloadcms/translations': 4.0.0-beta.10
-      '@payloadcms/ui': 4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/graphql': 4.0.0-beta.12(graphql@16.14.0)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(typescript@5.9.3)
+      '@payloadcms/translations': 4.0.0-beta.12
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start': 1.169.4(@vitejs/plugin-rsc@0.5.38(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)))(esbuild@0.28.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(rollup@4.60.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
       graphql: 16.14.0
       graphql-http: 1.22.4(graphql@16.14.0)
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       qs-esm: 7.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -13775,11 +13775,11 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/translations@4.0.0-beta.10':
+  '@payloadcms/translations@4.0.0-beta.12':
     dependencies:
       date-fns: 4.4.0
 
-  '@payloadcms/ui@4.0.0-beta.10(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
+  '@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
     dependencies:
       '@date-fns/tz': 1.2.0
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -13791,7 +13791,7 @@ snapshots:
       '@faceless-ui/window-info': 3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/dom': 1.7.6
       '@monaco-editor/react': 4.7.0(monaco-editor@0.55.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@payloadcms/translations': 4.0.0-beta.10
+      '@payloadcms/translations': 4.0.0-beta.12
       '@swc/helpers': 0.5.23
       bson-objectid: 2.0.4
       date-fns: 4.4.0
@@ -13800,7 +13800,7 @@ snapshots:
       md5: 2.3.0
       object-to-formdata: 4.5.1
       path-to-regexp: 6.3.0
-      payload: 4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3)
+      payload: 4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3)
       qs-esm: 8.0.1
       react: 19.3.1
       react-datepicker: 9.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -15053,6 +15053,15 @@ snapshots:
       '@vitest/utils': 4.1.7
       chai: 6.2.2
       tinyrainbow: 3.1.0
+
+  '@vitest/mocker@4.1.7(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))':
+    dependencies:
+      '@vitest/spy': 4.1.7
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      msw: 2.14.6(@types/node@24.19.2)(typescript@5.9.3)
+      vite: 8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)
 
   '@vitest/mocker@4.1.7(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.22.3)(yaml@2.9.0))':
     dependencies:
@@ -18299,10 +18308,10 @@ snapshots:
 
   pathe@2.0.3: {}
 
-  payload@4.0.0-beta.10(graphql@16.14.0)(typescript@5.9.3):
+  payload@4.0.0-beta.12(graphql@16.14.0)(typescript@5.9.3):
     dependencies:
       '@next/env': 16.4.6
-      '@payloadcms/translations': 4.0.0-beta.10
+      '@payloadcms/translations': 4.0.0-beta.12
       '@standard-schema/spec': 1.1.0
       '@types/busboy': 1.5.4
       bson-objectid: 2.0.4
@@ -18312,7 +18321,6 @@ snapshots:
       console-table-printer: 2.15.0
       croner: 10.0.1
       dataloader: 2.2.3
-      deepmerge: 4.3.1
       dotenv: 16.4.5
       dotenv-expand: 11.0.6
       file-type: 22.0.1
@@ -19941,6 +19949,22 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
+  vite@8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.32
+      rolldown: 1.2.16
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.19.2
+      esbuild: 0.25.12
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      sass: 1.77.4
+      tsx: 4.23.15
+      yaml: 2.9.0
+
   vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.22.3)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
@@ -19976,6 +20000,35 @@ snapshots:
   vitefu@1.1.3(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)):
     optionalDependencies:
       vite: 8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)
+
+  vitest@4.1.7(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@25.0.1)(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)):
+    dependencies:
+      '@vitest/expect': 4.1.7
+      '@vitest/mocker': 4.1.7(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0))
+      '@vitest/pretty-format': 4.1.7
+      '@vitest/runner': 4.1.7
+      '@vitest/snapshot': 4.1.7
+      '@vitest/spy': 4.1.7
+      '@vitest/utils': 4.1.7
+      es-module-lexer: 2.1.0
+      expect-type: 1.3.0
+      magic-string: 0.30.21
+      obug: 2.1.1
+      pathe: 2.0.3
+      picomatch: 4.0.4
+      std-env: 4.1.0
+      tinybench: 2.9.0
+      tinyexec: 1.2.4
+      tinyglobby: 0.2.16
+      tinyrainbow: 3.1.0
+      vite: 8.3.5(@types/node@24.19.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.0)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@types/node': 24.19.2
+      happy-dom: 21.0.4
+      jsdom: 25.0.1
+    transitivePeerDependencies:
+      - msw
 
   vitest@4.1.7(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@25.0.1)(msw@2.14.6(@types/node@24.19.2)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.0)(jiti@2.7.0)(sass@1.77.4)(tsx@4.22.3)(yaml@2.9.0)):
     dependencies:
