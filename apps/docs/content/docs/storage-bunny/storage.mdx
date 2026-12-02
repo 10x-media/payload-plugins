@@ -8,7 +8,9 @@ description: Every option of bunnyStorage(), where files land in the zone, and h
 ```ts
 bunnyStorage({
   storage: { zoneName, apiKey, hostname, region, tokenSecurityKey },
+  stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret },
   accountApiKey,
+  tasks: { queue },
   collections: { media: true, documents: { prefix: 'documents', signedUrls: true } },
   disabled,
   translations,
@@ -18,8 +20,10 @@ bunnyStorage({
 | Option | Type | Description |
 | --- | --- | --- |
 | `storage` | `BunnyZoneOptions` | The zone this instance stores in. Required. |
+| `stream` | `BunnyStreamOptions` | The Bunny Stream library this instance sends videos to. See [Stream](/storage-bunny/stream). |
 | `accountApiKey` | `string` | Bunny account API key. Only needed for `purge`, and it grants access to the whole account, so leave it out otherwise. |
 | `collections` | `Record<slug, true \| BunnyCollectionOptions>` | The upload collections stored in this zone. `true` takes the defaults. |
+| `tasks` | `{ queue?: string }` | The jobs queue of the plugin's [scheduled jobs](/storage-bunny/stream#scheduled-jobs). Default `'default'`. |
 | `disabled` | `boolean` | Store nothing in Bunny but keep the collections' storage fields, so the schema matches between environments. |
 | `translations` | `TranslationsOption` | Per-locale overrides for the plugin's strings, keyed by the constants from `@10x-media/storage-bunny/i18n`. |
 
@@ -43,8 +47,10 @@ bunnyStorage({
 | `purge` | `boolean` | `false` | Purge the file's CDN URLs when it is deleted. Needs `accountApiKey`. |
 | `thumbnail` | `{ sizeName: string } \| false` | | Use this image variant's URL as the admin thumbnail. |
 | `urlTransform` | `(args) => string` | | Rewrite the CDN URLs of a `disablePayloadAccessControl` collection. |
+| `stream` | `boolean \| StreamCollectionOptions` | | Send the collection's videos to the instance's Stream library. See [Stream](/storage-bunny/stream). |
+| `clientUploads` | `boolean` | `false` | Upload from the browser instead of through the server. Needs `stream`. See [Browser uploads](/storage-bunny/client-uploads). |
 
-Options are checked when Payload starts: a missing zone field, `signedUrls` without `tokenSecurityKey`, `purge` without `accountApiKey`, or a collection that does not exist or has no `upload` each stop the boot with a message that names the collection or the field.
+Options are checked when Payload starts: a missing zone field, `signedUrls` without `tokenSecurityKey`, `purge` without `accountApiKey`, `stream` or `clientUploads` without a library, or a collection that does not exist or has no `upload` each stop the boot with a message that names the collection or the field.
 
 ## Where files land
 

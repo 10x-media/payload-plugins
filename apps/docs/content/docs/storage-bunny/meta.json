@@ -1,4 +1,13 @@
 {
 	"title": "Storage Bunny",
-	"pages": ["index", "quick-start", "storage", "signed-urls", "multiple-instances", "known-issues"]
+	"pages": [
+		"index",
+		"quick-start",
+		"storage",
+		"signed-urls",
+		"stream",
+		"client-uploads",
+		"multiple-instances",
+		"known-issues"
+	]
 }

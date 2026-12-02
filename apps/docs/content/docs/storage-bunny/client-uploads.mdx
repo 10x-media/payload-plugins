@@ -1,0 +1,89 @@
+---
+title: Browser uploads
+description: Upload videos from the browser straight to Bunny Stream over resumable TUS, without passing them through your server.
+---
+
+A video is usually far larger than what a serverless function accepts in a request body, and streaming it through your server costs time and bandwidth. With `clientUploads`, the browser uploads a [Stream](/storage-bunny/stream) collection's videos directly to Bunny, and Payload only receives a signed receipt.
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  storage: { zoneName, apiKey, hostname },
+  stream: { libraryId, apiKey: streamApiKey, hostname: streamHostname, tokenSecurityKey },
+  collections: {
+    videos: { stream: true, clientUploads: true },
+  },
+})
+```
+
+`clientUploads` needs `stream` on the same collection. Run `payload generate:importmap` after turning it on: the admin loads the upload handler from `@10x-media/storage-bunny/client`.
+
+## How an upload runs
+
+When an editor saves a document with a new file, the admin first asks `POST /api/upload-instructions` how to upload it. Payload checks that the user may upload to the collection, and its file size limit, before the plugin answers.
+
+**A video** (a MIME type in `stream.mimeTypes`):
+
+1. The plugin creates the video in the Stream library, writes its pointer file to the storage zone, and opens a TUS upload for it, valid for 24 hours.
+2. The browser sends the file to `video.bunnycdn.com` over [TUS](https://tus.io/) in 50 MB chunks, retrying a dropped connection and resuming where it stopped.
+3. The admin saves the document with the receipt. Payload asks the plugin whether the upload finished: a video Bunny has not received in full is refused with "Uploaded source is not readable.", and nothing is saved.
+4. The document records the video as `processing`, and its [status](/storage-bunny/stream#status) follows as Bunny encodes it.
+
+The receipt is signed by Payload and names the video. A client cannot swap in another video ID, and a video that already belongs to a document cannot be attached to a second one.
+
+**Any other file**, such as a poster image in the same collection, cannot go to Stream, and Bunny Storage has no signed browser uploads. The plugin answers with a one-time token instead, and the browser sends the file to `POST /api/bunny-storage/relay`, which streams it to the storage zone. The token is valid for an hour, for exactly the announced size, and for a key that does not exist yet.
+
+<Callout type="warn">
+Relayed files pass through your server, so your host's request body limit applies to them. On a serverless platform with a small limit, keep large non-video files in a collection without `clientUploads`.
+</Callout>
+
+## Abandoned uploads
+
+An editor can pick a video and close the tab before saving. The plugin records each video it opens an upload for, and forgets it once a document saves it. The daily `bunnyStorageCleanup` [job](/storage-bunny/stream#scheduled-jobs) deletes videos and pointers that no document or version recorded within 48 hours.
+
+## Uploading from your own frontend
+
+The admin's handler is a thin client of three requests, which a frontend of your own can make too:
+
+```ts
+const instructions = await fetch('/api/upload-instructions', {
+  method: 'POST',
+  credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    collectionSlug: 'videos',
+    filename: file.name,
+    filesize: file.size,
+    mimeType: file.type,
+  }),
+}).then((res) => res.json())
+
+if (instructions.data.kind === 'tus') {
+  // import { Upload } from 'tus-js-client'
+  await new Promise((resolve, reject) =>
+    new Upload(file, {
+      uploadUrl: instructions.data.uploadUrl,
+      headers: instructions.data.headers,
+      onError: reject,
+      onSuccess: resolve,
+    }).start()
+  )
+} else {
+  await fetch('/api/bunny-storage/relay', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': file.type, 'X-Bunny-Storage-Token': instructions.data.token },
+    body: file,
+  })
+}
+
+const form = new FormData()
+form.set('file', JSON.stringify(instructions.file))
+form.set('_payload', JSON.stringify({ title: 'My video' }))
+await fetch('/api/videos', { method: 'POST', credentials: 'include', body: form })
+```
+
+The TUS headers carry a signature for that one video and expire with the upload, so they are safe to hand to the browser. The library's API key never leaves the server.
+
+## Upload progress
+
+The admin does not show progress for browser uploads yet: Save waits until the upload has finished.

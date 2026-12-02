@@ -18,6 +18,8 @@ Part of the [@10x-media Payload plugins](https://github.com/10x-media/payload-pl
 - **Payload's file route** with range requests, `ETag`, the document's content type, and a script-blocking policy on SVG.
 - **Signed URLs** with Bunny token authentication: a `302` to a short-lived CDN link after Payload's access check, or signed links stored on the document.
 - **Cache purge** on delete, with the account API key.
+- **Bunny Stream** for a collection's videos: signed HLS behind Payload's access check, encoding status from a webhook or a scheduled sync, videos shared between versions.
+- **Browser uploads** of videos straight to Stream over resumable TUS, with abandoned uploads cleaned up.
 - **Several zones** in one app, one `bunnyStorage()` call each, for example a public zone and a token-protected one.
 
 ## Quick start
@@ -57,6 +59,8 @@ Full documentation at [docs.10xmedia.de](https://docs.10xmedia.de/storage-bunny)
 - [Quick start](https://docs.10xmedia.de/storage-bunny/quick-start)
 - [Storage](https://docs.10xmedia.de/storage-bunny/storage)
 - [Signed URLs](https://docs.10xmedia.de/storage-bunny/signed-urls)
+- [Stream](https://docs.10xmedia.de/storage-bunny/stream)
+- [Browser uploads](https://docs.10xmedia.de/storage-bunny/client-uploads)
 - [Multiple instances](https://docs.10xmedia.de/storage-bunny/multiple-instances)
 - [Known issues](https://docs.10xmedia.de/storage-bunny/known-issues)
 

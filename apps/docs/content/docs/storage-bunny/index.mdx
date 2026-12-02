@@ -1,6 +1,6 @@
 ---
 title: Storage Bunny
-description: A Bunny.net storage adapter for Payload 4, with CDN URLs, signed URLs, cache purge, and several zones per app.
+description: A Bunny.net storage adapter for Payload 4, with CDN URLs, signed URLs, cache purge, Bunny Stream videos, and browser uploads.
 ---
 
 `@10x-media/storage-bunny` stores the files of Payload upload collections in [Bunny Storage](https://bunny.net/storage/) and serves them through the pull zone in front of it. It is a storage adapter for Payload 4's `storage` array, built on `@payloadcms/plugin-cloud-storage` like Payload's own S3, R2, and Azure adapters.
@@ -41,12 +41,12 @@ How a file is read depends on the collection:
 
 On top of that a collection can purge its CDN URLs when a file is deleted, show an image variant's CDN URL as the admin thumbnail, and rewrite every generated URL with a `urlTransform`. An app can register [several instances](/storage-bunny/multiple-instances), for example a public zone for images and a token-protected zone for documents.
 
+A collection can also send its videos to [Bunny Stream](/storage-bunny/stream), which encodes them and serves signed HLS, with the encoding status kept on the document. With [browser uploads](/storage-bunny/client-uploads) those videos go from the editor's browser straight to Bunny over resumable TUS.
+
 ## When to use it
 
-Use it when your uploads live, or should live, on Bunny: a CDN in front of your files without an S3 bucket, token-authenticated links for private files, and purge on delete.
-
-It does not cover Bunny Stream or browser-direct uploads yet.
+Use it when your uploads live, or should live, on Bunny: a CDN in front of your files without an S3 bucket, token-authenticated links for private files, purge on delete, and video hosting with adaptive streaming behind Payload's access control.
 
 ## Next
 
-[Quick start](/storage-bunny/quick-start), then [Storage](/storage-bunny/storage) and [Signed URLs](/storage-bunny/signed-urls). Two bugs in `@payloadcms/plugin-cloud-storage` affect every adapter built on it, this one included: see [Known issues](/storage-bunny/known-issues).
+[Quick start](/storage-bunny/quick-start), then [Storage](/storage-bunny/storage), [Signed URLs](/storage-bunny/signed-urls), and [Stream](/storage-bunny/stream). Two bugs in `@payloadcms/plugin-cloud-storage` affect every adapter built on it, this one included: see [Known issues](/storage-bunny/known-issues).
