@@ -84,6 +84,9 @@
 		"migrate:fresh": "pnpm --filter @10x-media/storage-bunny-dev migrate:fresh",
 		"clean": "rm -rf dist *.tsbuildinfo dev/.next"
 	},
+	"dependencies": {
+		"tus-js-client": "^4.3.1"
+	},
 	"peerDependencies": {
 		"@payloadcms/plugin-cloud-storage": "^4.0.0-beta.12",
 		"@payloadcms/ui": "^4.0.0-beta.12",

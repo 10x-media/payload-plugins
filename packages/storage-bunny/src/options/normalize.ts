@@ -36,6 +36,7 @@ export type NormalizedCollection = {
 	thumbnail: false | { sizeName: string }
 	urlTransform?: UrlTransform
 	stream: false | { mimeTypes: string[]; statusSync: boolean; preview: boolean }
+	clientUploads: boolean
 }
 
 export type NormalizedInstance = {
@@ -140,6 +141,11 @@ const normalizeCollection = (
 	if (opts.purge && !accountApiKey) {
 		throw configError(`collections.${slug}.purge needs accountApiKey`)
 	}
+	if (opts.clientUploads && !opts.stream) {
+		throw configError(
+			`collections.${slug}.clientUploads needs stream: only Stream collections upload from the browser`
+		)
+	}
 	return {
 		slug,
 		...(opts.prefix ? { prefix: opts.prefix } : {}),
@@ -149,6 +155,7 @@ const normalizeCollection = (
 		thumbnail: opts.thumbnail ? { sizeName: opts.thumbnail.sizeName } : false,
 		...(opts.urlTransform ? { urlTransform: opts.urlTransform } : {}),
 		stream: normalizeStream(slug, opts, library),
+		clientUploads: opts.clientUploads === true,
 	}
 }
 

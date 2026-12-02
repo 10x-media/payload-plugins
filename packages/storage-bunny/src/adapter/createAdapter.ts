@@ -9,6 +9,7 @@ import { purgeCdnUrl } from '../bunny/purge'
 import { encodeKey, type StorageApi } from '../bunny/storageApi'
 import { createStreamApi } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
+import { createGenerateUploadInstructions, createRelayHandler } from '../stream/clientUploads'
 import { recordUploadedVideo } from '../stream/fields'
 import { createPointers } from '../stream/pointers'
 import { matchesMimeType } from '../stream/urls'
@@ -139,5 +140,26 @@ export const createBunnyAdapter =
 				}
 			},
 			staticHandler: createStaticHandler({ instance, collection, api })(collectionConfig),
+			...(stream && streamApi && library
+				? {
+						uploadInstructions: {
+							enabled: collection.clientUploads,
+							generate: createGenerateUploadInstructions({
+								collection,
+								library,
+								streamApi,
+								api,
+								pointers,
+							}),
+							requiresUploadReceipt: true,
+							useInAdmin: true,
+							adminHandler: { path: '@10x-media/storage-bunny/client#BunnyUploadHandler' },
+							endpoint: {
+								path: '/bunny-storage/relay',
+								handler: createRelayHandler({ collection, api }),
+							},
+						},
+					}
+				: {}),
 		}
 	}

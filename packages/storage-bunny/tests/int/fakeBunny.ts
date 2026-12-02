@@ -15,6 +15,18 @@ export type SeenRequest = {
 type Stored = { body: Buffer; contentType: string }
 
 /**
+ * A body already closed, so cancelling it after a partial read (Payload reads one byte of an upload
+ * and awaits `reader.cancel()`) settles at once; msw's own body stream never settles that cancel.
+ */
+const closedBody = (bytes: Buffer): ReadableStream<Uint8Array> =>
+	new ReadableStream({
+		start(controller) {
+			controller.enqueue(new Uint8Array(bytes))
+			controller.close()
+		},
+	})
+
+/**
  * An in-memory Bunny: storage zones on `storage.bunnycdn.com` keyed by raw path, the purge API
  * and Stream libraries on `video.bunnycdn.com`. Every request is recorded in `seen`. `override` answers a request before the store does.
  */
@@ -52,7 +64,26 @@ export const createFakeBunny = () => {
 		if (!file) {
 			return new HttpResponse(null, { status: 404 })
 		}
-		return new HttpResponse(new Uint8Array(file.body), {
+		const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range') ?? '')
+		if (range) {
+			const start = Number(range[1])
+			const end = Math.min(range[2] ? Number(range[2]) : file.body.length - 1, file.body.length - 1)
+			if (start > end) {
+				return new HttpResponse(null, {
+					status: 416,
+					headers: { 'Content-Range': `bytes */${file.body.length}` },
+				})
+			}
+			return new HttpResponse(closedBody(file.body.subarray(start, end + 1)), {
+				status: 206,
+				headers: {
+					'Content-Type': file.contentType,
+					'Content-Length': String(end - start + 1),
+					'Content-Range': `bytes ${start}-${end}/${file.body.length}`,
+				},
+			})
+		}
+		return new HttpResponse(closedBody(file.body), {
 			headers: {
 				'Content-Type': file.contentType,
 				'Content-Length': String(file.body.length),
@@ -76,6 +107,8 @@ export const createFakeBunny = () => {
 	type FakeVideo = { guid: string; status: number; bytes: number; metaTags: unknown[] }
 	const videos = new Map<string, FakeVideo>()
 	let videoCount = 0
+	const tusUploads = new Map<string, { video: string; length: number; offset: number }>()
+	let tusCount = 0
 
 	const stream = http.all('https://video.bunnycdn.com/*', async ({ request }) => {
 		const url = new URL(request.url)
@@ -91,6 +124,30 @@ export const createFakeBunny = () => {
 		const answer = override?.(request)
 		if (answer) {
 			return answer
+		}
+		if (url.pathname.startsWith('/tusupload')) {
+			const id = url.pathname.split('/')[2]
+			if (request.method === 'POST' && !id) {
+				tusCount += 1
+				const created = `tus-${tusCount}`
+				tusUploads.set(created, {
+					video: `${request.headers.get('LibraryId')}/${request.headers.get('VideoId')}`,
+					length: Number(request.headers.get('Upload-Length')),
+					offset: 0,
+				})
+				return new HttpResponse(null, {
+					status: 201,
+					headers: { Location: `/tusupload/${created}` },
+				})
+			}
+			const upload = id ? tusUploads.get(id) : undefined
+			if (!upload) {
+				return new HttpResponse(null, { status: 404 })
+			}
+			return new HttpResponse(null, {
+				status: 200,
+				headers: { 'Upload-Offset': String(upload.offset), 'Upload-Length': String(upload.length) },
+			})
 		}
 		const [, , libraryId, , videoId] = url.pathname.split('/')
 		const key = `${libraryId}/${videoId}`
@@ -127,6 +184,19 @@ export const createFakeBunny = () => {
 		files,
 		/** Stream videos by `<libraryId>/<videoId>`. */
 		videos,
+		/** Finishes the TUS upload of a video, as a browser sending every byte would. */
+		finishTusUpload: (libraryId: number, videoId: string) => {
+			for (const upload of tusUploads.values()) {
+				if (upload.video === `${libraryId}/${videoId}`) {
+					upload.offset = upload.length
+					const video = videos.get(upload.video)
+					if (video) {
+						video.status = 1
+						video.bytes = upload.length
+					}
+				}
+			}
+		},
 		seen,
 		server,
 		/** Answer matching requests yourself; return undefined to fall through to the store. */

@@ -16,6 +16,7 @@ import {
 import { registerTranslations } from './plugin/registerTranslations'
 import { registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
+import { assignUploadedVideo } from './stream/hooks'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import type { BunnyStorageOptions } from './types'
 
@@ -152,6 +153,17 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 		return {
 			...collection,
 			fields: options.stream ? [...collection.fields, bunnyField()] : collection.fields,
+			...(options.stream && instance.library
+				? {
+						hooks: {
+							...collection.hooks,
+							beforeChange: [
+								...(collection.hooks?.beforeChange ?? []),
+								assignUploadedVideo(instance.library),
+							],
+						},
+					}
+				: {}),
 			upload: {
 				...(typeof collection.upload === 'object' ? collection.upload : {}),
 				disableLocalStorage: true,

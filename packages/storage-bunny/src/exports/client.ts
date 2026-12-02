@@ -1,3 +1,3 @@
 'use client'
 
-export {}
+export { BunnyUploadHandler } from '../client/BunnyUploadHandler'

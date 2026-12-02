@@ -44,6 +44,7 @@ describe('normalizeOptions', () => {
 			purge: false,
 			thumbnail: false,
 			stream: false,
+			clientUploads: false,
 		})
 	})
 
@@ -131,6 +132,15 @@ describe('normalizeOptions with a Stream library', () => {
 			statusSync: true,
 			preview: false,
 		})
+	})
+
+	it('rejects client uploads on a collection that does not stream', () => {
+		const error = errorOf(() =>
+			normalizeOptions(base({ stream: library, collections: { media: { clientUploads: true } } }))
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] collections.media.clientUploads needs stream: only Stream collections upload from the browser'
+		)
 	})
 
 	it('rejects a stream collection without a library', () => {

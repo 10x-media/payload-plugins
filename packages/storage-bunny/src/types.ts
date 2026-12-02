@@ -95,6 +95,11 @@ export type BunnyCollectionOptions = {
 	urlTransform?: UrlTransform
 	/** Send this collection's videos to the instance's Stream library. Needs `stream`. */
 	stream?: boolean | StreamCollectionOptions
+	/**
+	 * Upload from the browser instead of through the server: videos go to Stream over TUS, other
+	 * files through the plugin's endpoint. Needs `stream`.
+	 */
+	clientUploads?: boolean
 }
 
 export type BunnyStorageOptions = {
