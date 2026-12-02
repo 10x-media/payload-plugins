@@ -8,7 +8,7 @@ export type PutInit = { contentType: string; contentLength?: number }
 export type StorageApi = {
 	put: (path: string, body: Buffer | ReadableStream<Uint8Array>, init: PutInit) => Promise<void>
 	/** The raw Bunny response, including 206, 304, 404 and 416. The body is left unread. */
-	get: (path: string, headers?: Headers) => Promise<Response>
+	get: (path: string, headers?: Headers, signal?: AbortSignal) => Promise<Response>
 	/** Deletes a file. A missing file is not an error. */
 	remove: (path: string) => Promise<void>
 	/** Copies a file to a key that must not exist yet, removing a partial target on failure. */
@@ -33,10 +33,12 @@ export const createStorageApi = (zone: NormalizedZone): StorageApi => {
 	const failure = (operation: string, path: string, status: number) =>
 		new BunnyApiError(`${operation} ${path} in zone "${zone.zoneName}" failed: ${status}`, status)
 
-	const get: StorageApi['get'] = async (path, headers) => {
+	const get: StorageApi['get'] = async (path, headers, signal) => {
 		const request = new Headers(headers)
 		request.set('AccessKey', zone.apiKey)
-		return fetch(urlOf(path), { headers: request })
+		// Next dedupes a GET without a signal by teeing its body: the copy it keeps buffers the whole
+		// file, and cancelling the half it returns never settles, which hangs Payload's upload check.
+		return fetch(urlOf(path), { headers: request, signal: signal ?? new AbortController().signal })
 	}
 
 	const put: StorageApi['put'] = async (path, body, init) => {

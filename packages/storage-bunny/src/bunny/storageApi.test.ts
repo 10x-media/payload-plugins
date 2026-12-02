@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { NormalizedZone } from '../options/normalize'
 import { BunnyApiError } from './errors'
@@ -119,6 +119,21 @@ describe('createStorageApi', () => {
 		expect(seen[0]?.headers.get('Range')).toBe('bytes=0-9')
 		expect(response.status).toBe(206)
 		expect(response.headers.get('Content-Range')).toBe('bytes 0-9/100 bytes=0-9')
+	})
+
+	it('reads with a signal, so Next does not tee the body for its fetch dedupe', async () => {
+		record(() => new HttpResponse('0', { status: 206 }))
+		const fetchSpy = vi.spyOn(globalThis, 'fetch')
+		try {
+			await createStorageApi(zone()).get('media/a.png')
+			expect(fetchSpy.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
+
+			const controller = new AbortController()
+			await createStorageApi(zone()).get('media/a.png', undefined, controller.signal)
+			expect(fetchSpy.mock.calls[1]?.[1]?.signal).toBe(controller.signal)
+		} finally {
+			fetchSpy.mockRestore()
+		}
 	})
 
 	it.each([304, 404, 416])('returns a %i response instead of throwing', async (status) => {

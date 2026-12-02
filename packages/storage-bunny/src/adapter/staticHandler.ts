@@ -153,7 +153,7 @@ export const createStaticHandler =
 				forward.set('If-None-Match', ifNoneMatch)
 			}
 
-			const upstream = await api.get(storageFilePath, forward)
+			const upstream = await api.get(storageFilePath, forward, req.signal)
 			if (upstream.status === 404) {
 				void upstream.body?.cancel().catch(() => undefined)
 				return new Response('Not Found', { status: 404 })
