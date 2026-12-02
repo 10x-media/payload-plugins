@@ -8,6 +8,7 @@ import { purgeCdnUrl } from '../bunny/purge'
 import { encodeKey, type StorageApi } from '../bunny/storageApi'
 import type { NormalizedCollection, NormalizedInstance } from '../options/normalize'
 import { createGenerateURL } from './generateURL'
+import { createStaticHandler } from './staticHandler'
 
 type CreateBunnyAdapterArgs = {
 	instance: NormalizedInstance
@@ -30,7 +31,7 @@ const bodyOf = async (
 /** Builds the `plugin-cloud-storage` adapter for one collection of one Bunny instance. */
 export const createBunnyAdapter =
 	({ instance, collection, api }: CreateBunnyAdapterArgs): Adapter =>
-	(): GeneratedAdapter => {
+	({ collection: collectionConfig }): GeneratedAdapter => {
 		const purge = async (storageFilePath: string, req: PayloadRequest) => {
 			if (!collection.purge || !instance.accountApiKey) {
 				return
@@ -70,6 +71,6 @@ export const createBunnyAdapter =
 				await api.copy(from, to)
 				await api.remove(from)
 			},
-			staticHandler: () => new Response('Not Found', { status: 404 }),
+			staticHandler: createStaticHandler({ instance, collection, api })(collectionConfig),
 		}
 	}
