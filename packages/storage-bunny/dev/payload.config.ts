@@ -6,7 +6,12 @@ import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
 import { buildConfig, type CollectionConfig } from 'payload'
-import { type BunnyZoneOptions, bunnyStorage, type StorageRegion } from '../src/index'
+import {
+	type BunnyStreamOptions,
+	type BunnyZoneOptions,
+	bunnyStorage,
+	type StorageRegion,
+} from '../src/index'
 import { startMemoryMongo } from './helpers/memoryDb'
 import { seedDev } from './helpers/seed'
 
@@ -54,6 +59,28 @@ const zoneFromEnv = (
 const publicZone = zoneFromEnv('STORAGE')
 const privateZone = zoneFromEnv('PRIVATE', ['BUNNY_PRIVATE_TOKEN_SECURITY_KEY'])
 const accountApiKey = process.env.BUNNY_ACCOUNT_API_KEY
+
+/** The Stream library from `BUNNY_STREAM_*` env vars, or `undefined` when one is unset. */
+const streamFromEnv = (): BunnyStreamOptions | undefined => {
+	const libraryId = Number(process.env.BUNNY_STREAM_LIBRARY_ID)
+	const apiKey = process.env.BUNNY_STREAM_API_KEY
+	const hostname = process.env.BUNNY_STREAM_HOSTNAME
+	const tokenSecurityKey = process.env.BUNNY_STREAM_TOKEN_SECURITY_KEY
+	if (!libraryId || !apiKey || !hostname || !tokenSecurityKey) {
+		console.info('[storage-bunny dev] Stream is off, set the BUNNY_STREAM_* variables')
+		return undefined
+	}
+	const webhookSecret = process.env.BUNNY_STREAM_WEBHOOK_SECRET
+	return {
+		libraryId,
+		apiKey,
+		hostname,
+		tokenSecurityKey,
+		...(webhookSecret ? { webhookSecret } : {}),
+	}
+}
+
+const stream = publicZone ? streamFromEnv() : undefined
 const offZone: BunnyZoneOptions = { zoneName: '', apiKey: '', hostname: '' }
 
 const users: CollectionConfig = {
@@ -79,6 +106,17 @@ const privateFiles: CollectionConfig = {
 	fields: [],
 }
 
+/**
+ * Videos only signed-in users may watch: they upload from the browser straight to Stream over
+ * TUS, and Payload redirects a reader to the signed playlist.
+ */
+const videos: CollectionConfig = {
+	slug: 'videos',
+	upload: { staticDir: path.resolve(dirname, 'uploads/videos') },
+	access: { read: ({ req }) => Boolean(req.user) },
+	fields: [{ name: 'title', type: 'text' }],
+}
+
 const db =
 	useDb === 'postgres'
 		? postgresAdapter({
@@ -98,10 +136,11 @@ const db =
 export default buildConfig({
 	secret: process.env.PAYLOAD_SECRET ?? 'dev-secret-not-for-prod',
 	db,
-	collections: [users, media, privateFiles],
+	collections: [users, media, privateFiles, videos],
 	storage: [
 		bunnyStorage({
 			storage: publicZone ?? offZone,
+			...(stream ? { stream } : {}),
 			...(accountApiKey ? { accountApiKey } : {}),
 			collections: {
 				media: {
@@ -109,6 +148,7 @@ export default buildConfig({
 					thumbnail: { sizeName: 'thumbnail' },
 					purge: Boolean(accountApiKey),
 				},
+				videos: stream ? { stream: { statusSync: true }, clientUploads: true } : true,
 			},
 			disabled: !publicZone,
 		}),
@@ -125,6 +165,7 @@ export default buildConfig({
 			}),
 		],
 	},
+	jobs: { autoRun: [{ cron: '* * * * *', queue: 'default' }] },
 	telemetry: false,
 	onInit: async (payload) => {
 		await seedDev(payload)
