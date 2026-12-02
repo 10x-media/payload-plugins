@@ -33,8 +33,8 @@ export type BunnyZoneOptions = {
 	/** The pull zone's token authentication key. Required by `signedUrls`. */
 	tokenSecurityKey?: string
 	/**
-	 * The zone was created with S3 compatibility, which Bunny only offers when a zone is created
-	 * and only in some regions. Lets `clientUploads` send files from the browser straight to it.
+	 * The zone was created with S3 compatibility, which Bunny only offers when a zone is created,
+	 * and not in every region. Lets `clientUploads` send files from the browser straight to it.
 	 */
 	s3?: boolean
 }

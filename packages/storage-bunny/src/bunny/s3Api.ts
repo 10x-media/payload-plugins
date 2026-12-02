@@ -3,18 +3,6 @@ import { BunnyApiError } from './errors'
 import { presignUrl, signRequest } from './sigv4'
 import { encodeKey } from './storageApi'
 
-/** The regions where Bunny offers S3 compatibility. Elsewhere its S3 endpoint answers 501. */
-export const S3_REGIONS: readonly StorageRegion[] = [
-	'de',
-	'ny',
-	'sg',
-	'uk',
-	'se',
-	'la',
-	'jh',
-	'syd',
-]
-
 type S3Zone = { zoneName: string; apiKey: string; region: StorageRegion }
 
 export type S3Part = { number: number; size: number; etag: string }

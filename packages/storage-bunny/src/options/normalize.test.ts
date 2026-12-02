@@ -155,23 +155,19 @@ describe('normalizeOptions with a Stream library', () => {
 		expect(instance.collections.get('media')?.clientUploads).toBe(true)
 	})
 
-	it('rejects S3 in a region without it', () => {
-		const error = errorOf(() =>
-			normalizeOptions(
-				base({
-					storage: {
-						zoneName: 'zone',
-						apiKey: API_KEY,
-						hostname: 'cdn.example.com',
-						region: 'br',
-						s3: true,
-					},
-				})
-			)
+	it('accepts S3 in any region, so a region Bunny adds later needs no plugin release', () => {
+		const instance = normalizeOptions(
+			base({
+				storage: {
+					zoneName: 'zone',
+					apiKey: API_KEY,
+					hostname: 'cdn.example.com',
+					region: 'br',
+					s3: true,
+				},
+			})
 		)
-		expect(error.message).toBe(
-			'[@10x-media/storage-bunny] storage.s3 is not available in region "br"; Bunny offers S3 in de, ny, sg, uk, se, la, jh, syd'
-		)
+		expect(instance.zone).toMatchObject({ region: 'br', s3: true })
 	})
 
 	it('rejects a stream collection without a library', () => {

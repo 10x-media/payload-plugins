@@ -23,7 +23,7 @@ bunnyStorage({
 
 ## S3 zones
 
-Bunny offers S3 compatibility as a public preview, and only for a zone created with it: tick **S3 Compatibility** under **Storage > Add Storage Zone**. It cannot be turned on for an existing zone, and it is available in `de`, `ny`, `sg`, `uk`, `se`, `la`, `jh`, and `syd`; the plugin refuses `s3: true` in any other region. The zone's name and password are the S3 credentials, so `storage` needs nothing else.
+Bunny offers S3 compatibility as a public preview, and only for a zone created with it: tick **S3 Compatibility** under **Storage > Add Storage Zone**. It cannot be turned on for an existing zone, and at the time of writing it is offered in `de`, `ny`, `sg`, `uk`, `se`, `la`, `jh`, and `syd`. The plugin does not check the region, so a region Bunny adds later works without an update; in a region without S3, uploads fail with the error Bunny returns. The zone's name and password are the S3 credentials, so `storage` needs nothing else.
 
 Without S3, a collection that does not stream cannot upload from the browser, and files in a Stream collection go through the [relay endpoint](#how-an-upload-runs).
 
