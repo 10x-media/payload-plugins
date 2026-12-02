@@ -15,6 +15,6 @@ export default mergeConfig(sharedVitestConfig, {
 	test: {
 		dangerouslyIgnoreUnhandledErrors: isMatrixRun,
 		include: ['tests/int/**/*.int.spec.ts', 'src/**/*.test.ts'],
-		exclude: ['node_modules', 'dist', '.next', 'tests/e2e/**'],
+		exclude: ['node_modules', 'dist', '.next', 'tests/e2e/**', 'tests/live/**'],
 	},
 })

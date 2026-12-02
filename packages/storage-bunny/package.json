@@ -63,6 +63,7 @@
 		"test:int": "vitest run tests/int",
 		"test:matrix": "DB_MATRIX=mongo vitest run tests/int/matrix.int.spec.ts && DB_MATRIX=postgres vitest run tests/int/matrix.int.spec.ts",
 		"test:container": "TEST_DB=container DB_MATRIX=mongo vitest run tests/int/matrix.int.spec.ts && TEST_DB=container DB_MATRIX=postgres vitest run tests/int/matrix.int.spec.ts",
+		"test:live": "vitest run --config vitest.live.config.ts",
 		"test:e2e": "bash scripts/e2e.sh",
 		"dev": "pnpm --filter @10x-media/storage-bunny-dev dev",
 		"start": "pnpm --filter @10x-media/storage-bunny-dev start",
