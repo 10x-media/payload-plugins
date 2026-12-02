@@ -31,7 +31,7 @@ const autoGenerate = process.env.PAYLOAD_SKIP_AUTOGEN !== '1'
  * required one is unset, so the dev app still boots without Bunny keys.
  */
 const zoneFromEnv = (
-	group: 'STORAGE' | 'PRIVATE',
+	group: 'STORAGE' | 'PRIVATE' | 'S3',
 	required: string[] = []
 ): BunnyZoneOptions | undefined => {
 	const names = [
@@ -53,11 +53,13 @@ const zoneFromEnv = (
 		hostname: process.env[`BUNNY_${group}_HOSTNAME`] ?? '',
 		...(region ? { region: region as StorageRegion } : {}),
 		...(tokenSecurityKey ? { tokenSecurityKey } : {}),
+		...(group === 'S3' ? { s3: true } : {}),
 	}
 }
 
 const publicZone = zoneFromEnv('STORAGE')
 const privateZone = zoneFromEnv('PRIVATE', ['BUNNY_PRIVATE_TOKEN_SECURITY_KEY'])
+const s3Zone = zoneFromEnv('S3')
 const accountApiKey = process.env.BUNNY_ACCOUNT_API_KEY
 
 /** The Stream library from `BUNNY_STREAM_*` env vars, or `undefined` when one is unset. */
@@ -117,6 +119,20 @@ const videos: CollectionConfig = {
 	fields: [{ name: 'title', type: 'text' }],
 }
 
+/**
+ * Files that upload from the browser straight to a zone created with S3: one presigned PUT, or
+ * S3 multipart with progress above 8 MB.
+ */
+const documents: CollectionConfig = {
+	slug: 'documents',
+	upload: {
+		staticDir: path.resolve(dirname, 'uploads/documents'),
+		transfer: { multipartThreshold: 8 * 1024 * 1024, preferredSegmentSize: 5 * 1024 * 1024 },
+	},
+	access: { read: ({ req }) => Boolean(req.user) },
+	fields: [],
+}
+
 const db =
 	useDb === 'postgres'
 		? postgresAdapter({
@@ -136,7 +152,7 @@ const db =
 export default buildConfig({
 	secret: process.env.PAYLOAD_SECRET ?? 'dev-secret-not-for-prod',
 	db,
-	collections: [users, media, privateFiles, videos],
+	collections: [users, media, privateFiles, videos, documents],
 	storage: [
 		bunnyStorage({
 			storage: publicZone ?? offZone,
@@ -156,6 +172,11 @@ export default buildConfig({
 			storage: privateZone ?? offZone,
 			collections: { 'private-files': { signedUrls: true } },
 			disabled: !privateZone,
+		}),
+		bunnyStorage({
+			storage: s3Zone ?? offZone,
+			collections: { documents: { clientUploads: true } },
+			disabled: !s3Zone,
 		}),
 	],
 	upload: {
