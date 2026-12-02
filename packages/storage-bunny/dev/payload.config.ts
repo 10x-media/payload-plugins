@@ -46,7 +46,13 @@ export default buildConfig({
 	secret: process.env.PAYLOAD_SECRET ?? 'dev-secret-not-for-prod',
 	db,
 	collections: [users, media],
-	storage: [bunnyStorage({ collections: { media: true } })],
+	storage: [
+		bunnyStorage({
+			storage: { zoneName: '', apiKey: '', hostname: '' },
+			collections: { media: true },
+			disabled: true,
+		}),
+	],
 	telemetry: false,
 	onInit: async (payload) => {
 		await seedDev(payload)

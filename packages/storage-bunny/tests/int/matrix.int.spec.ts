@@ -11,7 +11,12 @@ describeForDb('bunnyStorage cross-db', {}, (db) => {
 			db,
 			collections: [{ slug: 'media', upload: true, fields: [] }],
 			configOverrides: {
-				storage: [bunnyStorage({ collections: { media: true } })],
+				storage: [
+					bunnyStorage({
+						storage: { zoneName: 'zone', apiKey: 'key', hostname: 'cdn.example.com' },
+						collections: { media: true },
+					}),
+				],
 			},
 		})
 	})

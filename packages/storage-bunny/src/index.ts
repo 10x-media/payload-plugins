@@ -1,29 +1,15 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionOptions } from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+import type { Config, StorageAdapter } from 'payload'
 
+import { assertCollectionsExist, normalizeOptions } from './options/normalize'
 import { registerTranslations } from './plugin/registerTranslations'
-import type { TranslationsOption } from './translations'
-
-export type BunnyStorageOptions = {
-	/** Upload collections this adapter stores, keyed by slug. */
-	collections: Partial<Record<UploadCollectionSlug, true>>
-	/**
-	 * Keep the collections' storage schema but store nothing in Bunny. Useful for
-	 * opting out per environment without removing the adapter.
-	 */
-	disabled?: boolean
-	/**
-	 * Per-locale overrides for this plugin's UI strings, keyed by the typed
-	 * translation keys exported from `@10x-media/storage-bunny/i18n`. Values win
-	 * over the built-in locales key-by-key; locales the plugin does not ship are
-	 * added whole. App-level `i18n.translations` still wins over both.
-	 */
-	translations?: TranslationsOption
-}
+import { registerInstance } from './registry'
+import type { BunnyStorageOptions } from './types'
 
 /**
- * Bunny.net storage adapter for Payload 4, passed to `storage: [...]`.
+ * Bunny.net storage adapter for Payload 4, passed to `storage: [...]`. One call serves one
+ * storage zone; add another call for another zone.
  *
  * A storage adapter rather than a `definePlugin` factory: Payload initializes
  * `storage` entries before plugins, and `definePlugin` indexes plugins by slug,
@@ -32,12 +18,27 @@ export type BunnyStorageOptions = {
 export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 	name: 'bunny',
 	collections: Object.keys(options.collections),
-	init: (config: Config): Config => {
-		registerTranslations(config, options.translations)
+	init: (incomingConfig: Config): Config => {
+		registerTranslations(incomingConfig, options.translations)
 		const collections: Record<string, CollectionOptions> = {}
 		for (const slug of Object.keys(options.collections)) {
 			collections[slug] = { adapter: null }
 		}
+		if (options.disabled) {
+			return cloudStoragePlugin({ collections, enabled: false })(incomingConfig)
+		}
+		const instance = normalizeOptions(options)
+		assertCollectionsExist(instance, incomingConfig)
+		const { config } = registerInstance(incomingConfig, instance)
 		return cloudStoragePlugin({ collections })(config)
 	},
 })
+
+export type {
+	BunnyCollectionOptions,
+	BunnyStorageOptions,
+	BunnyZoneOptions,
+	SignedUrlsOptions,
+	StorageRegion,
+	UrlTransform,
+} from './types'
