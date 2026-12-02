@@ -18,7 +18,11 @@ const collections = [
 	{ slug: 'media', upload: true, fields: [] },
 	{ slug: 'private-files', upload: true, fields: [] },
 	{ slug: 'images', upload: true, fields: [] },
+	{ slug: 'stamped-images', upload: true, fields: [] },
 ]
+
+/** Stamped into generated URLs, so a URL built on a read differs from the one stored at upload. */
+let urlStamp = 'upload'
 
 /** An 8x8 RGB PNG, so the sharp transformer can make a real variant. */
 const PNG_8X8 = Buffer.from(
@@ -51,6 +55,11 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 						collections: {
 							media: { purge: true },
 							images: { disablePayloadAccessControl: true, thumbnail: { sizeName: 'thumbnail' } },
+							'stamped-images': {
+								disablePayloadAccessControl: true,
+								thumbnail: { sizeName: 'thumbnail' },
+								urlTransform: ({ url }) => `${url}?v=${urlStamp}`,
+							},
 						},
 					}),
 					bunnyStorage({
@@ -61,7 +70,10 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 				upload: {
 					transformers: [
 						sharpTransformer({
-							collections: { images: { variants: [{ name: 'thumbnail', width: 4 }] } },
+							collections: {
+								images: { variants: [{ name: 'thumbnail', width: 4 }] },
+								'stamped-images': { variants: [{ name: 'thumbnail', width: 4 }] },
+							},
 						}),
 					],
 				},
@@ -140,6 +152,24 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 		expect(thumbnailUrl).toMatch(/^https:\/\/cdn-a\.example\.com\/.+\.png$/)
 		expect(doc.thumbnailURL).toBe(thumbnailUrl)
 		expect(puts()).toHaveLength(2)
+	})
+
+	it('builds the admin thumbnail on each read, not from the URL stored at upload', async () => {
+		urlStamp = 'upload'
+		const created = await booted.payload.create({
+			collection: 'stamped-images',
+			data: {},
+			overrideAccess: true,
+			file: { data: PNG_8X8, mimetype: 'image/png', name: 'stamped.png', size: PNG_8X8.length },
+		})
+		urlStamp = 'read'
+		const doc = await booted.payload.findByID({
+			collection: 'stamped-images',
+			id: created.id,
+			overrideAccess: true,
+		})
+		expect(doc.variants?.thumbnail?.url).toMatch(/-4x4\.png\?v=read$/)
+		expect(doc.thumbnailURL).toBe(doc.variants?.thumbnail?.url)
 	})
 
 	it('streams a file Payload left in a temp file', async () => {

@@ -99,7 +99,7 @@ export default buildConfig({
 })
 ```
 
-The adapter stores every variant the transformer produces; the option only picks which one the admin shows.
+The adapter stores every variant the transformer produces; the option only picks which one the admin shows. For a collection served from the CDN the thumbnail URL is built on every read, like `url`, so it goes through `urlTransform` and is signed when the collection has `signedUrls`.
 
 ## Rewriting URLs
 

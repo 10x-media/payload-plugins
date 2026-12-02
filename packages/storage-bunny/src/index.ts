@@ -1,11 +1,14 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionOptions } from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter } from 'payload'
+import { sanitizePrefix } from '@payloadcms/plugin-cloud-storage/utilities'
+import type { CollectionConfig, Config, StorageAdapter } from 'payload'
 
 import { createBunnyAdapter } from './adapter/createAdapter'
+import { buildCdnUrl } from './adapter/generateURL'
 import { createStorageApi } from './bunny/storageApi'
 import {
 	assertCollectionsExist,
+	type NormalizedCollection,
 	type NormalizedInstance,
 	normalizeOptions,
 } from './options/normalize'
@@ -36,12 +39,49 @@ const withAdapter = (instance: NormalizedInstance): Record<string, CollectionOpt
 	return collections
 }
 
-/** Thumbnail from the configured variant's URL, falling back to the file's own URL. */
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+/** The object folder of a stored file, joined the way `plugin-cloud-storage` joins it. */
+const objectFolderOf = (entry: Record<string, unknown>, doc: Record<string, unknown>): string => {
+	const prefix = sanitizePrefix(text(entry.prefix ?? doc.prefix))
+	const objectKey = sanitizePrefix(text(entry._objectKey ?? doc._objectKey))
+	return prefix && objectKey ? `${prefix}/${objectKey}` : prefix || objectKey
+}
+
+/**
+ * Thumbnail from the configured variant, falling back to the original. For a collection the CDN
+ * serves directly the URL is built on each read, as `url` is, so a signed thumbnail does not
+ * expire and a changed hostname or `urlTransform` reaches it. Payload's `thumbnailURL` hook runs
+ * beside the hooks that rebuild `url`, so the stored URL would be the one written at upload.
+ */
 const adminThumbnailFor =
-	(sizeName: string) =>
+	({
+		instance,
+		collection,
+		collectionConfig,
+		sizeName,
+	}: {
+		instance: NormalizedInstance
+		collection: NormalizedCollection
+		collectionConfig: CollectionConfig
+		sizeName: string
+	}) =>
 	({ doc }: { doc: Record<string, unknown> }): null | string => {
-		const variants = doc.variants as Record<string, { url?: null | string } | undefined> | undefined
-		const url = variants?.[sizeName]?.url ?? doc.url
+		const variants = doc.variants as Record<string, Record<string, unknown> | undefined> | undefined
+		const variant = variants?.[sizeName]
+		const entry = typeof variant?.filename === 'string' ? variant : doc
+		if (collection.disablePayloadAccessControl && typeof entry.filename === 'string') {
+			return buildCdnUrl({
+				instance,
+				collection,
+				collectionConfig,
+				data: doc,
+				filename: entry.filename,
+				prefix: objectFolderOf(entry, doc),
+				now: Date.now(),
+			})
+		}
+		const url = entry.url
 		return typeof url === 'string' ? url : null
 	}
 
@@ -59,7 +99,14 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 				...(typeof collection.upload === 'object' ? collection.upload : {}),
 				disableLocalStorage: true,
 				...(options.thumbnail
-					? { adminThumbnail: adminThumbnailFor(options.thumbnail.sizeName) }
+					? {
+							adminThumbnail: adminThumbnailFor({
+								instance,
+								collection: options,
+								collectionConfig: collection,
+								sizeName: options.thumbnail.sizeName,
+							}),
+						}
 					: {}),
 			},
 		}
