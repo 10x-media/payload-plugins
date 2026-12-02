@@ -43,6 +43,7 @@ describe('normalizeOptions', () => {
 			signedUrls: false,
 			purge: false,
 			thumbnail: false,
+			stream: false,
 		})
 	})
 
@@ -87,6 +88,80 @@ describe('normalizeOptions', () => {
 	})
 })
 
+describe('normalizeOptions with a Stream library', () => {
+	const STREAM_KEY = 'stream-library-key'
+	const library = { libraryId: 42, apiKey: STREAM_KEY, hostname: 'https://vz-abc.b-cdn.net/' }
+
+	it('normalizes the library and gives stream collections their defaults', () => {
+		const instance = normalizeOptions(
+			base({
+				stream: library,
+				collections: { media: { disablePayloadAccessControl: true, stream: true } },
+			})
+		)
+		expect(instance.library).toEqual({
+			libraryId: 42,
+			apiKey: STREAM_KEY,
+			hostname: 'vz-abc.b-cdn.net',
+		})
+		expect(instance.tasksQueue).toBe('default')
+		expect(instance.collections.get('media')?.stream).toEqual({
+			mimeTypes: ['video/*', 'audio/*'],
+			statusSync: false,
+			preview: true,
+		})
+	})
+
+	it('takes stream options from an object', () => {
+		const instance = normalizeOptions(
+			base({
+				stream: library,
+				tasks: { queue: 'media' },
+				collections: {
+					media: {
+						disablePayloadAccessControl: true,
+						stream: { mimeTypes: ['video/mp4'], statusSync: true, preview: false },
+					},
+				},
+			})
+		)
+		expect(instance.tasksQueue).toBe('media')
+		expect(instance.collections.get('media')?.stream).toEqual({
+			mimeTypes: ['video/mp4'],
+			statusSync: true,
+			preview: false,
+		})
+	})
+
+	it('rejects a stream collection without a library', () => {
+		const error = errorOf(() =>
+			normalizeOptions(base({ collections: { media: { stream: true } } }))
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] collections.media.stream needs stream (a Bunny Stream library)'
+		)
+	})
+
+	it('rejects a stream collection behind Payload access control without a token key', () => {
+		const error = errorOf(() =>
+			normalizeOptions(base({ stream: library, collections: { media: { stream: true } } }))
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] collections.media.stream needs stream.tokenSecurityKey, or videos stay public at their CDN URL'
+		)
+	})
+
+	it('rejects a library id that is not a positive integer, without naming the key', () => {
+		const error = errorOf(() =>
+			normalizeOptions(base({ stream: { ...library, libraryId: Number.NaN } }))
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] stream.libraryId must be a positive integer'
+		)
+		expect(error.message).not.toContain(STREAM_KEY)
+	})
+})
+
 describe('assertCollectionsExist', () => {
 	const config = (collections: Config['collections']) => ({ collections }) as Config
 
@@ -105,6 +180,24 @@ describe('assertCollectionsExist', () => {
 		const instance = normalizeOptions(base({ collections: { nope: true } }))
 		expect(() => assertCollectionsExist(instance, config([]))).toThrow(
 			'[@10x-media/storage-bunny] collection "nope" does not exist'
+		)
+	})
+
+	it('rejects upload.mimeTypes on a stream collection', () => {
+		const instance = normalizeOptions(
+			base({
+				stream: { libraryId: 1, apiKey: 'k', hostname: 'vz.b-cdn.net' },
+				collections: { media: { disablePayloadAccessControl: true, stream: true } },
+			})
+		)
+		const error = errorOf(() =>
+			assertCollectionsExist(
+				instance,
+				config([{ slug: 'media', upload: { mimeTypes: ['video/*'] }, fields: [] }])
+			)
+		)
+		expect(error.message).toBe(
+			'[@10x-media/storage-bunny] collection "media" streams videos, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Use stream.mimeTypes to pick what goes to Stream.'
 		)
 	})
 

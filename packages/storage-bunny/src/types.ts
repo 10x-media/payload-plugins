@@ -34,6 +34,30 @@ export type BunnyZoneOptions = {
 	tokenSecurityKey?: string
 }
 
+/** A Bunny Stream library and the pull zone that serves its videos. */
+export type BunnyStreamOptions = {
+	/** The library's ID, shown on its API page. */
+	libraryId: number
+	/** The library's API key. */
+	apiKey: string
+	/** The library's CDN hostname, such as `vz-abc123.b-cdn.net`. */
+	hostname: string
+	/** The token authentication key of the library's pull zone. Signs playlist and thumbnail URLs. */
+	tokenSecurityKey?: string
+	/** The library's read-only API key. Turns on the status webhook, whose requests it signs. */
+	webhookSecret?: string
+}
+
+/** Which files of a collection go to Bunny Stream, and how their status is kept. */
+export type StreamCollectionOptions = {
+	/** MIME types sent to Stream; everything else goes to Storage. @default ['video/*', 'audio/*'] */
+	mimeTypes?: string[]
+	/** Poll Bunny for videos still processing, in a scheduled job. @default false */
+	statusSync?: boolean
+	/** Play Stream videos in the admin's file preview. @default true */
+	preview?: boolean
+}
+
 export type SignedUrlsOptions = {
 	/** Lifetime of a signed URL in seconds. @default 7200 */
 	expiresIn?: number
@@ -69,12 +93,18 @@ export type BunnyCollectionOptions = {
 	thumbnail?: { sizeName: string } | false
 	/** Rewrite each generated file URL, for example to add a cache-busting query. */
 	urlTransform?: UrlTransform
+	/** Send this collection's videos to the instance's Stream library. Needs `stream`. */
+	stream?: boolean | StreamCollectionOptions
 }
 
 export type BunnyStorageOptions = {
 	storage: BunnyZoneOptions
+	/** The Bunny Stream library this instance sends videos to. */
+	stream?: BunnyStreamOptions
 	/** Account API key. Only needed for `purge`; it grants access to the whole account. */
 	accountApiKey?: string
+	/** The jobs queue for the plugin's scheduled tasks. @default 'default' */
+	tasks?: { queue?: string }
 	/** Upload collections this adapter stores, keyed by slug. */
 	collections: Partial<Record<UploadCollectionSlug, true | BunnyCollectionOptions>>
 	/**

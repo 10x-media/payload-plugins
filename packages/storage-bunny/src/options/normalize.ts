@@ -3,6 +3,7 @@ import type { Config } from 'payload'
 import type {
 	BunnyCollectionOptions,
 	BunnyStorageOptions,
+	BunnyStreamOptions,
 	BunnyZoneOptions,
 	SignedUrlsOptions,
 	UrlTransform,
@@ -34,13 +35,18 @@ export type NormalizedCollection = {
 	purge: boolean
 	thumbnail: false | { sizeName: string }
 	urlTransform?: UrlTransform
+	stream: false | { mimeTypes: string[]; statusSync: boolean; preview: boolean }
 }
 
 export type NormalizedInstance = {
 	zone: NormalizedZone
+	library?: NormalizedLibrary
 	accountApiKey?: string
+	tasksQueue: string
 	collections: Map<string, NormalizedCollection>
 }
+
+const DEFAULT_STREAM_MIME_TYPES = ['video/*', 'audio/*']
 
 const required = (value: string | undefined, path: string): string => {
 	const trimmed = value?.trim()
@@ -60,6 +66,48 @@ const normalizeZone = (storage: BunnyZoneOptions | undefined): NormalizedZone =>
 	region: storage?.region ?? 'de',
 	...(storage?.tokenSecurityKey ? { tokenSecurityKey: storage.tokenSecurityKey } : {}),
 })
+
+const normalizeLibrary = (
+	stream: BunnyStreamOptions | undefined
+): NormalizedLibrary | undefined => {
+	if (!stream) {
+		return undefined
+	}
+	if (!Number.isSafeInteger(stream.libraryId) || stream.libraryId <= 0) {
+		throw configError('stream.libraryId must be a positive integer')
+	}
+	return {
+		libraryId: stream.libraryId,
+		apiKey: required(stream.apiKey, 'stream.apiKey'),
+		hostname: bareHostname(required(stream.hostname, 'stream.hostname')),
+		...(stream.tokenSecurityKey ? { tokenSecurityKey: stream.tokenSecurityKey } : {}),
+		...(stream.webhookSecret ? { webhookSecret: stream.webhookSecret } : {}),
+	}
+}
+
+const normalizeStream = (
+	slug: string,
+	opts: BunnyCollectionOptions,
+	library: NormalizedLibrary | undefined
+): NormalizedCollection['stream'] => {
+	if (!opts.stream) {
+		return false
+	}
+	if (!library) {
+		throw configError(`collections.${slug}.stream needs stream (a Bunny Stream library)`)
+	}
+	if (!opts.disablePayloadAccessControl && !library.tokenSecurityKey) {
+		throw configError(
+			`collections.${slug}.stream needs stream.tokenSecurityKey, or videos stay public at their CDN URL`
+		)
+	}
+	const options = opts.stream === true ? {} : opts.stream
+	return {
+		mimeTypes: options.mimeTypes?.length ? [...options.mimeTypes] : [...DEFAULT_STREAM_MIME_TYPES],
+		statusSync: options.statusSync === true,
+		preview: options.preview !== false,
+	}
+}
 
 const normalizeSignedUrls = (
 	slug: string,
@@ -82,7 +130,7 @@ const normalizeSignedUrls = (
 const normalizeCollection = (
 	slug: string,
 	options: true | BunnyCollectionOptions,
-	{ zone, accountApiKey }: Pick<NormalizedInstance, 'zone' | 'accountApiKey'>
+	{ zone, accountApiKey, library }: Pick<NormalizedInstance, 'zone' | 'accountApiKey' | 'library'>
 ): NormalizedCollection => {
 	const opts: BunnyCollectionOptions = options === true ? {} : options
 	if (opts.purge && !accountApiKey) {
@@ -96,13 +144,16 @@ const normalizeCollection = (
 		purge: opts.purge === true,
 		thumbnail: opts.thumbnail ? { sizeName: opts.thumbnail.sizeName } : false,
 		...(opts.urlTransform ? { urlTransform: opts.urlTransform } : {}),
+		stream: normalizeStream(slug, opts, library),
 	}
 }
 
 /** Validates the options and fills defaults. Throws a prefixed config error on bad input. */
 export const normalizeOptions = (options: BunnyStorageOptions): NormalizedInstance => {
-	const base: Pick<NormalizedInstance, 'zone' | 'accountApiKey'> = {
+	const library = normalizeLibrary(options.stream)
+	const base: Pick<NormalizedInstance, 'zone' | 'accountApiKey' | 'library'> = {
 		zone: normalizeZone(options.storage),
+		...(library ? { library } : {}),
 		...(options.accountApiKey ? { accountApiKey: options.accountApiKey } : {}),
 	}
 	const collections = new Map<string, NormalizedCollection>()
@@ -111,7 +162,7 @@ export const normalizeOptions = (options: BunnyStorageOptions): NormalizedInstan
 			collections.set(slug, normalizeCollection(slug, collection, base))
 		}
 	}
-	return { ...base, collections }
+	return { ...base, tasksQueue: options.tasks?.queue ?? 'default', collections }
 }
 
 /** Throws when a configured collection is missing from the config or is not an upload collection. */
@@ -123,6 +174,13 @@ export const assertCollectionsExist = (instance: NormalizedInstance, config: Con
 		}
 		if (!collection.upload) {
 			throw configError(`collection "${slug}" is not an upload collection`)
+		}
+		const mimeTypes =
+			typeof collection.upload === 'object' ? collection.upload.mimeTypes : undefined
+		if (instance.collections.get(slug)?.stream && mimeTypes?.length) {
+			throw configError(
+				`collection "${slug}" streams videos, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Use stream.mimeTypes to pick what goes to Stream.`
+			)
 		}
 	}
 }
