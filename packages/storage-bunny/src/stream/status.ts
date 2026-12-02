@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Payload, PayloadRequest, UploadCollectionSlug } from 'payload'
 
 import type { VideoState } from '../bunny/streamApi'
 import type { Registry } from '../registry'
@@ -28,8 +28,8 @@ type WithBunny = {
 }
 
 type VideoRow =
-	| { slug: string; kind: 'doc'; row: WithBunny }
-	| { slug: string; kind: 'version'; row: WithBunny & { version: WithBunny } }
+	| { slug: UploadCollectionSlug; kind: 'doc'; row: WithBunny }
+	| { slug: UploadCollectionSlug; kind: 'version'; row: WithBunny & { version: WithBunny } }
 
 /** Every document and version that records a video, in the Stream collections of its library. */
 const videoRows = async ({

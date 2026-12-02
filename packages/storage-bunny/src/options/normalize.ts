@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config, UploadCollectionSlug } from 'payload'
 
 import type {
 	BunnyCollectionOptions,
@@ -26,7 +26,8 @@ export type NormalizedLibrary = {
 }
 
 export type NormalizedCollection = {
-	slug: string
+	/** Typed as an upload slug so calls typecheck against an app's generated collection slugs. */
+	slug: UploadCollectionSlug
 	prefix?: string
 	disablePayloadAccessControl: boolean
 	signedUrls:
@@ -148,7 +149,7 @@ const normalizeCollection = (
 		)
 	}
 	return {
-		slug,
+		slug: slug as UploadCollectionSlug,
 		...(opts.prefix ? { prefix: opts.prefix } : {}),
 		disablePayloadAccessControl: opts.disablePayloadAccessControl === true,
 		signedUrls: normalizeSignedUrls(slug, opts.signedUrls, zone),
