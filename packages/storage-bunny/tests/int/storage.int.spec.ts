@@ -1,0 +1,169 @@
+import { writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+
+import { bunnyStorage } from '../../src/index'
+import { createFakeBunny } from './fakeBunny'
+
+const bunny = createFakeBunny()
+
+beforeAll(() => bunny.server.listen({ onUnhandledRequest: 'error' }))
+afterEach(() => bunny.reset())
+afterAll(() => bunny.server.close())
+
+const collections = [
+	{ slug: 'media', upload: true, fields: [] },
+	{ slug: 'private-files', upload: true, fields: [] },
+]
+
+const pngFile = (name: string) => ({
+	data: Buffer.from('png'),
+	mimetype: 'image/png',
+	name,
+	size: 3,
+})
+
+const puts = () => bunny.seen.filter((request) => request.method === 'PUT')
+
+describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
+	let booted: BootedPayload
+
+	beforeAll(async () => {
+		booted = await bootPayload({
+			plugin: (config) => config,
+			db,
+			collections,
+			configOverrides: {
+				storage: [
+					bunnyStorage({
+						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
+						accountApiKey: 'account-key',
+						collections: { media: { purge: true } },
+					}),
+					bunnyStorage({
+						storage: { zoneName: 'zone-b', apiKey: 'key-b', hostname: 'cdn-b.example.com' },
+						collections: { 'private-files': { prefix: 'private' } },
+					}),
+				],
+			},
+		})
+	})
+
+	afterAll(async () => {
+		await booted?.stop()
+	})
+
+	it('reports the bunny adapter on the upload config', () => {
+		expect(booted.payload.config.upload.adapters).toContain('bunny')
+	})
+
+	it('puts a new file into its zone under an encoded key', async () => {
+		await booted.payload.create({
+			collection: 'media',
+			data: {},
+			overrideAccess: true,
+			file: pngFile('a b.png'),
+		})
+		expect(puts()).toHaveLength(1)
+		expect(puts()[0]?.pathname).toMatch(/^\/zone-a\/[^/]+\/a%20b\.png$/)
+		expect(puts()[0]?.headers.get('AccessKey')).toBe('key-a')
+		expect(puts()[0]?.body.toString()).toBe('png')
+	})
+
+	it('puts a file of another instance into that zone under its prefix', async () => {
+		await booted.payload.create({
+			collection: 'private-files',
+			data: {},
+			overrideAccess: true,
+			file: pngFile('doc.png'),
+		})
+		expect(puts()).toHaveLength(1)
+		expect(puts()[0]?.pathname).toMatch(/^\/zone-b\/private\/[^/]+\/doc\.png$/)
+		expect(puts()[0]?.headers.get('AccessKey')).toBe('key-b')
+	})
+
+	it('deletes the stored file and purges its CDN URL', async () => {
+		const doc = await booted.payload.create({
+			collection: 'media',
+			data: {},
+			overrideAccess: true,
+			file: pngFile('purge me.png'),
+		})
+		const stored = puts()[0]?.pathname
+		bunny.reset()
+
+		await booted.payload.delete({ collection: 'media', id: doc.id, overrideAccess: true })
+
+		const deletes = bunny.seen.filter((request) => request.method === 'DELETE')
+		expect(deletes.map((request) => request.pathname)).toEqual([stored])
+		const purge = bunny.seen.find((request) => request.host === 'api.bunny.net')
+		const purged = new URLSearchParams(purge?.search).get('url') ?? ''
+		expect(purged.startsWith('https://cdn-a.example.com/')).toBe(true)
+		expect(purged.endsWith('/purge%20me.png*')).toBe(true)
+		expect(purge?.headers.get('AccessKey')).toBe('account-key')
+	})
+
+	it('streams a file Payload left in a temp file', async () => {
+		const tempFilePath = join(tmpdir(), `storage-bunny-${Date.now()}.txt`)
+		await writeFile(tempFilePath, 'bytes from disk')
+		await booted.payload.create({
+			collection: 'private-files',
+			data: {},
+			overrideAccess: true,
+			file: {
+				data: Buffer.alloc(0),
+				mimetype: 'text/plain',
+				name: 'from-disk.txt',
+				size: 15,
+				tempFilePath,
+			},
+		})
+		expect(puts()).toHaveLength(1)
+		expect(puts()[0]?.body.toString()).toBe('bytes from disk')
+	})
+})
+
+describe('a disabled bunnyStorage instance', () => {
+	let booted: BootedPayload
+
+	beforeAll(async () => {
+		booted = await bootPayload({
+			plugin: (config) => config,
+			db: 'mongo',
+			collections: [
+				{
+					slug: 'media',
+					upload: { staticDir: join(tmpdir(), 'storage-bunny-disabled') },
+					fields: [],
+				},
+			],
+			configOverrides: {
+				storage: [
+					bunnyStorage({
+						storage: { zoneName: '', apiKey: '', hostname: '' },
+						collections: { media: { prefix: 'media' } },
+						disabled: true,
+					}),
+				],
+			},
+		})
+	})
+
+	afterAll(async () => {
+		await booted?.stop()
+	})
+
+	it('keeps the prefix field and sends nothing to Bunny', async () => {
+		const fields = booted.payload.collections.media?.config.fields ?? []
+		expect(fields.some((field) => 'name' in field && field.name === 'prefix')).toBe(true)
+		await booted.payload.create({
+			collection: 'media',
+			data: {},
+			overrideAccess: true,
+			file: pngFile('local.png'),
+		})
+		expect(bunny.seen).toHaveLength(0)
+	})
+})
