@@ -4,6 +4,7 @@ import { handleEndpoints, type PayloadRequest } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { bunnyStorage } from '../../src/index'
+import { STATUS_SYNC_TASK, syncStatuses } from '../../src/stream/tasks'
 import { createFakeBunny } from './fakeBunny'
 
 const bunny = createFakeBunny()
@@ -55,6 +56,7 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 				{ slug: 'videos', upload: true, fields: [] },
 				{ slug: 'private-videos', upload: true, access: { read: () => true }, fields: [] },
 				{ slug: 'versioned-videos', upload: true, versions: true, fields: [] },
+				{ slug: 'synced-videos', upload: true, fields: [] },
 			],
 			configOverrides: {
 				storage: [
@@ -69,6 +71,7 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 							videos: { disablePayloadAccessControl: true, stream: true },
 							'private-videos': { stream: true },
 							'versioned-videos': { disablePayloadAccessControl: true, stream: true },
+							'synced-videos': { disablePayloadAccessControl: true, stream: { statusSync: true } },
 						},
 					}),
 				],
@@ -309,6 +312,43 @@ describeForDb('bunnyStorage streams videos', { dbs: ['mongo'] }, (db) => {
 			)
 			expect(statuses.length).toBeGreaterThan(0)
 			expect(new Set(statuses)).toEqual(new Set(['ready']))
+		})
+	})
+
+	describe('status sync', () => {
+		it('registers its task when a collection asks for it', () => {
+			const slugs = booted.payload.config.jobs.tasks?.map((task) => task.slug)
+			expect(slugs).toContain(STATUS_SYNC_TASK)
+		})
+
+		it('records videos Bunny finished or lost', async () => {
+			const finished = await create('synced-videos', videoFile('done.mp4'))
+			const lost = await create('synced-videos', videoFile('lost.mp4'))
+			const video = bunny.videos.get(`42/${finished.bunny?.videoId}`)
+			if (video) {
+				video.status = 4
+			}
+			bunny.videos.delete(`42/${lost.bunny?.videoId}`)
+
+			await syncStatuses(booted.payload)
+
+			const read = (id: number | string) =>
+				booted.payload.findByID({ collection: 'synced-videos', id, overrideAccess: true })
+			expect(((await read(finished.id)) as unknown as StreamDoc).bunny?.status).toBe('ready')
+			expect(((await read(lost.id)) as unknown as StreamDoc).bunny?.status).toBe('failed')
+		})
+
+		it('stops at the first rate limit answer', async () => {
+			await create('synced-videos', videoFile('limited.mp4'))
+			bunny.setOverride((request) =>
+				request.method === 'GET' && new URL(request.url).host === 'video.bunnycdn.com'
+					? new Response(null, { status: 429 })
+					: undefined
+			)
+			await expect(syncStatuses(booted.payload)).resolves.toEqual({
+				checked: 0,
+				stoppedByRateLimit: true,
+			})
 		})
 	})
 

@@ -3,6 +3,8 @@ import { handleEndpoints, type PayloadRequest, type UploadInstructions } from 'p
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 
 import { bunnyStorage } from '../../src/index'
+import { SESSIONS_SLUG } from '../../src/stream/sessions'
+import { CLEANUP_TASK, cleanUpSessions } from '../../src/stream/tasks'
 import type { UploadDispatchData } from '../../src/stream/uploadDispatch'
 import { createFakeBunny } from './fakeBunny'
 
@@ -109,6 +111,65 @@ describeForDb('bunnyStorage uploads from the browser', { dbs: ['mongo'] }, (db) 
 		expect(saved.status).toBe(201)
 		const { doc } = (await saved.json()) as { doc: StreamDoc }
 		expect(doc.bunny).toEqual({ videoId, status: 'processing' })
+	})
+
+	const sessionsFor = async (videoId: string) =>
+		(
+			await booted.payload.find({
+				collection: SESSIONS_SLUG,
+				where: { videoId: { equals: videoId } },
+				overrideAccess: true,
+			})
+		).docs
+
+	const videoIdOf = (instructions: { data: UploadDispatchData }) =>
+		instructions.data.kind === 'tus' ? instructions.data.headers.VideoId : ''
+
+	it('keeps a session for a video until a document records it', async () => {
+		const instructions = await instructionsFor('session.mp4', 'video/mp4', 1000)
+		const videoId = videoIdOf(instructions)
+		expect(await sessionsFor(videoId)).toHaveLength(1)
+
+		bunny.finishTusUpload(42, videoId)
+		expect((await save(instructions.file)).status).toBe(201)
+		expect(await sessionsFor(videoId)).toHaveLength(0)
+	})
+
+	it('deletes the video and pointer of an upload no document saved, once it is old', async () => {
+		const instructions = await instructionsFor('abandoned.mp4', 'video/mp4', 1000)
+		const videoId = videoIdOf(instructions)
+
+		await cleanUpSessions(booted.payload)
+		expect(bunny.videos.has(`42/${videoId}`)).toBe(true)
+
+		const result = await cleanUpSessions(booted.payload, Date.now() + 49 * 60 * 60 * 1000)
+		expect(result.removedVideos).toBeGreaterThanOrEqual(1)
+		expect(bunny.videos.has(`42/${videoId}`)).toBe(false)
+		expect([...bunny.files.keys()].some((key) => key.endsWith('/abandoned.mp4'))).toBe(false)
+		expect(await sessionsFor(videoId)).toHaveLength(0)
+	})
+
+	it('keeps a video a document records, even with a stale session', async () => {
+		const instructions = await instructionsFor('recorded.mp4', 'video/mp4', 1000)
+		const videoId = videoIdOf(instructions)
+		bunny.finishTusUpload(42, videoId)
+		expect((await save(instructions.file)).status).toBe(201)
+		await booted.payload.create({
+			collection: SESSIONS_SLUG,
+			data: { libraryId: 42, videoId, key: 'stale/recorded.mp4' },
+			overrideAccess: true,
+		})
+
+		await cleanUpSessions(booted.payload, Date.now() + 49 * 60 * 60 * 1000)
+		expect(bunny.videos.has(`42/${videoId}`)).toBe(true)
+		expect(await sessionsFor(videoId)).toHaveLength(0)
+	})
+
+	it('schedules the cleanup task on the default queue', () => {
+		const task = booted.payload.config.jobs.tasks?.find(
+			(candidate) => candidate.slug === CLEANUP_TASK
+		)
+		expect(task?.schedule?.[0]?.queue).toBe('default')
 	})
 
 	it('relays a file that is not a video to Storage with a one-time token', async () => {

@@ -6,6 +6,7 @@ import { type StreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedLibrary } from '../options/normalize'
 import type { Pointers } from './pointers'
 import { createRelayToken, verifyRelayToken } from './relayToken'
+import { openSession } from './sessions'
 import { RELAY_TOKEN_HEADER, UPLOAD_DISPATCH_NAME, type UploadDispatchData } from './uploadDispatch'
 import { matchesMimeType } from './urls'
 
@@ -76,6 +77,7 @@ export const createGenerateUploadInstructions =
 				req,
 			})
 			await pointers.write(storageFilePath, { libraryId: library.libraryId, videoId })
+			await openSession(req, { libraryId: library.libraryId, videoId, key: storageFilePath })
 			const expiresAt = nowSeconds + TUS_TTL_SECONDS
 			const uploadUrl = await streamApi.createTusUpload({
 				videoId,

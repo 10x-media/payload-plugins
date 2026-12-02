@@ -13,12 +13,11 @@ export const shouldReplaceStatus = (stored: unknown, next: VideoState): boolean 
 	return next !== 'processing' || (stored !== 'ready' && stored !== 'failed')
 }
 
-type WriteVideoStatusArgs = {
+type VideoArgs = {
 	payload: Payload
 	registry: Registry | undefined
 	libraryId: number
 	videoId: string
-	state: VideoState
 	req?: Partial<PayloadRequest>
 }
 
@@ -28,22 +27,19 @@ type WithBunny = {
 	bunny?: { status?: unknown } | null
 }
 
-/**
- * Writes a video's status to every document and version that records it, in each Stream collection
- * served by the library. It writes through the database adapter and passes `updatedAt` back
- * unchanged, so hooks, new versions and the edit time stay untouched: a status change is not an
- * edit. Answers how many rows record the video, changed or not.
- */
-export const writeVideoStatus = async ({
+type VideoRow =
+	| { slug: string; kind: 'doc'; row: WithBunny }
+	| { slug: string; kind: 'version'; row: WithBunny & { version: WithBunny } }
+
+/** Every document and version that records a video, in the Stream collections of its library. */
+const videoRows = async ({
 	payload,
 	registry,
 	libraryId,
 	videoId,
-	state,
 	req,
-}: WriteVideoStatusArgs): Promise<number> => {
-	const bunny = { videoId, status: state }
-	let found = 0
+}: VideoArgs): Promise<VideoRow[]> => {
+	const rows: VideoRow[] = []
 	for (const instance of registry?.instances ?? []) {
 		if (instance.library?.libraryId !== libraryId) {
 			continue
@@ -60,18 +56,7 @@ export const writeVideoStatus = async ({
 				pagination: false,
 				req,
 			})
-			found += docs.docs.length
-			for (const doc of docs.docs) {
-				if (shouldReplaceStatus(doc.bunny?.status, state)) {
-					await payload.db.updateOne({
-						collection: slug,
-						id: doc.id,
-						data: { bunny, ...(doc.updatedAt ? { updatedAt: doc.updatedAt } : {}) },
-						req,
-						returning: false,
-					})
-				}
-			}
+			rows.push(...docs.docs.map((row) => ({ slug, kind: 'doc' as const, row })))
 			if (!payload.collections[slug]?.config.versions) {
 				continue
 			}
@@ -82,19 +67,57 @@ export const writeVideoStatus = async ({
 				pagination: false,
 				req,
 			})
-			found += versions.docs.length
-			for (const row of versions.docs) {
-				if (shouldReplaceStatus(row.version?.bunny?.status, state)) {
-					await payload.db.updateVersion({
-						collection: slug,
-						id: row.id,
-						versionData: { ...row, version: { ...row.version, bunny } },
-						req,
-						returning: false,
-					})
-				}
-			}
+			rows.push(
+				...versions.docs.map((row) => ({
+					slug,
+					kind: 'version' as const,
+					row: row as WithBunny & { version: WithBunny },
+				}))
+			)
 		}
 	}
-	return found
+	return rows
+}
+
+/** Whether any document or version still records the video. */
+export const isVideoRecorded = async (args: VideoArgs): Promise<boolean> =>
+	(await videoRows(args)).length > 0
+
+/**
+ * Writes a video's status to every document and version that records it, in each Stream collection
+ * served by the library. It writes through the database adapter and passes `updatedAt` back
+ * unchanged, so hooks, new versions and the edit time stay untouched: a status change is not an
+ * edit. Answers how many rows record the video, changed or not.
+ */
+export const writeVideoStatus = async ({
+	state,
+	...args
+}: VideoArgs & { state: VideoState }): Promise<number> => {
+	const { payload, videoId, req } = args
+	const bunny = { videoId, status: state }
+	const rows = await videoRows(args)
+	for (const entry of rows) {
+		if (entry.kind === 'doc') {
+			if (shouldReplaceStatus(entry.row.bunny?.status, state)) {
+				await payload.db.updateOne({
+					collection: entry.slug,
+					id: entry.row.id,
+					data: { bunny, ...(entry.row.updatedAt ? { updatedAt: entry.row.updatedAt } : {}) },
+					req,
+					returning: false,
+				})
+			}
+			continue
+		}
+		if (shouldReplaceStatus(entry.row.version?.bunny?.status, state)) {
+			await payload.db.updateVersion({
+				collection: entry.slug,
+				id: entry.row.id,
+				versionData: { ...entry.row, version: { ...entry.row.version, bunny } },
+				req,
+				returning: false,
+			})
+		}
+	}
+	return rows.length
 }

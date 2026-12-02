@@ -2,6 +2,7 @@ import { APIError, type CollectionBeforeChangeHook } from 'payload'
 
 import type { NormalizedLibrary } from '../options/normalize'
 import { recordUploadedVideo } from './fields'
+import { closeSessions } from './sessions'
 
 type VerifiedReference = { adapterData?: { libraryId?: unknown; videoId?: unknown } }
 
@@ -40,6 +41,7 @@ export const assignUploadedVideo =
 			if (taken.docs.length) {
 				throw new APIError('This video already belongs to another document.', 400, undefined, true)
 			}
+			await closeSessions(req, ownVideo)
 		}
 
 		const bunny = ownVideo

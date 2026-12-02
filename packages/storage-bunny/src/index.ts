@@ -14,9 +14,11 @@ import {
 	streamExpiresIn,
 } from './options/normalize'
 import { registerTranslations } from './plugin/registerTranslations'
-import { registerInstance } from './registry'
+import { REGISTRY_KEY, type Registry, registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
+import { SESSIONS_SLUG, sessionsCollection } from './stream/sessions'
+import { CLEANUP_TASK, STATUS_SYNC_TASK, streamTasks } from './stream/tasks'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
 import type { BunnyStorageOptions } from './types'
@@ -174,6 +176,74 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 	}),
 })
 
+/**
+ * Registers what Stream libraries share, once per config: the upload sessions collection, the
+ * cleanup task, and the status sync task when a collection asks for it. The tasks use the queue of
+ * the first instance that registers them.
+ */
+const withStreamJobs = (config: Config, instance: NormalizedInstance): Config => {
+	if (!instance.library) {
+		return config
+	}
+	const tasks = config.jobs?.tasks ?? []
+	const hasTask = (slug: string) => tasks.some((task) => task.slug === slug)
+	const wantsSync = [...instance.collections.values()].some(
+		(collection) => collection.stream && collection.stream.statusSync
+	)
+	const added = streamTasks({ queue: instance.tasksQueue, statusSync: wantsSync }).filter(
+		(task) => !hasTask(task.slug)
+	)
+	const hasSessions = config.collections?.some((collection) => collection.slug === SESSIONS_SLUG)
+	return {
+		...config,
+		collections: hasSessions
+			? config.collections
+			: [...(config.collections ?? []), sessionsCollection()],
+		jobs: { ...config.jobs, tasks: [...tasks, ...added] },
+		onInit: hasTask(CLEANUP_TASK) ? config.onInit : warnOnInit(config.onInit),
+	}
+}
+
+type AutoRun = { allQueues?: boolean; queue?: string }
+
+/** Logs once at startup what could leave Stream statuses or abandoned uploads unattended. */
+const warnOnInit =
+	(previous: Config['onInit']): NonNullable<Config['onInit']> =>
+	async (payload) => {
+		await previous?.(payload)
+		const registry = payload.config.custom?.[REGISTRY_KEY] as Registry | undefined
+		const prefix = '[@10x-media/storage-bunny]'
+		for (const instance of registry?.instances ?? []) {
+			for (const collection of instance.collections.values()) {
+				if (
+					collection.stream &&
+					!collection.stream.statusSync &&
+					!instance.library?.webhookSecret
+				) {
+					payload.logger.warn(
+						`${prefix} collection "${collection.slug}" has neither a status webhook (stream.webhookSecret) nor stream.statusSync, so its videos stay "processing"`
+					)
+				}
+			}
+		}
+		const queue = payload.config.jobs?.tasks?.find((task) => task.slug === CLEANUP_TASK)
+			?.schedule?.[0]?.queue
+		const autoRun = payload.config.jobs?.autoRun
+		if (queue && Array.isArray(autoRun)) {
+			const runs = (autoRun as AutoRun[]).some((entry) => entry.allQueues || entry.queue === queue)
+			if (!runs) {
+				payload.logger.warn(
+					`${prefix} jobs queue "${queue}" is not in jobs.autoRun; run a worker for it, or abandoned Stream uploads are never cleaned up`
+				)
+			}
+		}
+		if (queue && !autoRun) {
+			payload.logger.warn(
+				`${prefix} no jobs.autoRun is configured; run a worker for queue "${queue}", or abandoned Stream uploads are never cleaned up`
+			)
+		}
+	}
+
 /** Registers the Stream status webhook once, for the first instance whose library signs it. */
 const withWebhook = (config: Config, instance: NormalizedInstance): Config => {
 	const registered = config.endpoints?.some((endpoint) => endpoint.path === WEBHOOK_PATH)
@@ -211,7 +281,7 @@ export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 		assertCollectionsExist(instance, incomingConfig)
 		const { config } = registerInstance(incomingConfig, instance)
 		return cloudStoragePlugin({ collections: withAdapter(instance) })(
-			withWebhook(prepareCollections(config, instance), instance)
+			withStreamJobs(withWebhook(prepareCollections(config, instance), instance), instance)
 		)
 	},
 })
