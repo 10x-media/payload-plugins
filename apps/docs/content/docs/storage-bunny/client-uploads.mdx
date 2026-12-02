@@ -1,21 +1,31 @@
 ---
 title: Browser uploads
-description: Upload videos from the browser straight to Bunny Stream over resumable TUS, without passing them through your server.
+description: Upload files from the browser straight to Bunny, without passing them through your server: videos to Stream over resumable TUS, other files to zones created with S3.
 ---
 
-A video is usually far larger than what a serverless function accepts in a request body, and streaming it through your server costs time and bandwidth. With `clientUploads`, the browser uploads a [Stream](/storage-bunny/stream) collection's videos directly to Bunny, and Payload only receives a signed receipt.
+A large file is often more than a serverless function accepts in a request body, and streaming it through your server costs time and bandwidth. With `clientUploads`, the browser uploads straight to Bunny, and Payload only receives a signed receipt:
+
+- a [Stream](/storage-bunny/stream) collection's videos go to the library over [TUS](https://tus.io/);
+- other files go to the storage zone over S3, when the zone was created with S3 compatibility.
 
 ```ts title="payload.config.ts"
 bunnyStorage({
-  storage: { zoneName, apiKey, hostname },
+  storage: { zoneName, apiKey, hostname, region: 'de', s3: true },
   stream: { libraryId, apiKey: streamApiKey, hostname: streamHostname, tokenSecurityKey },
   collections: {
+    documents: { clientUploads: true },
     videos: { stream: true, clientUploads: true },
   },
 })
 ```
 
-`clientUploads` needs `stream` on the same collection. Run `payload generate:importmap` after turning it on: the admin loads the upload handler from `@10x-media/storage-bunny/client`.
+`clientUploads` needs `storage.s3` or `stream`. Run `payload generate:importmap` after turning it on for a Stream collection: the admin loads its upload handler from `@10x-media/storage-bunny/client`.
+
+## S3 zones
+
+Bunny offers S3 compatibility as a public preview, and only for a zone created with it: tick **S3 Compatibility** under **Storage > Add Storage Zone**. It cannot be turned on for an existing zone, and it is available in `de`, `ny`, `sg`, `uk`, `se`, `la`, `jh`, and `syd`; the plugin refuses `s3: true` in any other region. The zone's name and password are the S3 credentials, so `storage` needs nothing else.
+
+Without S3, a collection that does not stream cannot upload from the browser, and files in a Stream collection go through the [relay endpoint](#how-an-upload-runs).
 
 ## How an upload runs
 
@@ -30,10 +40,14 @@ When an editor saves a document with a new file, the admin first asks `POST /api
 
 The receipt is signed by Payload and names the video. A client cannot swap in another video ID, and a video that already belongs to a document cannot be attached to a second one.
 
-**Any other file**, such as a poster image in the same collection, cannot go to Stream, and Bunny Storage has no signed browser uploads. The plugin answers with a one-time token instead, and the browser sends the file to `POST /api/bunny-storage/relay`, which streams it to the storage zone. The token is valid for an hour, for exactly the announced size, and for a key that does not exist yet.
+**Any other file in an S3 zone** gets a presigned S3 `PUT`, valid for an hour, with its content type and size signed. The browser sends the file to `<region>-s3.storage.bunnycdn.com`, and Payload checks that it arrived before it saves the document.
+
+In a collection without Stream, Payload's upload sessions take over for large files: the file goes up in parts of at least 5 MB to presigned S3 multipart URLs, with a progress toast in the admin, retries, and resuming after a reload. Payload sets the threshold and the part size (`upload.transfer` in the collection config) and aborts sessions nobody finishes. A Stream collection does not get upload sessions, because they would send its videos to the storage zone in parts instead of to Stream.
+
+**Any other file in a zone without S3**, such as a poster image in a Stream collection, cannot go to Stream, and Bunny Storage has no signed browser uploads there. The plugin answers with a one-time token instead, and the browser sends the file to `POST /api/bunny-storage/relay`, which streams it to the storage zone. The token is valid for an hour, for exactly the announced size, and for a key that does not exist yet.
 
 <Callout type="warn">
-Relayed files pass through your server, so your host's request body limit applies to them. On a serverless platform with a small limit, keep large non-video files in a collection without `clientUploads`.
+Relayed files pass through your server, so your host's request body limit applies to them. On a serverless platform with a small limit, use a zone with S3, or keep large non-video files in a collection without `clientUploads`.
 </Callout>
 
 ## Abandoned uploads
@@ -42,7 +56,7 @@ An editor can pick a video and close the tab before saving. The plugin records e
 
 ## Uploading from your own frontend
 
-The admin's handler is a thin client of three requests, which a frontend of your own can make too:
+The admin does three requests, which a frontend of your own can make too:
 
 ```ts
 const instructions = await fetch('/api/upload-instructions', {
@@ -57,7 +71,13 @@ const instructions = await fetch('/api/upload-instructions', {
   }),
 }).then((res) => res.json())
 
-if (instructions.data.kind === 'tus') {
+if (instructions.type === 'http') {
+  await fetch(instructions.request.url, {
+    method: instructions.request.method,
+    headers: instructions.request.headers,
+    body: file,
+  })
+} else if (instructions.data.kind === 'tus') {
   // import { Upload } from 'tus-js-client'
   await new Promise((resolve, reject) =>
     new Upload(file, {
@@ -82,8 +102,8 @@ form.set('_payload', JSON.stringify({ title: 'My video' }))
 await fetch('/api/videos', { method: 'POST', credentials: 'include', body: form })
 ```
 
-The TUS headers carry a signature for that one video and expire with the upload, so they are safe to hand to the browser. The library's API key never leaves the server.
+The presigned URL and the TUS headers each cover one file and expire, so they are safe to hand to the browser. The zone password and the library's API key never leave the server.
 
 ## Upload progress
 
-The admin does not show progress for browser uploads yet: Save waits until the upload has finished.
+The admin shows progress for multipart uploads to an S3 zone. For TUS uploads to Stream and single `PUT`s it does not yet: Save waits until the upload has finished.

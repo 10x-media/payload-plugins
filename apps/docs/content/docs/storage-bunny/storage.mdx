@@ -7,7 +7,7 @@ description: Every option of bunnyStorage(), where files land in the zone, and h
 
 ```ts
 bunnyStorage({
-  storage: { zoneName, apiKey, hostname, region, tokenSecurityKey },
+  storage: { zoneName, apiKey, hostname, region, tokenSecurityKey, s3 },
   stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret },
   accountApiKey,
   tasks: { queue },
@@ -36,6 +36,7 @@ bunnyStorage({
 | `hostname` | `string` | | Pull zone hostname, such as `my-zone.b-cdn.net`, or your own CDN domain. A protocol and trailing slash are stripped. |
 | `region` | `StorageRegion` | `'de'` | The zone's main region: `de`, `uk`, `se`, `ny`, `la`, `sg`, `syd`, `br`, `jh`, `cz`, `es`, `mi`, `wa`, `hk`, `jp`. It picks the Storage API host: `storage.bunnycdn.com` for `de`, `<region>.storage.bunnycdn.com` otherwise. |
 | `tokenSecurityKey` | `string` | | The pull zone's token authentication key. Required when a collection has `signedUrls`. |
+| `s3` | `boolean` | `false` | The zone was created with S3 compatibility. Lets [browser uploads](/storage-bunny/client-uploads#s3-zones) send files straight to it. |
 
 ### Collection options
 
@@ -48,7 +49,7 @@ bunnyStorage({
 | `thumbnail` | `{ sizeName: string } \| false` | | Use this image variant's URL as the admin thumbnail. |
 | `urlTransform` | `(args) => string` | | Rewrite the CDN URLs of a `disablePayloadAccessControl` collection. |
 | `stream` | `boolean \| StreamCollectionOptions` | | Send the collection's videos to the instance's Stream library. See [Stream](/storage-bunny/stream). |
-| `clientUploads` | `boolean` | `false` | Upload from the browser instead of through the server. Needs `stream`. See [Browser uploads](/storage-bunny/client-uploads). |
+| `clientUploads` | `boolean` | `false` | Upload from the browser instead of through the server. Needs `storage.s3` or `stream`. See [Browser uploads](/storage-bunny/client-uploads). |
 
 Options are checked when Payload starts: a missing zone field, `signedUrls` without `tokenSecurityKey`, `purge` without `accountApiKey`, `stream` or `clientUploads` without a library, or a collection that does not exist or has no `upload` each stop the boot with a message that names the collection or the field.
 

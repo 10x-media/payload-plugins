@@ -41,7 +41,7 @@ How a file is read depends on the collection:
 
 On top of that a collection can purge its CDN URLs when a file is deleted, show an image variant's CDN URL as the admin thumbnail, and rewrite every generated URL with a `urlTransform`. An app can register [several instances](/storage-bunny/multiple-instances), for example a public zone for images and a token-protected zone for documents.
 
-A collection can also send its videos to [Bunny Stream](/storage-bunny/stream), which encodes them and serves signed HLS, with the encoding status kept on the document. With [browser uploads](/storage-bunny/client-uploads) those videos go from the editor's browser straight to Bunny over resumable TUS.
+A collection can also send its videos to [Bunny Stream](/storage-bunny/stream), which encodes them and serves signed HLS, with the encoding status kept on the document. With [browser uploads](/storage-bunny/client-uploads) files go from the editor's browser straight to Bunny: videos over resumable TUS, other files over S3 when the zone was created with it.
 
 ## When to use it
 
