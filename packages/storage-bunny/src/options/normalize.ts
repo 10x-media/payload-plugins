@@ -15,6 +15,15 @@ export type NormalizedZone = Required<Omit<BunnyZoneOptions, 'tokenSecurityKey'>
 	tokenSecurityKey?: string
 }
 
+/** A Bunny Stream library and the pull zone that serves it. */
+export type NormalizedLibrary = {
+	libraryId: number
+	apiKey: string
+	hostname: string
+	tokenSecurityKey?: string
+	webhookSecret?: string
+}
+
 export type NormalizedCollection = {
 	slug: string
 	prefix?: string
