@@ -106,4 +106,6 @@ The presigned URL and the TUS headers each cover one file and expire, so they ar
 
 ## Upload progress
 
-The admin shows progress for multipart uploads to an S3 zone. For TUS uploads to Stream and single `PUT`s it does not yet: Save waits until the upload has finished.
+Multipart uploads to an S3 zone show Payload's own progress toast, and they start as soon as a file is picked. A TUS upload to Stream starts on Save, and the plugin shows its progress in a toast with the same wording; Save waits until it has finished. A single `PUT` shows no progress.
+
+A TUS upload resumes after a dropped connection, but not after the page is reloaded or left: the next Save opens a new upload and sends the file again. The video the first upload left behind is deleted by the [cleanup task](/storage-bunny/stream#scheduled-jobs) after 48 hours.
