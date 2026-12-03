@@ -20,6 +20,11 @@ const collections = [
 	{ slug: 'images', upload: true, fields: [] },
 	{ slug: 'stamped-images', upload: true, fields: [] },
 	{ slug: 'signed-images', upload: true, fields: [] },
+	{
+		slug: 'tenant-files',
+		upload: true,
+		fields: [{ name: 'tenant', type: 'text' as const }],
+	},
 ]
 
 /** Stamped into generated URLs, so a URL built on a read differs from the one stored at upload. */
@@ -60,6 +65,9 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 								disablePayloadAccessControl: true,
 								thumbnail: { sizeName: 'thumbnail' },
 								urlTransform: ({ url }) => `${url}?v=${urlStamp}`,
+							},
+							'tenant-files': {
+								prefix: ({ data }) => `tenants/${String(data?.tenant ?? 'shared')}`,
 							},
 						},
 					}),
@@ -121,6 +129,43 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 		expect(puts()).toHaveLength(1)
 		expect(puts()[0]?.pathname).toMatch(/^\/zone-b\/private\/[^/]+\/doc\.png$/)
 		expect(puts()[0]?.headers.get('AccessKey')).toBe('key-b')
+	})
+
+	describe('a prefix function', () => {
+		const createTenantFile = (data: Record<string, unknown>, name: string) =>
+			booted.payload.create({
+				collection: 'tenant-files',
+				data,
+				overrideAccess: true,
+				file: pngFile(name),
+			}) as Promise<{ id: number | string; prefix?: string }>
+
+		it("puts a new document's file under the folder it picks from the data", async () => {
+			const doc = await createTenantFile({ tenant: 'acme' }, 'seed.png')
+			expect(doc.prefix).toBe('tenants/acme')
+			expect(puts()).toHaveLength(1)
+			expect(puts()[0]?.pathname).toMatch(/^\/zone-a\/tenants\/acme\/[^/]+\/seed\.png$/)
+		})
+
+		it('lets the data set a prefix of its own', async () => {
+			const doc = await createTenantFile({ tenant: 'acme', prefix: 'imports' }, 'own.png')
+			expect(doc.prefix).toBe('imports')
+			expect(puts()[0]?.pathname).toMatch(/^\/zone-a\/imports\/[^/]+\/own\.png$/)
+		})
+
+		it("keeps a document's folder when its file is replaced", async () => {
+			const doc = await createTenantFile({ tenant: 'acme' }, 'first.png')
+			bunny.seen.length = 0
+			const updated = (await booted.payload.update({
+				collection: 'tenant-files',
+				id: doc.id,
+				data: { tenant: 'globex' },
+				overrideAccess: true,
+				file: pngFile('second.png'),
+			})) as { prefix?: string }
+			expect(updated.prefix).toBe('tenants/acme')
+			expect(puts()[0]?.pathname).toMatch(/^\/zone-a\/tenants\/acme\/[^/]+\/second\.png$/)
+		})
 	})
 
 	it('deletes the stored file and purges its CDN URL', async () => {

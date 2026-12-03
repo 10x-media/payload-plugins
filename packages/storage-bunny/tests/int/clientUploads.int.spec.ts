@@ -41,6 +41,12 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 					access: { create: open, read: open, update: open },
 					fields: [],
 				},
+				{
+					slug: 'tenant-clips',
+					upload: true,
+					access: { create: open, read: open, update: open },
+					fields: [],
+				},
 			],
 			configOverrides: {
 				storage: [
@@ -55,6 +61,13 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 						tasks: { cleanup: { schedule: '30 4 * * *', maxAge: MAX_AGE } },
 						collections: {
 							clips: { disablePayloadAccessControl: true, stream: true, clientUploads: true },
+							'tenant-clips': {
+								disablePayloadAccessControl: true,
+								stream: true,
+								clientUploads: true,
+								prefix: ({ data, req }) =>
+									data ? 'from-data' : `tenants/${String(req.context.tenant)}`,
+							},
 						},
 					}),
 				],
@@ -73,19 +86,34 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 			request: new Request(`http://localhost:3000/api${path}`, init),
 		})
 
-	const instructionsFor = async (filename: string, mimeType: string, filesize: number) => {
-		const generate = booted.payload.collections.clips?.config.upload.uploadInstructions?.generate
-		const req = { payload: booted.payload, context: {} } as unknown as PayloadRequest
-		const instructions = (await generate?.({
-			collectionSlug: 'clips',
+	type InstructionsRequest = {
+		filename: string
+		mimeType: string
+		filesize: number
+		context?: object
+		docPrefix?: string
+	}
+
+	const generateFor = async (
+		collectionSlug: 'clips' | 'tenant-clips',
+		{ filename, mimeType, filesize, context = {}, docPrefix }: InstructionsRequest
+	) => {
+		const generate =
+			booted.payload.collections[collectionSlug]?.config.upload.uploadInstructions?.generate
+		const req = { payload: booted.payload, context } as unknown as PayloadRequest
+		return (await generate?.({
+			collectionSlug,
+			...(docPrefix === undefined ? {} : { docPrefix }),
 			filename,
 			filesize,
 			mimeType,
 			overrideAccess: true,
 			req,
 		})) as UploadInstructions & { type: 'dispatch'; data: UploadDispatchData }
-		return instructions
 	}
+
+	const instructionsFor = (filename: string, mimeType: string, filesize: number) =>
+		generateFor('clips', { filename, mimeType, filesize })
 
 	/** Saves a document the way the admin does after a browser upload. */
 	const save = (file: UploadInstructions['file']) => {
@@ -201,6 +229,53 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		}
 		expect(instructions.data.resumeUntil).toBeGreaterThanOrEqual(before + MAX_AGE * 1000)
 		expect(instructions.data.resumeUntil).toBeLessThanOrEqual(Date.now() + MAX_AGE * 1000)
+	})
+
+	it("signs the folder a collection's prefix function picks into a browser upload", async () => {
+		const context = { tenant: 'acme' }
+		const video = await generateFor('tenant-clips', {
+			filename: 'take.mp4',
+			mimeType: 'video/mp4',
+			filesize: 1000,
+			context,
+		})
+		expect(video.file.uploadReference.prefix).toBe('tenants/acme')
+		const pointer = [...bunny.files.keys()].find((key) => key.endsWith('/take.mp4'))
+		expect(pointer).toMatch(/^\/zone-a\/tenants\/acme\/[^/]+\/take\.mp4$/)
+
+		const notes = await generateFor('tenant-clips', {
+			filename: 'notes.txt',
+			mimeType: 'text/plain',
+			filesize: 10,
+			context,
+		})
+		expect(notes.file.uploadReference.prefix).toBe('tenants/acme')
+
+		const given = await generateFor('tenant-clips', {
+			filename: 'given.mp4',
+			mimeType: 'video/mp4',
+			filesize: 1000,
+			context,
+			docPrefix: 'tenants/globex',
+		})
+		expect(given.file.uploadReference.prefix).toBe('tenants/globex')
+	})
+
+	it('saves a browser upload under the folder its receipt names', async () => {
+		const instructions = await generateFor('tenant-clips', {
+			filename: 'saved take.mp4',
+			mimeType: 'video/mp4',
+			filesize: 1000,
+			context: { tenant: 'acme' },
+		})
+		bunny.finishTusUpload(42, videoIdOf(instructions))
+		const form = new FormData()
+		form.set('file', JSON.stringify(instructions.file))
+		form.set('_payload', '{}')
+		const response = await request('/tenant-clips', { method: 'POST', body: form })
+		expect(response.status).toBe(201)
+		const { doc } = (await response.json()) as { doc: { prefix?: string } }
+		expect(doc.prefix).toBe('tenants/acme')
 	})
 
 	it('relays a file that is not a video to Storage with a one-time token', async () => {

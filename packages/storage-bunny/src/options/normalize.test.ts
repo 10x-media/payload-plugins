@@ -64,6 +64,17 @@ describe('normalizeOptions', () => {
 		expect(instance.collections.get('media')?.signedUrls).toEqual({ expiresIn: 7200 })
 	})
 
+	it('keeps a prefix function apart from a fixed prefix', () => {
+		const resolve = () => 'tenants/acme'
+		const instance = normalizeOptions(
+			base({ collections: { media: { prefix: resolve }, documents: { prefix: 'docs' } } })
+		)
+		expect(instance.collections.get('media')).toMatchObject({ resolvePrefix: resolve })
+		expect(instance.collections.get('media')?.prefix).toBeUndefined()
+		expect(instance.collections.get('documents')).toMatchObject({ prefix: 'docs' })
+		expect(instance.collections.get('documents')?.resolvePrefix).toBeUndefined()
+	})
+
 	it.each(['zoneName', 'apiKey', 'hostname'] as const)('requires storage.%s', (field) => {
 		const storage = { zoneName: 'zone', apiKey: API_KEY, hostname: 'cdn.example.com', [field]: '' }
 		expect(() => normalizeOptions(base({ storage }))).toThrow(

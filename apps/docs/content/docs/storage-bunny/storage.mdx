@@ -42,7 +42,7 @@ bunnyStorage({
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `prefix` | `string` | | Folder inside the zone for this collection's files. |
+| `prefix` | `string \| PrefixResolver` | | Folder inside the zone for this collection's files, or a function that picks one per document. See [A folder per document](#a-folder-per-document). |
 | `disablePayloadAccessControl` | `true` | | Point `url` at the CDN instead of Payload's file route. |
 | `signedUrls` | `boolean \| { expiresIn?, shouldUseSignedURL? }` | | Sign CDN URLs. See [Signed URLs](/storage-bunny/signed-urls). |
 | `purge` | `boolean` | `false` | Purge the file's CDN URLs when it is deleted. Needs `accountApiKey`. |
@@ -66,6 +66,23 @@ media/3485ff70-a07a-4679-97a3-a46ed2c9cf46/photo-400x267.png
 Image variants share the original's folder. Path segments are URL-encoded on the way to Bunny and in the URLs the adapter generates, so filenames with spaces or non-ASCII characters work.
 
 Uploads send the file's buffer, or stream it from disk when Payload spooled the upload to a temporary file (`upload.useTempFiles`), so a large file is never held in memory. Deletes ignore files that are already gone. A copy refuses to overwrite an existing key: Payload gives every file a unique name or folder, so an existing target means two documents would share one object.
+
+### A folder per document
+
+`prefix` can be a function, for files that belong somewhere per document, such as per tenant. It runs for a document that has no `prefix` yet, when its first file arrives, and its result is the document's folder from then on: replacing the file keeps it. A `prefix` in the data wins, so a seed script can still name one.
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  // ...
+  collections: {
+    media: {
+      prefix: ({ data, req }) => `tenants/${data?.tenant ?? tenantFromCookie(req)}`,
+    },
+  },
+})
+```
+
+It gets the collection, the filename, the request, and the document being saved as `data`. A [browser upload](/storage-bunny/client-uploads) fixes its key before the document is saved, so there `data` is missing and the folder has to come from the request, such as the signed-in user or a tenant cookie. The folder is signed into the upload's receipt, and the saved document keeps it.
 
 ## Serving files
 

@@ -1,6 +1,7 @@
 import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
 import type { GenerateUploadInstructions, PayloadHandler } from 'payload'
 
+import { resolveDocPrefix } from '../adapter/resolvePrefix'
 import type { S3Api } from '../bunny/s3Api'
 import type { StorageApi } from '../bunny/storageApi'
 import { type StreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
@@ -46,8 +47,9 @@ type ClientUploadsArgs = {
  */
 export const createGenerateUploadInstructions =
 	({ collection, s3, stream, now = Date.now }: ClientUploadsArgs): GenerateUploadInstructions =>
-	async ({ collectionSlug, docPrefix, filename, filesize, mimeType, req }) => {
+	async ({ collectionSlug, docPrefix: givenPrefix, filename, filesize, mimeType, req }) => {
 		const nowSeconds = Math.floor(now() / 1000)
+		const docPrefix = await resolveDocPrefix({ collection, docPrefix: givenPrefix, filename, req })
 		const isVideo =
 			stream && collection.stream && matchesMimeType(mimeType, collection.stream.mimeTypes)
 		if (!isVideo) {

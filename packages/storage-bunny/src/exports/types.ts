@@ -4,6 +4,7 @@ export type {
 	BunnyStreamOptions,
 	BunnyTasksOptions,
 	BunnyZoneOptions,
+	PrefixResolver,
 	SignedUrlsOptions,
 	StorageRegion,
 	StreamCollectionOptions,

@@ -6,6 +6,7 @@ import type {
 	BunnyStreamOptions,
 	BunnyTasksOptions,
 	BunnyZoneOptions,
+	PrefixResolver,
 	SignedUrlsOptions,
 	UrlTransform,
 } from '../types'
@@ -30,7 +31,10 @@ export type NormalizedLibrary = {
 export type NormalizedCollection = {
 	/** Typed as an upload slug so calls typecheck against an app's generated collection slugs. */
 	slug: UploadCollectionSlug
+	/** A fixed folder for every file of the collection. */
 	prefix?: string
+	/** Picks a new document's folder instead. */
+	resolvePrefix?: PrefixResolver
 	disablePayloadAccessControl: boolean
 	signedUrls:
 		| false
@@ -195,7 +199,11 @@ const normalizeCollection = (
 	}
 	return {
 		slug: slug as UploadCollectionSlug,
-		...(opts.prefix ? { prefix: opts.prefix } : {}),
+		...(typeof opts.prefix === 'function'
+			? { resolvePrefix: opts.prefix }
+			: opts.prefix
+				? { prefix: opts.prefix }
+				: {}),
 		disablePayloadAccessControl: opts.disablePayloadAccessControl === true,
 		signedUrls: normalizeSignedUrls(slug, opts.signedUrls, zone),
 		purge: opts.purge === true,

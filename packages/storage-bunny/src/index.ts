@@ -5,6 +5,7 @@ import type { CollectionConfig, Config, Endpoint, StorageAdapter } from 'payload
 
 import { createBunnyAdapter } from './adapter/createAdapter'
 import { buildCdnUrl } from './adapter/generateURL'
+import { assignResolvedPrefix } from './adapter/resolvePrefix'
 import { createStorageApi } from './bunny/storageApi'
 import {
 	assertCollectionsExist,
@@ -31,7 +32,10 @@ const withoutAdapter = (options: BunnyStorageOptions): Record<string, Collection
 	const collections: Record<string, CollectionOptions> = {}
 	for (const [slug, collection] of Object.entries(options.collections)) {
 		const prefix = collection === true ? undefined : collection?.prefix
-		collections[slug] = { adapter: null, ...(prefix ? { prefix } : {}) }
+		collections[slug] = {
+			adapter: null,
+			...(typeof prefix === 'string' && prefix ? { prefix } : {}),
+		}
 	}
 	return collections
 }
@@ -190,17 +194,18 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 			return collection
 		}
 		const adminThumbnail = adminThumbnailOf(instance, options, collection)
+		const beforeChange = [
+			...(options.resolvePrefix ? [assignResolvedPrefix(options)] : []),
+			...(options.stream && instance.library ? [assignUploadedVideo(instance.library)] : []),
+		]
 		return {
 			...collection,
 			fields: options.stream ? [...collection.fields, bunnyField()] : collection.fields,
-			...(options.stream && instance.library
+			...(beforeChange.length > 0
 				? {
 						hooks: {
 							...collection.hooks,
-							beforeChange: [
-								...(collection.hooks?.beforeChange ?? []),
-								assignUploadedVideo(instance.library),
-							],
+							beforeChange: [...(collection.hooks?.beforeChange ?? []), ...beforeChange],
 						},
 					}
 				: {}),
@@ -341,6 +346,7 @@ export type {
 	BunnyStorageOptions,
 	BunnyStreamOptions,
 	BunnyZoneOptions,
+	PrefixResolver,
 	SignedUrlsOptions,
 	StorageRegion,
 	StreamCollectionOptions,

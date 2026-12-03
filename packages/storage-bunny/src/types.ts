@@ -95,9 +95,24 @@ export type UrlTransform = (args: {
 	filename: string
 }) => string
 
+/**
+ * Picks the folder of a new document's file, such as a tenant's. A browser upload fixes its key
+ * before the document is saved, so it gets no `data`; read what you need from `req` there.
+ */
+export type PrefixResolver = (args: {
+	collection: CollectionConfig
+	/** The document being saved. Missing for a browser upload. */
+	data?: Record<string, unknown>
+	filename: string
+	req: PayloadRequest
+}) => Promise<string> | string
+
 export type BunnyCollectionOptions = {
-	/** Folder inside the zone for this collection's files. */
-	prefix?: string
+	/**
+	 * Folder inside the zone for this collection's files. A function picks it per document, for a
+	 * document that has no `prefix` yet: its first file, unless the data sets one.
+	 */
+	prefix?: string | PrefixResolver
 	/** Point `url` straight at the CDN instead of Payload's file route. */
 	disablePayloadAccessControl?: true
 	/** Sign CDN URLs with the pull zone's token authentication key. */

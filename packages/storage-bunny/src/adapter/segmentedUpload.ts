@@ -5,6 +5,7 @@ import { BunnyApiError } from '../bunny/errors'
 import type { S3Api } from '../bunny/s3Api'
 import type { StorageApi } from '../bunny/storageApi'
 import type { NormalizedCollection } from '../options/normalize'
+import { resolveDocPrefix } from './resolvePrefix'
 
 const MiB = 1024 * 1024
 const GiB = 1024 * MiB
@@ -56,7 +57,7 @@ export const createSegmentedUpload = ({
 		const { sanitizedFilename, storageFilePath, uploadReference } = await resolveSignedURLKey({
 			collectionPrefix: collection.prefix ?? '',
 			collectionSlug,
-			docPrefix,
+			docPrefix: await resolveDocPrefix({ collection, docPrefix, filename, req }),
 			filename,
 			req,
 		})
