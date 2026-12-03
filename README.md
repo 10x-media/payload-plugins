@@ -27,6 +27,7 @@ Open-source plugins for [Payload](https://payloadcms.com) maintained by [10x-med
 | [@10x-media/conversations](./packages/conversations) | Conversations bound to any document: channels with their own access, threads, mentions, read state; comments, reactions and attachments as extensions | [![npm](https://img.shields.io/npm/v/@10x-media/conversations/alpha)](https://www.npmjs.com/package/@10x-media/conversations) |
 | [@10x-media/dedupe](./packages/dedupe) | Find duplicate documents in any collection and merge them, with pluggable search adapters | [![npm](https://img.shields.io/npm/v/@10x-media/dedupe/alpha)](https://www.npmjs.com/package/@10x-media/dedupe) |
 | [@10x-media/document-preview](./packages/document-preview) | Read-only previews of uploads in the admin: images, video, audio, PDF, CSV, code, Markdown, Word, Excel and PowerPoint, lazy-loaded per format, with file-type icons and custom viewers | [![npm](https://img.shields.io/npm/v/@10x-media/document-preview/alpha)](https://www.npmjs.com/package/@10x-media/document-preview) |
+| [@10x-media/storage-bunny](./packages/storage-bunny) | Bunny.net storage adapter: Storage zones with CDN and signed URLs, Bunny Stream videos as signed HLS, and browser uploads over TUS and S3 | [![npm](https://img.shields.io/npm/v/@10x-media/storage-bunny/alpha)](https://www.npmjs.com/package/@10x-media/storage-bunny) |
 
 
 ## Status
