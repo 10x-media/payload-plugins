@@ -30,7 +30,8 @@ export type TusHeaders = {
 
 /** Bunny Stream API for one library. */
 export type StreamApi = {
-	createVideo: (title: string) => Promise<string>
+	/** Creates a video, its poster frame taken at `thumbnailTime` milliseconds when given. */
+	createVideo: (title: string, options?: { thumbnailTime?: number }) => Promise<string>
 	/** The video, or `null` when the library has no such video. */
 	getVideo: (videoId: string) => Promise<StreamVideo | null>
 	uploadVideo: (
@@ -125,11 +126,14 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 	})
 
 	return {
-		createVideo: async (title) => {
+		createVideo: async (title, options) => {
 			const response = await call(videos, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title }),
+				body: JSON.stringify({
+					title,
+					...(options?.thumbnailTime === undefined ? {} : { thumbnailTime: options.thumbnailTime }),
+				}),
 			})
 			if (!response.ok) {
 				discard(response)

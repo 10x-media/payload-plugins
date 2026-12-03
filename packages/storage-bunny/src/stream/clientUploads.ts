@@ -80,7 +80,9 @@ export const createGenerateUploadInstructions =
 		}
 
 		const { library, streamApi, pointers } = stream
-		const videoId = await streamApi.createVideo(filename)
+		const videoId = await streamApi.createVideo(filename, {
+			thumbnailTime: collection.stream ? collection.stream.thumbnailTime : undefined,
+		})
 		try {
 			const { sanitizedFilename, storageFilePath, uploadReference } = await resolveSignedURLKey({
 				adapterData: { libraryId: library.libraryId, videoId },

@@ -51,6 +51,11 @@ export type BunnyStreamOptions = {
 	tokenSecurityKey?: string
 	/** The library's read-only API key. Turns on the status webhook, whose requests it signs. */
 	webhookSecret?: string
+	/**
+	 * The moment of each new video, in milliseconds, that Bunny takes its poster frame from.
+	 * A collection's `stream.thumbnailTime` wins. @default Bunny's own choice
+	 */
+	thumbnailTime?: number
 }
 
 /** Which files of a collection go to Bunny Stream, and how their status is kept. */
@@ -59,6 +64,11 @@ export type StreamCollectionOptions = {
 	mimeTypes?: string[]
 	/** Poll Bunny for videos still processing, in a scheduled job. @default false */
 	statusSync?: boolean
+	/**
+	 * The moment of each new video, in milliseconds, that Bunny takes its poster frame from.
+	 * @default the library's `thumbnailTime`
+	 */
+	thumbnailTime?: number
 	/** Play Stream videos in the admin's file preview. @default true */
 	preview?: boolean
 }

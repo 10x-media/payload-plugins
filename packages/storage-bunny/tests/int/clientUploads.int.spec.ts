@@ -46,7 +46,12 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 				storage: [
 					bunnyStorage({
 						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
-						stream: { libraryId: 42, apiKey: 'library-key', hostname: 'vz-abc.b-cdn.net' },
+						stream: {
+							libraryId: 42,
+							apiKey: 'library-key',
+							hostname: 'vz-abc.b-cdn.net',
+							thumbnailTime: 3000,
+						},
 						tasks: { cleanup: { schedule: '30 4 * * *', maxAge: MAX_AGE } },
 						collections: {
 							clips: { disablePayloadAccessControl: true, stream: true, clientUploads: true },
@@ -177,6 +182,15 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 			(candidate) => candidate.slug === CLEANUP_TASK
 		)
 		expect(task?.schedule?.[0]).toEqual({ cron: '30 4 * * *', queue: 'default' })
+	})
+
+	it("asks Bunny for the poster frame at the library's moment", async () => {
+		await instructionsFor('poster.mp4', 'video/mp4', 1000)
+		const createRequest = bunny.seen.find((request) => request.pathname === '/library/42/videos')
+		expect(JSON.parse(createRequest?.body.toString() ?? '{}')).toEqual({
+			title: 'poster.mp4',
+			thumbnailTime: 3000,
+		})
 	})
 
 	it('tells the browser how long it may offer a TUS upload back', async () => {

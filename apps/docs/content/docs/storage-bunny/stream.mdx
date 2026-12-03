@@ -39,6 +39,7 @@ The plugin needs the storage zone too: it keeps a small pointer file there for e
 | `hostname` | `string` | The library's CDN hostname, such as `vz-abc123.b-cdn.net`. |
 | `tokenSecurityKey` | `string` | The token authentication key from the library's **Security** page. Signs playlist and thumbnail URLs. |
 | `webhookSecret` | `string` | The library's read-only API key. Turns on the status webhook, whose requests Bunny signs with it. |
+| `thumbnailTime` | `number` | The moment of each new video, in milliseconds, that Bunny takes the poster frame from. Bunny picks one itself unless set. |
 
 ### Collection option
 
@@ -49,6 +50,7 @@ The plugin needs the storage zone too: it keeps a small pointer file there for e
 | `mimeTypes` | `string[]` | `['video/*', 'audio/*']` | Files sent to Stream. Everything else goes to Storage. |
 | `statusSync` | `boolean` | `false` | Ask Bunny on a schedule, every five minutes unless `tasks.statusSync.schedule` says otherwise, about videos still processing. See [Status](#status). |
 | `preview` | `boolean` | `true` | Play the collection's videos in the admin. See [In the admin](#in-the-admin). |
+| `thumbnailTime` | `number` | the library's | The poster frame's moment in milliseconds, for this collection's new videos. Videos already uploaded keep theirs. |
 
 A Stream collection cannot set `upload.mimeTypes`: Payload would read each video in full to check its type. Restrict what it accepts with `stream.mimeTypes` and a `beforeValidate` hook of your own instead.
 

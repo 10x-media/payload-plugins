@@ -69,7 +69,7 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 						},
 						collections: {
 							videos: { disablePayloadAccessControl: true, stream: true },
-							'private-videos': { stream: true },
+							'private-videos': { stream: { thumbnailTime: 1500 } },
 							'versioned-videos': { disablePayloadAccessControl: true, stream: true },
 							'synced-videos': { disablePayloadAccessControl: true, stream: { statusSync: true } },
 						},
@@ -106,6 +106,15 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 			const createRequest = bunny.seen.find((request) => request.pathname === '/library/42/videos')
 			expect(createRequest?.headers.get('AccessKey')).toBe('library-key')
 			expect(JSON.parse(createRequest?.body.toString() ?? '{}')).toEqual({ title: 'clip.mp4' })
+		})
+
+		it("asks Bunny for the poster frame at the collection's moment", async () => {
+			await create('private-videos', videoFile('poster.mp4'))
+			const createRequest = bunny.seen.find((request) => request.pathname === '/library/42/videos')
+			expect(JSON.parse(createRequest?.body.toString() ?? '{}')).toEqual({
+				title: 'poster.mp4',
+				thumbnailTime: 1500,
+			})
 		})
 
 		it('keeps a pointer to the video at the file key instead of the bytes', async () => {

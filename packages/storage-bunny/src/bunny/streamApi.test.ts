@@ -50,6 +50,12 @@ describe('createStreamApi', () => {
 		expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({ title: 'clip.mp4' })
 	})
 
+	it('asks for the poster frame at a given moment', async () => {
+		record(() => HttpResponse.json({ guid: 'video-1', status: 0 }))
+		await createStreamApi(library).createVideo('clip.mp4', { thumbnailTime: 4500 })
+		expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({ title: 'clip.mp4', thumbnailTime: 4500 })
+	})
+
 	it('reads a video, and answers null for a missing one', async () => {
 		record((request) =>
 			new URL(request.url).pathname.endsWith('/missing')

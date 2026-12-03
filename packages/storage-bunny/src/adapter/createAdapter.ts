@@ -113,7 +113,9 @@ export const createBunnyAdapter =
 			handleUpload: async ({ data, file, req, storageFilePath }) => {
 				const { body, contentLength } = await bodyOf(file)
 				if (stream && streamApi && library && matchesMimeType(file.mimeType, stream.mimeTypes)) {
-					const videoId = await streamApi.createVideo(file.filename)
+					const videoId = await streamApi.createVideo(file.filename, {
+						thumbnailTime: stream.thumbnailTime,
+					})
 					try {
 						await streamApi.uploadVideo(videoId, body, contentLength)
 						await pointers.write(storageFilePath, { libraryId: library.libraryId, videoId })

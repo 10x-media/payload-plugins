@@ -24,6 +24,7 @@ export type NormalizedLibrary = {
 	hostname: string
 	tokenSecurityKey?: string
 	webhookSecret?: string
+	thumbnailTime?: number
 }
 
 export type NormalizedCollection = {
@@ -37,7 +38,9 @@ export type NormalizedCollection = {
 	purge: boolean
 	thumbnail: false | { sizeName: string }
 	urlTransform?: UrlTransform
-	stream: false | { mimeTypes: string[]; statusSync: boolean; preview: boolean }
+	stream:
+		| false
+		| { mimeTypes: string[]; statusSync: boolean; preview: boolean; thumbnailTime?: number }
 	clientUploads: boolean
 }
 
@@ -101,6 +104,16 @@ const normalizeTasks = (tasks: BunnyTasksOptions | undefined): NormalizedTasks =
 	}
 }
 
+const thumbnailTimeOf = (value: number | undefined, path: string): { thumbnailTime?: number } => {
+	if (value === undefined) {
+		return {}
+	}
+	if (!Number.isSafeInteger(value) || value < 0) {
+		throw configError(`${path} must be a whole number of milliseconds, zero or more`)
+	}
+	return { thumbnailTime: value }
+}
+
 const normalizeLibrary = (
 	stream: BunnyStreamOptions | undefined
 ): NormalizedLibrary | undefined => {
@@ -116,6 +129,7 @@ const normalizeLibrary = (
 		hostname: bareHostname(required(stream.hostname, 'stream.hostname')),
 		...(stream.tokenSecurityKey ? { tokenSecurityKey: stream.tokenSecurityKey } : {}),
 		...(stream.webhookSecret ? { webhookSecret: stream.webhookSecret } : {}),
+		...thumbnailTimeOf(stream.thumbnailTime, 'stream.thumbnailTime'),
 	}
 }
 
@@ -136,10 +150,14 @@ const normalizeStream = (
 		)
 	}
 	const options = opts.stream === true ? {} : opts.stream
+	const thumbnailTime =
+		thumbnailTimeOf(options.thumbnailTime, `collections.${slug}.stream.thumbnailTime`)
+			.thumbnailTime ?? library.thumbnailTime
 	return {
 		mimeTypes: options.mimeTypes?.length ? [...options.mimeTypes] : [...DEFAULT_STREAM_MIME_TYPES],
 		statusSync: options.statusSync === true,
 		preview: options.preview !== false,
+		...(thumbnailTime === undefined ? {} : { thumbnailTime }),
 	}
 }
 

@@ -8,7 +8,7 @@ description: Every option of bunnyStorage(), where files land in the zone, and h
 ```ts
 bunnyStorage({
   storage: { zoneName, apiKey, hostname, region, tokenSecurityKey, s3 },
-  stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret },
+  stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret, thumbnailTime },
   accountApiKey,
   tasks: { queue, cleanup: { schedule, maxAge }, statusSync: { schedule } },
   collections: { media: true, documents: { prefix: 'documents', signedUrls: true } },

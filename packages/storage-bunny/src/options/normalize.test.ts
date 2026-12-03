@@ -147,6 +147,37 @@ describe('normalizeOptions with a Stream library', () => {
 		})
 	})
 
+	it("takes a collection's poster moment over the library's", () => {
+		const instance = normalizeOptions(
+			base({
+				stream: { ...library, thumbnailTime: 2000 },
+				collections: {
+					media: { disablePayloadAccessControl: true, stream: true },
+					reels: { disablePayloadAccessControl: true, stream: { thumbnailTime: 0 } },
+				},
+			})
+		)
+		expect(instance.library?.thumbnailTime).toBe(2000)
+		expect(instance.collections.get('media')?.stream).toMatchObject({ thumbnailTime: 2000 })
+		expect(instance.collections.get('reels')?.stream).toMatchObject({ thumbnailTime: 0 })
+	})
+
+	it('rejects a poster moment that is not a whole number of milliseconds', () => {
+		expect(() => normalizeOptions(base({ stream: { ...library, thumbnailTime: -1 } }))).toThrow(
+			'stream.thumbnailTime must be a whole number of milliseconds, zero or more'
+		)
+		expect(() =>
+			normalizeOptions(
+				base({
+					stream: library,
+					collections: {
+						media: { disablePayloadAccessControl: true, stream: { thumbnailTime: 1.5 } },
+					},
+				})
+			)
+		).toThrow('collections.media.stream.thumbnailTime must be a whole number')
+	})
+
 	it('rejects a cleanup age that is not a positive whole number, and an empty schedule', () => {
 		for (const maxAge of [0, -60, 1.5]) {
 			expect(() => normalizeOptions(base({ tasks: { cleanup: { maxAge } } }))).toThrow(
