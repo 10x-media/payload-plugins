@@ -1,4 +1,5 @@
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
+import { sharpTransformer } from '@payloadcms/transformer-sharp'
 import { HttpResponse } from 'msw'
 import {
 	APIError,
@@ -21,6 +22,12 @@ afterAll(() => bunny.server.close())
 const open = () => true
 const S3_HOST = 'de-s3.storage.bunnycdn.com'
 
+/** An 8x8 RGB PNG, so the sharp transformer can make a real variant. */
+const PNG_8X8 = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAaUlEQVR4nAXBgQAAAAgDwZGMJJJIIokkkgl9d0LCokSLEStORELGpkybMWvOxEKFiyq6mGKLK1JCjZtquplmm2vSQoOHGnqYYYcbMkKLl1p6mWWXW7JCh486+phjjztyQsGhQocJGy4kD0MvdEGxwD80AAAAAElFTkSuQmCC',
+	'base64'
+)
+
 type HttpInstructions = Extract<UploadInstructions, { type: 'http' }>
 
 describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
@@ -38,6 +45,12 @@ describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
 					fields: [],
 				},
 				{
+					slug: 'pictures',
+					upload: true,
+					access: { create: open, read: open, update: open },
+					fields: [],
+				},
+				{
 					slug: 'reels',
 					upload: true,
 					access: { create: open, read: open, update: open },
@@ -45,6 +58,13 @@ describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
 				},
 			],
 			configOverrides: {
+				upload: {
+					transformers: [
+						sharpTransformer({
+							collections: { pictures: { variants: [{ name: 'thumbnail', width: 4 }] } },
+						}),
+					],
+				},
 				storage: [
 					bunnyStorage({
 						storage: {
@@ -56,6 +76,7 @@ describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
 						stream: { libraryId: 42, apiKey: 'library-key', hostname: 'vz-abc.b-cdn.net' },
 						collections: {
 							files: { clientUploads: true },
+							pictures: { clientUploads: true },
 							reels: { disablePayloadAccessControl: true, stream: true, clientUploads: true },
 						},
 					}),
@@ -132,6 +153,34 @@ describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
 		expect(url.searchParams.get('X-Amz-Credential')?.startsWith('zone-s3/')).toBe(true)
 		expect(http.url).not.toContain('key-s3')
 		expect(instructions.file.uploadReference.signedReceipt).toBeTruthy()
+	})
+
+	it('makes the image variants of a browser upload from the bytes in the zone', async () => {
+		const instructions = (await instructionsFor({
+			collectionSlug: 'pictures',
+			filename: 'photo.png',
+			mimeType: 'image/png',
+			filesize: PNG_8X8.length,
+		})) as HttpInstructions
+		expect((await put(instructions, PNG_8X8)).status).toBe(200)
+
+		const saved = await save('pictures', instructions.file)
+		expect(saved.status).toBe(201)
+		const { doc } = (await saved.json()) as {
+			doc: {
+				width?: number
+				variants?: { thumbnail?: { filename?: string; width?: number; filesize?: number } }
+			}
+		}
+		expect(doc.width).toBe(8)
+		expect(doc.variants?.thumbnail?.width).toBe(4)
+
+		const variant = [...bunny.files.entries()].find(([key]) =>
+			key.endsWith(`/${doc.variants?.thumbnail?.filename}`)
+		)
+		expect(variant?.[0].startsWith('/zone-s3/')).toBe(true)
+		expect(variant?.[1].body.length).toBe(doc.variants?.thumbnail?.filesize)
+		expect(variant?.[1].body.subarray(1, 4).toString()).toBe('PNG')
 	})
 
 	it('saves a file only once its bytes are in the zone, then serves it', async () => {
