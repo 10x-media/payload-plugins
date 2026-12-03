@@ -10,4 +10,9 @@ export const en: Record<TranslationKey, string> = {
 	[keys.streamProcessing]: 'Bunny is encoding this video. The preview appears when it is ready.',
 	[keys.streamFailed]: 'Bunny could not encode this video. Upload it again or check the file.',
 	[keys.streamPlaybackFailed]: 'The video could not be played here.',
+	[keys.streamGroup]: 'Bunny Stream',
+	[keys.status]: 'Status',
+	[keys.statusProcessing]: 'Processing',
+	[keys.statusReady]: 'Ready',
+	[keys.statusFailed]: 'Failed',
 }

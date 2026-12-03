@@ -180,7 +180,7 @@ const signsCdnUrls = (instance: NormalizedInstance, options: NormalizedCollectio
 
 /**
  * Turns off local storage on the instance's collections, wires their admin thumbnails and gives
- * Stream collections the hidden group that records their video.
+ * Stream collections the group that records their video.
  */
 const prepareCollections = (config: Config, instance: NormalizedInstance): Config => ({
 	...config,

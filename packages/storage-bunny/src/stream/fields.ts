@@ -1,5 +1,8 @@
 import { APIError, type Field, type FieldHook } from 'payload'
 
+import { keys } from '../translations/keys'
+import { labelForKey } from '../translations/server'
+
 /** Set on `req.context` by the plugin's own status writes, the only writes `bunny` accepts. */
 export const STREAM_WRITE_CONTEXT = 'storageBunnyStreamWrite'
 
@@ -51,23 +54,45 @@ const refuseDuplicate: FieldHook = ({ value }) => {
 	return value
 }
 
-/** The hidden group a Stream collection records its video in. */
+const CLIENT = '@10x-media/storage-bunny/client'
+
+/**
+ * The group a Stream collection records its video in. The id stays hidden; the status shows as a
+ * badge in the sidebar of a document with a video, and as a list column and filter.
+ */
 export const bunnyField = (): Field => ({
 	name: 'bunny',
 	type: 'group',
-	admin: { hidden: true },
+	label: labelForKey(keys.streamGroup),
+	admin: {
+		position: 'sidebar',
+		condition: (data) => Boolean((data as { bunny?: BunnyGroup | null }).bunny?.status),
+	},
 	fields: [
 		{
 			name: 'videoId',
 			type: 'text',
 			index: true,
+			admin: { hidden: true },
 			hooks: { beforeChange: [keepStored('videoId')], beforeDuplicate: [refuseDuplicate] },
 		},
 		{
 			name: 'status',
 			type: 'select',
+			label: labelForKey(keys.status),
 			index: true,
-			options: ['processing', 'ready', 'failed'],
+			options: [
+				{ label: labelForKey(keys.statusProcessing), value: 'processing' },
+				{ label: labelForKey(keys.statusReady), value: 'ready' },
+				{ label: labelForKey(keys.statusFailed), value: 'failed' },
+			],
+			admin: {
+				readOnly: true,
+				components: {
+					Field: `${CLIENT}#BunnyStreamStatusField`,
+					Cell: `${CLIENT}#BunnyStreamStatusCell`,
+				},
+			},
 			hooks: { beforeChange: [keepStored('status')] },
 		},
 	],

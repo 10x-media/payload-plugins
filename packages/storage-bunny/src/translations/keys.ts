@@ -8,6 +8,11 @@ export const keys = {
 	streamProcessing: 'storageBunny:streamProcessing',
 	streamFailed: 'storageBunny:streamFailed',
 	streamPlaybackFailed: 'storageBunny:streamPlaybackFailed',
+	streamGroup: 'storageBunny:streamGroup',
+	status: 'storageBunny:status',
+	statusProcessing: 'storageBunny:statusProcessing',
+	statusReady: 'storageBunny:statusReady',
+	statusFailed: 'storageBunny:statusFailed',
 } as const
 
 export type TranslationKey = (typeof keys)[keyof typeof keys]

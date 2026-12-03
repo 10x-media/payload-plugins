@@ -333,6 +333,28 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 			})
 		})
 
+		it('shows the status as a read-only badge in the sidebar and the list, and hides the id', () => {
+			const group = booted.payload.collections.videos?.config.fields.find(
+				(field) => 'name' in field && field.name === 'bunny'
+			)
+			if (group?.type !== 'group' || !('name' in group)) {
+				throw new Error('expected the bunny group')
+			}
+			expect(group.admin?.position).toBe('sidebar')
+			expect(group.admin?.condition?.({ bunny: { status: 'ready' } }, {}, {} as never)).toBe(true)
+			expect(group.admin?.condition?.({ bunny: { status: null } }, {}, {} as never)).toBe(false)
+			const [videoId, status] = group.fields
+			expect(videoId?.admin).toMatchObject({ hidden: true })
+			expect(status?.type).toBe('select')
+			expect(status?.admin).toMatchObject({
+				readOnly: true,
+				components: {
+					Field: '@10x-media/storage-bunny/client#BunnyStreamStatusField',
+					Cell: '@10x-media/storage-bunny/client#BunnyStreamStatusCell',
+				},
+			})
+		})
+
 		it('turns off cache tags where the admin shows signed URLs', () => {
 			expect(booted.payload.collections['private-videos']?.config.upload.cacheTags).toBe(false)
 			expect(booted.payload.collections.videos?.config.upload.cacheTags).toBe(false)
