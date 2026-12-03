@@ -1,5 +1,5 @@
 import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
-import type { SegmentedUploadCapability } from 'payload'
+import { APIError, type PayloadRequest, type SegmentedUploadCapability } from 'payload'
 
 import { BunnyApiError } from '../bunny/errors'
 import type { S3Api } from '../bunny/s3Api'
@@ -10,6 +10,24 @@ const MiB = 1024 * 1024
 const GiB = 1024 * MiB
 
 type ProviderState = { uploadId: string }
+
+/**
+ * Turns a refusal from Bunny that a retry cannot fix (a wrong S3 password, a missing zone) into a
+ * 4xx `APIError`, so Payload fails the upload session at once instead of offering retries until it
+ * expires. Timeouts, throttling and server errors stay retryable.
+ */
+const withPermanentErrors = async <T>(req: PayloadRequest, operation: () => Promise<T>) => {
+	try {
+		return await operation()
+	} catch (error) {
+		const status = error instanceof BunnyApiError ? error.status : 0
+		if (status < 400 || status >= 500 || status === 408 || status === 429) {
+			throw error
+		}
+		req.payload.logger.error({ err: error, msg: 'Bunny refused the multipart upload' })
+		throw new APIError(`Storage rejected the upload (HTTP ${status}).`, status)
+	}
+}
 
 const uploadIdOf = (providerState: Record<string, unknown>): string => {
 	const { uploadId } = providerState as Partial<ProviderState>
@@ -42,7 +60,9 @@ export const createSegmentedUpload = ({
 			filename,
 			req,
 		})
-		const uploadId = await s3.createMultipartUpload({ key: storageFilePath, contentType: mimeType })
+		const uploadId = await withPermanentErrors(req, () =>
+			s3.createMultipartUpload({ key: storageFilePath, contentType: mimeType })
+		)
 		return {
 			object: {
 				_objectKey: String(uploadReference._objectKey),

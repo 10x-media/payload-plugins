@@ -1,5 +1,7 @@
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
+import { HttpResponse } from 'msw'
 import {
+	APIError,
 	handleEndpoints,
 	type PayloadRequest,
 	type ReservedObject,
@@ -228,6 +230,37 @@ describeForDb('bunnyStorage uploads from the browser over S3', {}, (db) => {
 		await expect(
 			segmented.complete({ object, providerState, req, segments: reconciled })
 		).resolves.toEqual({ size: bytes.length })
+	})
+
+	it('fails a multipart upload Bunny refuses for good, and lets Payload retry the rest', async () => {
+		const segmented = uploadConfig('files')?.uploadInstructions?.segmented
+		if (!segmented) {
+			throw new Error('expected segmented uploads')
+		}
+		const req = { payload: booted.payload, context: {} } as unknown as PayloadRequest
+		const initiateAnswering = (status: number) => {
+			bunny.setOverride((request) =>
+				new URL(request.url).searchParams.has('uploads')
+					? new HttpResponse('<Error><Code>Refused</Code></Error>', { status })
+					: undefined
+			)
+			return segmented
+				.initiate({ collectionSlug: 'files', filename: 'big.bin', mimeType: 'text/plain', req })
+				.then(
+					() => undefined,
+					(error: unknown) => error
+				)
+		}
+
+		const refused = await initiateAnswering(403)
+		expect(refused).toBeInstanceOf(APIError)
+		expect((refused as APIError).status).toBe(403)
+
+		for (const status of [429, 503]) {
+			const error = await initiateAnswering(status)
+			expect(error).toBeInstanceOf(Error)
+			expect(error).not.toBeInstanceOf(APIError)
+		}
 	})
 
 	it('aborts an unclaimed multipart upload and removes what it stored', async () => {
