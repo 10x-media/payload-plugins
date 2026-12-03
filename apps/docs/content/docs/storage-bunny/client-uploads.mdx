@@ -1,6 +1,6 @@
 ---
 title: Browser uploads
-description: Upload files from the browser straight to Bunny, without passing them through your server: videos to Stream over resumable TUS, other files to zones created with S3.
+description: Upload files from the browser straight to Bunny, without passing them through your server. Videos go to Stream over resumable TUS, other files to zones created with S3.
 ---
 
 A large file is often more than a serverless function accepts in a request body, and streaming it through your server costs time and bandwidth. With `clientUploads`, the browser uploads straight to Bunny, and Payload only receives a signed receipt:
