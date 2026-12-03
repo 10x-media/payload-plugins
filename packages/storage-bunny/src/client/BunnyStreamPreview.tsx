@@ -13,9 +13,14 @@ const POLL_EVERY_MS = 10_000
 
 type Status = 'processing' | 'ready' | 'failed'
 
+/**
+ * Fills the preview box rather than sizing to the video, whose pixel size changes each time the
+ * player switches rendition.
+ */
 const mediaStyle: React.CSSProperties = {
-	maxWidth: '100%',
-	maxHeight: '100%',
+	width: '100%',
+	height: '100%',
+	objectFit: 'contain',
 	borderRadius: 'var(--radius-small)',
 	background: 'var(--color-bg)',
 }
