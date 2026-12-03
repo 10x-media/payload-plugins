@@ -129,7 +129,9 @@ Restoring a version, renaming a file, or any other copy of a stored file shares 
 
 ## Players of your own
 
-`BunnyStreamPlayer` from `@10x-media/storage-bunny/client` is the admin's player, usable in any React frontend. It takes a document's `url` and every prop of a `<video>` element. Browsers that play HLS natively get the playlist directly; others load [hls.js](https://github.com/video-dev/hls.js) on demand.
+`BunnyStreamPlayer` from `@10x-media/storage-bunny/client` is the admin's player, usable in any React frontend. It takes a document's `url` and every prop of a `<video>` element. Wherever Media Source exists it loads [hls.js](https://github.com/video-dev/hls.js) once the player scrolls into view, even in browsers that claim native HLS: Chromium's native path starts at the lowest rendition and offers no way to change that. Browsers without Media Source that play HLS natively, such as Safari on iOS, get the playlist directly.
+
+hls.js starts from an assumed fast connection, so the first segment is not the lowest rendition, and never fetches a rendition larger than the player. `hlsConfig` overrides any of its [settings](https://github.com/video-dev/hls.js/blob/master/docs/API.md#fine-tuning). A fatal network or media error gets one recovery attempt before `onPlaybackError` fires.
 
 ```tsx
 'use client'
