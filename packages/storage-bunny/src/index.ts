@@ -1,7 +1,7 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionOptions } from '@payloadcms/plugin-cloud-storage/types'
 import { sanitizePrefix } from '@payloadcms/plugin-cloud-storage/utilities'
-import type { CollectionConfig, Config, StorageAdapter } from 'payload'
+import type { CollectionConfig, Config, Endpoint, StorageAdapter } from 'payload'
 
 import { createBunnyAdapter } from './adapter/createAdapter'
 import { buildCdnUrl } from './adapter/generateURL'
@@ -18,6 +18,7 @@ import { REGISTRY_KEY, type Registry, registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
 import { SESSIONS_SLUG, sessionsCollection } from './stream/sessions'
+import { STATUS_PATH, statusHandler } from './stream/statusEndpoint'
 import { CLEANUP_TASK, streamTasks } from './stream/tasks'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
@@ -262,7 +263,7 @@ const warnOnInit =
 					!instance.library?.webhookSecret
 				) {
 					payload.logger.warn(
-						`${prefix} collection "${collection.slug}" has neither a status webhook (stream.webhookSecret) nor stream.statusSync, so its videos stay "processing"`
+						`${prefix} collection "${collection.slug}" has neither a status webhook (stream.webhookSecret) nor stream.statusSync, so its videos stay "processing" until someone opens them in the admin`
 					)
 				}
 			}
@@ -285,19 +286,20 @@ const warnOnInit =
 		}
 	}
 
-/** Registers the Stream status webhook once, for the first instance whose library signs it. */
-const withWebhook = (config: Config, instance: NormalizedInstance): Config => {
-	const registered = config.endpoints?.some((endpoint) => endpoint.path === WEBHOOK_PATH)
-	if (!instance.library?.webhookSecret || registered) {
-		return config
+/**
+ * Registers the Stream endpoints once: the status check the admin preview polls, for the first
+ * instance with a library, and the status webhook, for the first instance whose library signs it.
+ */
+const withStreamEndpoints = (config: Config, instance: NormalizedInstance): Config => {
+	const has = (path: string) => config.endpoints?.some((endpoint) => endpoint.path === path)
+	const added: Endpoint[] = []
+	if (instance.library && !has(STATUS_PATH)) {
+		added.push({ path: STATUS_PATH, method: 'get', handler: statusHandler })
 	}
-	return {
-		...config,
-		endpoints: [
-			...(config.endpoints ?? []),
-			{ path: WEBHOOK_PATH, method: 'post', handler: webhookHandler },
-		],
+	if (instance.library?.webhookSecret && !has(WEBHOOK_PATH)) {
+		added.push({ path: WEBHOOK_PATH, method: 'post', handler: webhookHandler })
 	}
+	return added.length ? { ...config, endpoints: [...(config.endpoints ?? []), ...added] } : config
 }
 
 /**
@@ -322,7 +324,7 @@ export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 		assertCollectionsExist(instance, incomingConfig)
 		const { config } = registerInstance(incomingConfig, instance)
 		return cloudStoragePlugin({ collections: withAdapter(instance) })(
-			withStreamJobs(withWebhook(prepareCollections(config, instance), instance), instance)
+			withStreamJobs(withStreamEndpoints(prepareCollections(config, instance), instance), instance)
 		)
 	},
 })

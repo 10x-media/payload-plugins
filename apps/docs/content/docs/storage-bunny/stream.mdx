@@ -93,6 +93,8 @@ Bunny encodes a video after it arrives, so a new document starts as `processing`
 - **The webhook.** With `stream.webhookSecret`, the plugin registers `POST /api/bunny-storage/stream/webhook`. Point the library's **Webhook URL** setting at it. The plugin checks Bunny's HMAC-SHA256 signature, refuses unsigned or forged requests with `401`, and marks the video `ready` once its first resolution is playable, or `failed`.
 - **`statusSync`.** A scheduled job asks the Stream API about videos still `processing` every five minutes. It stops at the first rate-limit answer and continues on the next run. Use it when Bunny cannot reach your server, such as in local development.
 
+Without either, a document still learns its outcome when someone opens it in the admin: the [preview](#in-the-admin) asks `GET /api/bunny-storage/stream/status`, which checks the collection's read access, asks the Stream API while the video is `processing`, and records the answer. Lists, the REST API and your frontend see `processing` until then, so keep the webhook or `statusSync` for anything outside the edit view.
+
 A status write goes straight to the database. It changes neither `updatedAt` nor the versions list, and it runs no hooks, because encoding finishing is not an edit. It updates every version that records the video too, so a draft and its published version agree. A late `processing` never overwrites `ready` or `failed`.
 
 A webhook that arrives before the document is saved gets `503`. Bunny retries it for about four hours.
@@ -117,7 +119,7 @@ export default buildConfig({
 
 ## In the admin
 
-The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and checks the document's status every ten seconds, so it switches to the player without a reload. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
+The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and asks the [status endpoint](#status) when the form opens and every ten seconds after, so it switches to the player without a reload and without waiting for the webhook or `statusSync`. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
 
 The list view shows Bunny's poster frame as each document's thumbnail. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
 

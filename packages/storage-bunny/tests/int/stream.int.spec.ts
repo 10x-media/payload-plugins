@@ -367,6 +367,70 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 		})
 	})
 
+	describe('status endpoint', () => {
+		const statusOf = (collection: string, id: number | string) =>
+			handleEndpoints({
+				config: booted.payload.config,
+				payloadInstanceCacheKey: booted.cacheKey,
+				request: new Request(
+					`http://localhost:3000/api/bunny-storage/stream/status?collection=${collection}&id=${id}`
+				),
+			})
+		const stored = async (collection: string, id: number | string) =>
+			(
+				(await booted.payload.findByID({
+					collection,
+					id,
+					overrideAccess: true,
+				})) as unknown as StreamDoc
+			).bunny?.status
+
+		it('asks Bunny about a processing video and records what it answers', async () => {
+			const doc = await create('private-videos', videoFile('asked.mp4'))
+			const response = await statusOf('private-videos', doc.id)
+			expect(response.status).toBe(200)
+			expect(await response.json()).toEqual({ status: 'processing' })
+
+			const video = bunny.videos.get(`42/${doc.bunny?.videoId}`)
+			if (video) {
+				video.status = 4
+			}
+			expect(await (await statusOf('private-videos', doc.id)).json()).toEqual({ status: 'ready' })
+			expect(await stored('private-videos', doc.id)).toBe('ready')
+		})
+
+		it('answers a final status without asking Bunny', async () => {
+			const doc = await create('private-videos', videoFile('final.mp4'))
+			bunny.videos.delete(`42/${doc.bunny?.videoId}`)
+			expect(await (await statusOf('private-videos', doc.id)).json()).toEqual({ status: 'failed' })
+
+			const asked = bunny.seen.length
+			expect(await (await statusOf('private-videos', doc.id)).json()).toEqual({ status: 'failed' })
+			expect(bunny.seen.length).toBe(asked)
+		})
+
+		it('answers the stored status when Bunny rate limits it', async () => {
+			const doc = await create('private-videos', videoFile('throttled.mp4'))
+			bunny.setOverride((request) =>
+				request.method === 'GET' && new URL(request.url).host === 'video.bunnycdn.com'
+					? new Response(null, { status: 429 })
+					: undefined
+			)
+			const response = await statusOf('private-videos', doc.id)
+			expect(response.status).toBe(200)
+			expect(await response.json()).toEqual({ status: 'processing' })
+		})
+
+		it("runs the collection's read access", async () => {
+			const doc = await create('videos', videoFile('guarded.mp4'))
+			expect((await statusOf('videos', doc.id)).status).toBe(403)
+		})
+
+		it('refuses a collection that does not stream', async () => {
+			expect((await statusOf('users', 1)).status).toBe(404)
+		})
+	})
+
 	describe('deleting', () => {
 		it('keeps the video until the last key pointing at it is deleted', async () => {
 			const doc = await create('videos', videoFile('copied.mp4'))

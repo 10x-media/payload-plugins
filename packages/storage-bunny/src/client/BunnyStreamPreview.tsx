@@ -4,7 +4,7 @@ import { useConfig, useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import type { UploadFilePreviewClientProps } from 'payload'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-
+import { STATUS_PATH } from '../stream/statusPath'
 import { keys } from '../translations/keys'
 import { useTranslation } from '../translations/useTranslation'
 import { BunnyStreamPlayer } from './BunnyStreamPlayer'
@@ -39,8 +39,9 @@ const statusOf = (value: unknown): Status | undefined =>
 	value === 'processing' || value === 'ready' || value === 'failed' ? value : undefined
 
 /**
- * Reads the document's stored status every few seconds while Bunny encodes its video, since the
- * webhook or the sync job records the outcome without touching the open form.
+ * Asks the plugin's status endpoint while Bunny encodes the video: once when the form opens, then
+ * every few seconds. The endpoint asks Bunny and records the outcome, so the preview does not wait
+ * for the webhook or the sync job.
  */
 const usePolledStatus = (initial: Status | undefined): Status | undefined => {
 	const { id, collectionSlug } = useDocumentInfo()
@@ -60,18 +61,21 @@ const usePolledStatus = (initial: Status | undefined): Status | undefined => {
 		if (status !== 'processing' || id === undefined || !collectionSlug) {
 			return
 		}
-		const url = `${serverURL ?? ''}${api}/${collectionSlug}/${encodeURIComponent(String(id))}?depth=0&select[bunny]=true`
-		const timer = setInterval(() => {
+		const query = new URLSearchParams({ collection: collectionSlug, id: String(id) })
+		const url = `${serverURL ?? ''}${api}${STATUS_PATH}?${query}`
+		const check = () => {
 			void fetch(url, { credentials: 'include' })
 				.then((response) => (response.ok ? response.json() : undefined))
-				.then((doc: { bunny?: { status?: unknown } } | undefined) => {
-					const next = statusOf(doc?.bunny?.status)
+				.then((body: { status?: unknown } | undefined) => {
+					const next = statusOf(body?.status)
 					if (next && next !== 'processing') {
 						setStatus(next)
 					}
 				})
 				.catch(() => undefined)
-		}, POLL_EVERY_MS)
+		}
+		check()
+		const timer = setInterval(check, POLL_EVERY_MS)
 		return () => clearInterval(timer)
 	}, [api, collectionSlug, id, serverURL, status])
 
