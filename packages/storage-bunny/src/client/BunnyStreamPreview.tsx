@@ -31,6 +31,16 @@ const noticeStyle: React.CSSProperties = {
 	color: 'var(--color-text-secondary, inherit)',
 }
 
+type FormFields = Record<string, { value?: unknown } | undefined>
+
+/**
+ * A value of the document's `bunny` group. The group's `condition` keeps it out of the edit view,
+ * and Payload then holds the whole group as one value under `bunny` instead of a state per field.
+ */
+const recorded = (fields: FormFields, name: 'status' | 'videoId'): unknown =>
+	fields[`bunny.${name}`]?.value ??
+	(fields.bunny?.value as Record<string, unknown> | null | undefined)?.[name]
+
 /**
  * The admin's file preview for Stream collections: the HLS player once Bunny has encoded the
  * video, a notice while it encodes or after it failed, and the plain file for anything stored in
@@ -41,8 +51,8 @@ export const BunnyStreamPreview: React.FC<UploadFilePreviewClientProps> = ({
 	mimeType,
 }) => {
 	const { t } = useTranslation()
-	const videoId = useFormFields(([fields]) => fields['bunny.videoId']?.value)
-	const stored = useFormFields(([fields]) => fields['bunny.status']?.value)
+	const videoId = useFormFields(([fields]) => recorded(fields, 'videoId'))
+	const stored = useFormFields(([fields]) => recorded(fields, 'status'))
 	const status = useStreamStatus(stored)
 	const [playbackFailed, setPlaybackFailed] = useState(false)
 
