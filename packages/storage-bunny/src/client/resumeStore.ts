@@ -3,12 +3,10 @@ type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 const PREFIX = 'bunny-storage:tus:'
 
 /**
- * How long the browser offers an earlier upload back. The server's cleanup deletes the video of
- * an upload no document saved after 48 hours, so an older entry could only fail.
+ * An earlier upload and the moment the server's cleanup may delete its video, after which offering
+ * it back could only fail.
  */
-const MAX_AGE_MS = 47 * 60 * 60 * 1000
-
-type Entry = { videoId: string; savedAt: number }
+type Entry = { videoId: string; until: number }
 
 /**
  * The same file picked again: same collection, name, size, type and modification time. The bytes
@@ -48,16 +46,16 @@ export const createResumeStore = (
 			const entry = attempt(() => JSON.parse(raw) as Partial<Entry>)
 			if (
 				typeof entry?.videoId !== 'string' ||
-				typeof entry.savedAt !== 'number' ||
-				now() - entry.savedAt >= MAX_AGE_MS
+				typeof entry.until !== 'number' ||
+				now() >= entry.until
 			) {
 				forget(key)
 				return undefined
 			}
 			return entry.videoId
 		},
-		remember: (key: string, videoId: string) => {
-			const entry: Entry = { videoId, savedAt: now() }
+		remember: (key: string, videoId: string, until: number) => {
+			const entry: Entry = { videoId, until }
 			attempt(() => storage?.setItem(key, JSON.stringify(entry)))
 		},
 		forget,

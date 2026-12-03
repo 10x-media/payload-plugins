@@ -17,6 +17,10 @@ afterAll(() => bunny.server.close())
 
 const open = () => true
 
+/** The cleanup age these tests configure, in seconds. */
+const MAX_AGE = 2 * 60 * 60
+const pastMaxAge = () => Date.now() + (MAX_AGE + 60) * 1000
+
 type StreamDoc = {
 	id: number | string
 	bunny?: { videoId?: null | string; status?: null | string }
@@ -43,6 +47,7 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 					bunnyStorage({
 						storage: { zoneName: 'zone-a', apiKey: 'key-a', hostname: 'cdn-a.example.com' },
 						stream: { libraryId: 42, apiKey: 'library-key', hostname: 'vz-abc.b-cdn.net' },
+						tasks: { cleanup: { schedule: '30 4 * * *', maxAge: MAX_AGE } },
 						collections: {
 							clips: { disablePayloadAccessControl: true, stream: true, clientUploads: true },
 						},
@@ -141,10 +146,10 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		const instructions = await instructionsFor('abandoned.mp4', 'video/mp4', 1000)
 		const videoId = videoIdOf(instructions)
 
-		await cleanUpSessions(booted.payload)
+		await cleanUpSessions(booted.payload, { maxAge: MAX_AGE })
 		expect(bunny.videos.has(`42/${videoId}`)).toBe(true)
 
-		const result = await cleanUpSessions(booted.payload, Date.now() + 49 * 60 * 60 * 1000)
+		const result = await cleanUpSessions(booted.payload, { maxAge: MAX_AGE, now: pastMaxAge() })
 		expect(result.removedVideos).toBeGreaterThanOrEqual(1)
 		expect(bunny.videos.has(`42/${videoId}`)).toBe(false)
 		expect([...bunny.files.keys()].some((key) => key.endsWith('/abandoned.mp4'))).toBe(false)
@@ -162,16 +167,26 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 			overrideAccess: true,
 		})
 
-		await cleanUpSessions(booted.payload, Date.now() + 49 * 60 * 60 * 1000)
+		await cleanUpSessions(booted.payload, { maxAge: MAX_AGE, now: pastMaxAge() })
 		expect(bunny.videos.has(`42/${videoId}`)).toBe(true)
 		expect(await sessionsFor(videoId)).toHaveLength(0)
 	})
 
-	it('schedules the cleanup task on the default queue', () => {
+	it('schedules the cleanup task as the options say, on the default queue', () => {
 		const task = booted.payload.config.jobs.tasks?.find(
 			(candidate) => candidate.slug === CLEANUP_TASK
 		)
-		expect(task?.schedule?.[0]?.queue).toBe('default')
+		expect(task?.schedule?.[0]).toEqual({ cron: '30 4 * * *', queue: 'default' })
+	})
+
+	it('tells the browser how long it may offer a TUS upload back', async () => {
+		const before = Date.now()
+		const instructions = await instructionsFor('deadline.mp4', 'video/mp4', 1000)
+		if (instructions.data.kind !== 'tus') {
+			throw new Error('expected a TUS upload')
+		}
+		expect(instructions.data.resumeUntil).toBeGreaterThanOrEqual(before + MAX_AGE * 1000)
+		expect(instructions.data.resumeUntil).toBeLessThanOrEqual(Date.now() + MAX_AGE * 1000)
 	})
 
 	it('relays a file that is not a video to Storage with a one-time token', async () => {
@@ -292,8 +307,10 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 				headers: Record<string, string>
 				filename: string
 				uploadReference: Record<string, unknown>
+				resumeUntil: number
 			}
 			expect(resumed.uploadUrl).toBe(first.data.uploadUrl)
+			expect(resumed.resumeUntil).toBeGreaterThanOrEqual(first.data.resumeUntil)
 			expect(resumed.headers.VideoId).toBe(previous)
 			expect(JSON.stringify(resumed)).not.toContain('library-key')
 
@@ -316,6 +333,41 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 				(key) => key.endsWith('/long take.mp4') || key.endsWith('/long%20take.mp4')
 			)
 			expect(pointers).toHaveLength(1)
+		})
+
+		it('refuses an upload cleanup may already have deleted, and renews one it resumes', async () => {
+			const first = await instructionsAs('alice', 'old take.mp4', 1000)
+			const previous = first.data.headers.VideoId
+			const [session] = await sessionsFor(previous)
+			const aged = new Date(Date.now() - (MAX_AGE + 60) * 1000).toISOString()
+			await booted.payload.db.updateOne({
+				collection: SESSIONS_SLUG,
+				id: session?.id as number | string,
+				data: { createdAt: aged },
+				returning: false,
+			})
+			const second = await instructionsAs('alice', 'old take.mp4', 1000)
+			const refused = await resume('alice', {
+				token: second.data.resumeToken,
+				previousVideoId: previous,
+			})
+			expect(refused.status).toBe(404)
+
+			const recent = new Date(Date.now() - (MAX_AGE - 60) * 1000).toISOString()
+			await booted.payload.db.updateOne({
+				collection: SESSIONS_SLUG,
+				id: session?.id as number | string,
+				data: { createdAt: recent },
+				returning: false,
+			})
+			const third = await instructionsAs('alice', 'old take.mp4', 1000)
+			const resumed = await resume('alice', {
+				token: third.data.resumeToken,
+				previousVideoId: previous,
+			})
+			expect(resumed.status).toBe(200)
+			const [renewed] = await sessionsFor(previous)
+			expect(Date.parse(String(renewed?.createdAt))).toBeGreaterThan(Date.parse(recent) + 30_000)
 		})
 
 		it("refuses another user's upload", async () => {

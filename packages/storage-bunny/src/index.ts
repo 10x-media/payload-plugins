@@ -20,7 +20,7 @@ import { assignUploadedVideo } from './stream/hooks'
 import { resumeHandler } from './stream/resume'
 import { SESSIONS_SLUG, sessionsCollection } from './stream/sessions'
 import { STATUS_PATH, statusHandler } from './stream/statusEndpoint'
-import { CLEANUP_TASK, streamTasks } from './stream/tasks'
+import { CLEANUP_TASK, streamTasks, tasksInForce } from './stream/tasks'
 import { RESUME_PATH } from './stream/uploadDispatch'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
@@ -222,8 +222,8 @@ const prepareCollections = (config: Config, instance: NormalizedInstance): Confi
 
 /**
  * Registers what Stream libraries share, once per config: the upload sessions collection, the
- * cleanup task, and the status sync task when a collection asks for it. The tasks use the queue of
- * the first instance that registers them.
+ * cleanup task, and the status sync task when a collection asks for it. The tasks run with the
+ * settings of the first instance that has a library.
  */
 const withStreamJobs = (config: Config, instance: NormalizedInstance): Config => {
 	if (!instance.library) {
@@ -234,7 +234,8 @@ const withStreamJobs = (config: Config, instance: NormalizedInstance): Config =>
 	const wantsSync = [...instance.collections.values()].some(
 		(collection) => collection.stream !== false && collection.stream.statusSync
 	)
-	const added = streamTasks({ queue: instance.tasksQueue, statusSync: wantsSync }).filter(
+	const settings = tasksInForce(config.custom?.[REGISTRY_KEY] as Registry | undefined)
+	const added = streamTasks({ tasks: settings ?? instance.tasks, statusSync: wantsSync }).filter(
 		(task) => !hasTask(task.slug)
 	)
 	const hasSessions = config.collections?.some((collection) => collection.slug === SESSIONS_SLUG)

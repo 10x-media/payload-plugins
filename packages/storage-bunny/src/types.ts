@@ -108,14 +108,39 @@ export type BunnyCollectionOptions = {
 	clientUploads?: boolean
 }
 
+/** The plugin's scheduled Stream tasks. A `schedule` is a cron expression Payload's jobs accept. */
+export type BunnyTasksOptions = {
+	/** The jobs queue the tasks run on. @default 'default' */
+	queue?: string
+	/** Deletes the videos of browser uploads no document saved. */
+	cleanup?: {
+		/** @default '0 3 * * *' */
+		schedule?: string
+		/**
+		 * Seconds an upload has to be saved before its video counts as abandoned. Set it longer than
+		 * your largest upload takes. A reload can resume an upload for this long.
+		 * @default 172800
+		 */
+		maxAge?: number
+	}
+	/** Asks Bunny about videos still processing, for collections with `stream.statusSync`. */
+	statusSync?: {
+		/** @default '*\/5 * * * *' */
+		schedule?: string
+	}
+}
+
 export type BunnyStorageOptions = {
 	storage: BunnyZoneOptions
 	/** The Bunny Stream library this instance sends videos to. */
 	stream?: BunnyStreamOptions
 	/** Account API key. Only needed for `purge`; it grants access to the whole account. */
 	accountApiKey?: string
-	/** The jobs queue for the plugin's scheduled tasks. @default 'default' */
-	tasks?: { queue?: string }
+	/**
+	 * The plugin's scheduled Stream tasks. They are registered once per config, so with several
+	 * instances the first one with a `stream` library sets them.
+	 */
+	tasks?: BunnyTasksOptions
 	/** Upload collections this adapter stores, keyed by slug. */
 	collections: Partial<Record<UploadCollectionSlug, true | BunnyCollectionOptions>>
 	/**

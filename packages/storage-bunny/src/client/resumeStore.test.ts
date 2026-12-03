@@ -34,17 +34,17 @@ describe('createResumeStore', () => {
 	it('remembers the video of an upload until it is forgotten', () => {
 		const storage = memoryStorage()
 		const store = createResumeStore(storage, () => 1_000)
-		store.remember('key', 'video-1')
+		store.remember('key', 'video-1', 2_000)
 		expect(store.read('key')).toBe('video-1')
 		store.forget('key')
 		expect(store.read('key')).toBeUndefined()
 	})
 
-	it('drops an entry older than the server keeps an abandoned upload', () => {
+	it('drops an entry once the server may have cleaned its upload up', () => {
 		const storage = memoryStorage()
-		createResumeStore(storage, () => 0).remember('key', 'video-1')
-		const later = createResumeStore(storage, () => 48 * 60 * 60 * 1000)
-		expect(later.read('key')).toBeUndefined()
+		createResumeStore(storage, () => 0).remember('key', 'video-1', 5_000)
+		expect(createResumeStore(storage, () => 4_999).read('key')).toBe('video-1')
+		expect(createResumeStore(storage, () => 5_000).read('key')).toBeUndefined()
 		expect(storage.items.size).toBe(0)
 	})
 
@@ -57,7 +57,7 @@ describe('createResumeStore', () => {
 
 	it('works without storage, and when storage throws', () => {
 		const none = createResumeStore(undefined)
-		none.remember('key', 'video-1')
+		none.remember('key', 'video-1', Number.MAX_SAFE_INTEGER)
 		expect(none.read('key')).toBeUndefined()
 
 		const failing = createResumeStore({
@@ -71,7 +71,7 @@ describe('createResumeStore', () => {
 				throw new Error('denied')
 			},
 		})
-		failing.remember('key', 'video-1')
+		failing.remember('key', 'video-1', Number.MAX_SAFE_INTEGER)
 		expect(failing.read('key')).toBeUndefined()
 		failing.forget('key')
 	})

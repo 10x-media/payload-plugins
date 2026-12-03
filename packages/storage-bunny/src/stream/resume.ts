@@ -9,6 +9,7 @@ import { createPointers } from './pointers'
 import { verifyResumeToken } from './resumeToken'
 import { findSession, moveSession, ownerOf, SESSIONS_SLUG } from './sessions'
 import { isVideoRecorded } from './status'
+import { sessionLifetimeMs } from './tasks'
 import type { ResumedUpload, ResumeRequest } from './uploadDispatch'
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status })
@@ -28,9 +29,9 @@ const readRequest = async (
  * Hands a browser back its earlier TUS upload of the same file, after a reload lost the page that
  * was sending it. The browser holds the instructions of a new upload; their resume token names the
  * new video and its key. When the earlier video belongs to an open session of the same user, in
- * the same library, no document records it, and Bunny expects a file of the same size, the
- * handler moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS
- * headers, and deletes the new video. TUS then carries on from the offset Bunny already has.
+ * the same library, cleanup has not reached it, no document records it, and Bunny expects a file of
+ * the same size, the handler moves the new key's pointer to the earlier video, signs a receipt for
+ * it, renews its TUS headers and its session's age, and deletes the new video. TUS then carries on from the offset Bunny already has.
  */
 export const resumeHandler: PayloadHandler = async (req) => {
 	const body = await readRequest(req)
@@ -53,9 +54,11 @@ export const resumeHandler: PayloadHandler = async (req) => {
 		findSession(req, { libraryId: library.libraryId, videoId: body.previousVideoId }),
 	])
 	const registry = req.payload.config.custom?.[REGISTRY_KEY] as Registry | undefined
+	const lifetime = sessionLifetimeMs(req.payload)
 	if (
 		current?.owner !== owner ||
 		previous?.owner !== owner ||
+		!(Date.parse(previous.createdAt ?? '') + lifetime > Date.now()) ||
 		(await isVideoRecorded({
 			payload: req.payload,
 			registry,
@@ -106,6 +109,7 @@ export const resumeHandler: PayloadHandler = async (req) => {
 		headers: streamApi.tusHeaders(previous.videoId, expiresAt),
 		filename: sanitizedFilename,
 		uploadReference: uploadReference as Record<string, unknown>,
+		resumeUntil: Date.now() + lifetime,
 	}
 	return Response.json(resumed)
 }

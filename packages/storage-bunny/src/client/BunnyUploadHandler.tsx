@@ -94,7 +94,7 @@ const uploadOverTus = async ({
 	if (resumed) {
 		updateFilename?.(resumed.filename)
 	}
-	store.remember(key, target.headers.VideoId)
+	store.remember(key, target.headers.VideoId, target.resumeUntil)
 
 	const progress = createProgressToast()
 	progress.show(

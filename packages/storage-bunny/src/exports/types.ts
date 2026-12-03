@@ -2,6 +2,7 @@ export type {
 	BunnyCollectionOptions,
 	BunnyStorageOptions,
 	BunnyStreamOptions,
+	BunnyTasksOptions,
 	BunnyZoneOptions,
 	SignedUrlsOptions,
 	StorageRegion,

@@ -3,6 +3,7 @@ import type { Payload, TaskConfig } from 'payload'
 import { BunnyApiError } from '../bunny/errors'
 import { createStorageApi } from '../bunny/storageApi'
 import { createStreamApi, videoStateOf } from '../bunny/streamApi'
+import type { NormalizedTasks } from '../options/normalize'
 import { REGISTRY_KEY, type Registry } from '../registry'
 import { createPointers } from './pointers'
 import { SESSIONS_SLUG, type UploadSession } from './sessions'
@@ -11,9 +12,6 @@ import { videoIdOf } from './urls'
 
 export const STATUS_SYNC_TASK = 'bunnyStorageStatusSync'
 export const CLEANUP_TASK = 'bunnyStorageCleanup'
-
-/** How old an upload session gets before cleanup treats its video as abandoned. */
-export const SESSION_MAX_AGE_MS = 48 * 60 * 60 * 1000
 
 const BATCH = 50
 
@@ -98,17 +96,17 @@ export const syncStatuses = async (payload: Payload): Promise<SyncResult> => {
 type CleanupResult = { removedVideos: number; closedSessions: number }
 
 /**
- * Deletes the videos of browser uploads no document saved within {@link SESSION_MAX_AGE_MS}, and
- * drops sessions of libraries the config no longer has.
+ * Deletes the videos of browser uploads no document saved within `maxAge` seconds, and drops
+ * sessions of libraries the config no longer has.
  */
 export const cleanUpSessions = async (
 	payload: Payload,
-	now: number = Date.now()
+	{ maxAge, now = Date.now() }: { maxAge: number; now?: number }
 ): Promise<CleanupResult> => {
 	const registry = registryOf(payload)
 	const sessions = await payload.db.find<UploadSession>({
 		collection: SESSIONS_SLUG,
-		where: { createdAt: { less_than: new Date(now - SESSION_MAX_AGE_MS).toISOString() } },
+		where: { createdAt: { less_than: new Date(now - maxAge * 1000).toISOString() } },
 		limit: BATCH,
 		pagination: false,
 	})
@@ -137,28 +135,41 @@ export const cleanUpSessions = async (
 	return { removedVideos, closedSessions: sessions.docs.length }
 }
 
-/** The plugin's scheduled tasks, on the given queue. */
+/** The plugin's scheduled tasks, as the options set them. */
 export const streamTasks = ({
-	queue,
+	tasks,
 	statusSync,
 }: {
-	queue: string
+	tasks: NormalizedTasks
 	statusSync: boolean
 }): TaskConfig[] => [
 	{
 		slug: CLEANUP_TASK,
 		label: 'Bunny Stream: clean up abandoned uploads',
-		schedule: [{ cron: '0 3 * * *', queue }],
-		handler: async ({ req }) => ({ output: await cleanUpSessions(req.payload) }),
+		schedule: [{ cron: tasks.cleanup.schedule, queue: tasks.queue }],
+		handler: async ({ req }) => ({
+			output: await cleanUpSessions(req.payload, { maxAge: tasks.cleanup.maxAge }),
+		}),
 	},
 	...(statusSync
 		? [
 				{
 					slug: STATUS_SYNC_TASK,
 					label: 'Bunny Stream: sync video status',
-					schedule: [{ cron: '*/5 * * * *', queue }],
+					schedule: [{ cron: tasks.statusSync.schedule, queue: tasks.queue }],
 					handler: async ({ req }) => ({ output: await syncStatuses(req.payload) }),
 				} satisfies TaskConfig,
 			]
 		: []),
 ]
+
+/**
+ * The task settings in force: the first instance with a Stream library registers the tasks, so
+ * its settings are the ones they run with.
+ */
+export const tasksInForce = (registry: Registry | undefined): NormalizedTasks | undefined =>
+	registry?.instances.find((instance) => instance.library)?.tasks
+
+/** Milliseconds a browser upload has before cleanup may treat its video as abandoned. */
+export const sessionLifetimeMs = (payload: Payload): number =>
+	(tasksInForce(registryOf(payload))?.cleanup.maxAge ?? 48 * 60 * 60) * 1000

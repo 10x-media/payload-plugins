@@ -4,6 +4,7 @@ import type {
 	BunnyCollectionOptions,
 	BunnyStorageOptions,
 	BunnyStreamOptions,
+	BunnyTasksOptions,
 	BunnyZoneOptions,
 	SignedUrlsOptions,
 	UrlTransform,
@@ -40,11 +41,17 @@ export type NormalizedCollection = {
 	clientUploads: boolean
 }
 
+export type NormalizedTasks = {
+	queue: string
+	cleanup: { schedule: string; maxAge: number }
+	statusSync: { schedule: string }
+}
+
 export type NormalizedInstance = {
 	zone: NormalizedZone
 	library?: NormalizedLibrary
 	accountApiKey?: string
-	tasksQueue: string
+	tasks: NormalizedTasks
 	collections: Map<string, NormalizedCollection>
 }
 
@@ -73,6 +80,26 @@ const normalizeZone = (storage: BunnyZoneOptions | undefined): NormalizedZone =>
 	s3: storage?.s3 === true,
 	...(storage?.tokenSecurityKey ? { tokenSecurityKey: storage.tokenSecurityKey } : {}),
 })
+
+const schedule = (value: string | undefined, fallback: string, path: string): string =>
+	value === undefined ? fallback : required(value, path)
+
+const normalizeTasks = (tasks: BunnyTasksOptions | undefined): NormalizedTasks => {
+	const maxAge = tasks?.cleanup?.maxAge ?? 48 * 60 * 60
+	if (!Number.isSafeInteger(maxAge) || maxAge <= 0) {
+		throw configError('tasks.cleanup.maxAge must be a positive whole number of seconds')
+	}
+	return {
+		queue: tasks?.queue ?? 'default',
+		cleanup: {
+			schedule: schedule(tasks?.cleanup?.schedule, '0 3 * * *', 'tasks.cleanup.schedule'),
+			maxAge,
+		},
+		statusSync: {
+			schedule: schedule(tasks?.statusSync?.schedule, '*/5 * * * *', 'tasks.statusSync.schedule'),
+		},
+	}
+}
 
 const normalizeLibrary = (
 	stream: BunnyStreamOptions | undefined
@@ -175,7 +202,7 @@ export const normalizeOptions = (options: BunnyStorageOptions): NormalizedInstan
 			collections.set(slug, normalizeCollection(slug, collection, base))
 		}
 	}
-	return { ...base, tasksQueue: options.tasks?.queue ?? 'default', collections }
+	return { ...base, tasks: normalizeTasks(options.tasks), collections }
 }
 
 /** Throws when a configured collection is missing from the config or is not an upload collection. */

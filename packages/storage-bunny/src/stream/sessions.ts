@@ -25,6 +25,7 @@ export type UploadSession = {
 	videoId: string
 	key: string
 	owner?: string | null
+	createdAt?: string
 }
 
 /** The signed-in user as a session records it, or `undefined` for a request without one. */
@@ -63,7 +64,10 @@ export const findSession = async (
 	return docs[0]
 }
 
-/** Points a session at another key. */
+/**
+ * Points a session at another key and starts its age again, so cleanup gives the resumed upload
+ * the whole `maxAge` to finish.
+ */
 export const moveSession = async (
 	req: PayloadRequest,
 	session: UploadSession,
@@ -72,7 +76,7 @@ export const moveSession = async (
 	await req.payload.db.updateOne({
 		collection: SESSIONS_SLUG,
 		id: session.id,
-		data: { key },
+		data: { key, createdAt: new Date().toISOString() },
 		req,
 		returning: false,
 	})

@@ -106,7 +106,11 @@ describe('normalizeOptions with a Stream library', () => {
 			apiKey: STREAM_KEY,
 			hostname: 'vz-abc.b-cdn.net',
 		})
-		expect(instance.tasksQueue).toBe('default')
+		expect(instance.tasks).toEqual({
+			queue: 'default',
+			cleanup: { schedule: '0 3 * * *', maxAge: 172_800 },
+			statusSync: { schedule: '*/5 * * * *' },
+		})
 		expect(instance.collections.get('media')?.stream).toEqual({
 			mimeTypes: ['video/*', 'audio/*'],
 			statusSync: false,
@@ -118,7 +122,11 @@ describe('normalizeOptions with a Stream library', () => {
 		const instance = normalizeOptions(
 			base({
 				stream: library,
-				tasks: { queue: 'media' },
+				tasks: {
+					queue: 'media',
+					cleanup: { schedule: '15 2 * * *', maxAge: 3600 },
+					statusSync: { schedule: '*/10 * * * *' },
+				},
 				collections: {
 					media: {
 						disablePayloadAccessControl: true,
@@ -127,12 +135,27 @@ describe('normalizeOptions with a Stream library', () => {
 				},
 			})
 		)
-		expect(instance.tasksQueue).toBe('media')
+		expect(instance.tasks).toEqual({
+			queue: 'media',
+			cleanup: { schedule: '15 2 * * *', maxAge: 3600 },
+			statusSync: { schedule: '*/10 * * * *' },
+		})
 		expect(instance.collections.get('media')?.stream).toEqual({
 			mimeTypes: ['video/mp4'],
 			statusSync: true,
 			preview: false,
 		})
+	})
+
+	it('rejects a cleanup age that is not a positive whole number, and an empty schedule', () => {
+		for (const maxAge of [0, -60, 1.5]) {
+			expect(() => normalizeOptions(base({ tasks: { cleanup: { maxAge } } }))).toThrow(
+				'[@10x-media/storage-bunny] tasks.cleanup.maxAge must be a positive whole number of seconds'
+			)
+		}
+		expect(() => normalizeOptions(base({ tasks: { statusSync: { schedule: ' ' } } }))).toThrow(
+			'tasks.statusSync.schedule is required'
+		)
 	})
 
 	it('rejects client uploads on a collection that neither streams nor has an S3 zone', () => {

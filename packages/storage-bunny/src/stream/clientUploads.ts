@@ -9,6 +9,7 @@ import type { Pointers } from './pointers'
 import { createRelayToken, verifyRelayToken } from './relayToken'
 import { createResumeToken } from './resumeToken'
 import { openSession } from './sessions'
+import { sessionLifetimeMs } from './tasks'
 import { RELAY_TOKEN_HEADER, UPLOAD_DISPATCH_NAME, type UploadDispatchData } from './uploadDispatch'
 import { matchesMimeType } from './urls'
 
@@ -113,6 +114,7 @@ export const createGenerateUploadInstructions =
 					...(docPrefix ? { docPrefix } : {}),
 					expiresAt,
 				}),
+				resumeUntil: now() + sessionLifetimeMs(req.payload),
 			}
 			return {
 				type: 'dispatch',

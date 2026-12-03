@@ -17,6 +17,8 @@ export type UploadDispatchData =
 			headers: TusHeaders
 			/** Lets the browser trade this upload for its own earlier one of the same file. */
 			resumeToken: string
+			/** When cleanup may delete the video if no document saved it, in milliseconds since the epoch. */
+			resumeUntil: number
 	  }
 	| { kind: 'relay'; token: string }
 
@@ -29,4 +31,6 @@ export type ResumedUpload = {
 	headers: TusHeaders
 	filename: string
 	uploadReference: Record<string, unknown>
+	/** The earlier upload's new deadline: resuming renews it. */
+	resumeUntil: number
 }

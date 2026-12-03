@@ -52,7 +52,7 @@ Relayed files pass through your server, so your host's request body limit applie
 
 ## Abandoned uploads
 
-An editor can pick a video and close the tab before saving. The plugin records each video it opens an upload for, and forgets it once a document saves it. The daily `bunnyStorageCleanup` [job](/storage-bunny/stream#scheduled-jobs) deletes videos and pointers that no document or version recorded within 48 hours.
+An editor can pick a video and close the tab before saving. The plugin records each video it opens an upload for, and forgets it once a document saves it. The daily `bunnyStorageCleanup` [job](/storage-bunny/stream#scheduled-jobs) deletes videos and pointers that no document or version recorded within `tasks.cleanup.maxAge` (48 hours unless set).
 
 ## Uploading from your own frontend
 
@@ -110,9 +110,9 @@ Multipart uploads to an S3 zone show Payload's own progress toast, and they star
 
 A TUS upload resumes after a dropped connection, and after the page is reloaded or left. The browser remembers in `localStorage` which video each file went to, by collection, name, size, type and modification time. When the same user picks the same file again and saves, the browser asks `POST /api/bunny-storage/stream/resume` for the earlier upload. The plugin hands it back when:
 
-- the earlier video's upload belongs to the same user and library, and no document records it;
+- the earlier video's upload belongs to the same user and library, is younger than `tasks.cleanup.maxAge`, and no document records it;
 - Bunny expects a file of the same size.
 
-The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. Otherwise the file goes up again from the start.
+The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers and starts its age again, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. Otherwise the file goes up again from the start.
 
-The browser forgets an upload once it finishes, and offers it back for 47 hours, an hour less than the [cleanup task](/storage-bunny/stream#scheduled-jobs) keeps an unsaved video. Payload signs a receipt for six hours, so an upload still running after that cannot be saved; save it again to get a fresh receipt.
+The browser forgets an upload once it finishes, and offers it back until the [cleanup task](/storage-bunny/stream#scheduled-jobs) may delete it. Payload signs a receipt for six hours, so an upload still running after that cannot be saved; save it again to get a fresh receipt.

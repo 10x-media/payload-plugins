@@ -10,7 +10,7 @@ bunnyStorage({
   storage: { zoneName, apiKey, hostname, region, tokenSecurityKey, s3 },
   stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret },
   accountApiKey,
-  tasks: { queue },
+  tasks: { queue, cleanup: { schedule, maxAge }, statusSync: { schedule } },
   collections: { media: true, documents: { prefix: 'documents', signedUrls: true } },
   disabled,
   translations,
@@ -23,7 +23,7 @@ bunnyStorage({
 | `stream` | `BunnyStreamOptions` | The Bunny Stream library this instance sends videos to. See [Stream](/storage-bunny/stream). |
 | `accountApiKey` | `string` | Bunny account API key. Only needed for `purge`, and it grants access to the whole account, so leave it out otherwise. |
 | `collections` | `Record<slug, true \| BunnyCollectionOptions>` | The upload collections stored in this zone. `true` takes the defaults. |
-| `tasks` | `{ queue?: string }` | The jobs queue of the plugin's [scheduled jobs](/storage-bunny/stream#scheduled-jobs). Default `'default'`. |
+| `tasks` | `BunnyTasksOptions` | The queue, schedules, and cleanup age of the plugin's [scheduled jobs](/storage-bunny/stream#scheduled-jobs). |
 | `disabled` | `boolean` | Store nothing in Bunny but keep the collections' storage fields, so the schema matches between environments. |
 | `translations` | `TranslationsOption` | Per-locale overrides for the plugin's strings, keyed by the constants from `@10x-media/storage-bunny/i18n`. |
 
