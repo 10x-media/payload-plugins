@@ -62,7 +62,10 @@
 		"@10x-media/jobs-dev-tanstack": "0.0.0",
 		"@10x-media/settings-overlay-dev-tanstack": "0.0.0",
 		"@10x-media/undo-redo-dev-tanstack": "0.0.0",
-		"@10x-media/webhooks-dev-tanstack": "0.0.0"
+		"@10x-media/webhooks-dev-tanstack": "0.0.0",
+		"@10x-media/storage-bunny": "4.0.0-alpha.0",
+		"@10x-media/storage-bunny-dev": "0.0.0",
+		"@10x-media/storage-bunny-dev-tanstack": "0.0.0"
 	},
 	"changesets": [
 		"admin-wiki-block-help-empty-wrapper",
@@ -116,6 +119,7 @@
 		"payload-beta-10",
 		"settings-overlay-payload-4",
 		"shared-entries",
+		"storage-bunny-storage",
 		"undo-redo-payload-4",
 		"undo-redo-payload-beta-12",
 		"webhooks-multi-tenant",
