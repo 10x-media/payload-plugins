@@ -17,9 +17,11 @@ import { registerTranslations } from './plugin/registerTranslations'
 import { REGISTRY_KEY, type Registry, registerInstance } from './registry'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
+import { resumeHandler } from './stream/resume'
 import { SESSIONS_SLUG, sessionsCollection } from './stream/sessions'
 import { STATUS_PATH, statusHandler } from './stream/statusEndpoint'
 import { CLEANUP_TASK, streamTasks } from './stream/tasks'
+import { RESUME_PATH } from './stream/uploadDispatch'
 import { streamFileUrl, videoIdOf } from './stream/urls'
 import { WEBHOOK_PATH, webhookHandler } from './stream/webhook'
 import type { BunnyStorageOptions } from './types'
@@ -287,14 +289,18 @@ const warnOnInit =
 	}
 
 /**
- * Registers the Stream endpoints once: the status check the admin preview polls, for the first
- * instance with a library, and the status webhook, for the first instance whose library signs it.
+ * Registers the Stream endpoints once: the status check the admin preview polls and the resume of
+ * a browser upload, for the first instance with a library, and the status webhook, for the first
+ * instance whose library signs it.
  */
 const withStreamEndpoints = (config: Config, instance: NormalizedInstance): Config => {
 	const has = (path: string) => config.endpoints?.some((endpoint) => endpoint.path === path)
 	const added: Endpoint[] = []
 	if (instance.library && !has(STATUS_PATH)) {
 		added.push({ path: STATUS_PATH, method: 'get', handler: statusHandler })
+	}
+	if (instance.library && !has(RESUME_PATH)) {
+		added.push({ path: RESUME_PATH, method: 'post', handler: resumeHandler })
 	}
 	if (instance.library?.webhookSecret && !has(WEBHOOK_PATH)) {
 		added.push({ path: WEBHOOK_PATH, method: 'post', handler: webhookHandler })

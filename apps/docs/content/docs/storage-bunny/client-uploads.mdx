@@ -108,4 +108,11 @@ The presigned URL and the TUS headers each cover one file and expire, so they ar
 
 Multipart uploads to an S3 zone show Payload's own progress toast, and they start as soon as a file is picked. A TUS upload to Stream starts on Save, and the plugin shows its progress in a toast with the same wording; Save waits until it has finished. A single `PUT` shows no progress.
 
-A TUS upload resumes after a dropped connection, but not after the page is reloaded or left: the next Save opens a new upload and sends the file again. The video the first upload left behind is deleted by the [cleanup task](/storage-bunny/stream#scheduled-jobs) after 48 hours.
+A TUS upload resumes after a dropped connection, and after the page is reloaded or left. The browser remembers in `localStorage` which video each file went to, by collection, name, size, type and modification time. When the same user picks the same file again and saves, the browser asks `POST /api/bunny-storage/stream/resume` for the earlier upload. The plugin hands it back when:
+
+- the earlier video's upload belongs to the same user and library, and no document records it;
+- Bunny expects a file of the same size.
+
+The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. Otherwise the file goes up again from the start.
+
+The browser forgets an upload once it finishes, and offers it back for 47 hours, an hour less than the [cleanup task](/storage-bunny/stream#scheduled-jobs) keeps an unsaved video. Payload signs a receipt for six hours, so an upload still running after that cannot be saved; save it again to get a fresh receipt.

@@ -7,12 +7,13 @@ import { type StreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedLibrary } from '../options/normalize'
 import type { Pointers } from './pointers'
 import { createRelayToken, verifyRelayToken } from './relayToken'
+import { createResumeToken } from './resumeToken'
 import { openSession } from './sessions'
 import { RELAY_TOKEN_HEADER, UPLOAD_DISPATCH_NAME, type UploadDispatchData } from './uploadDispatch'
 import { matchesMimeType } from './urls'
 
 /** How long a browser has to finish a TUS upload: resumable uploads of large videos take a while. */
-const TUS_TTL_SECONDS = 24 * 60 * 60
+export const TUS_TTL_SECONDS = 24 * 60 * 60
 /** How long a browser has to send a file through the relay endpoint. */
 const RELAY_TTL_SECONDS = 60 * 60
 /** How long a presigned S3 PUT can be started. */
@@ -102,6 +103,16 @@ export const createGenerateUploadInstructions =
 				kind: 'tus',
 				uploadUrl,
 				headers: streamApi.tusHeaders(videoId, expiresAt),
+				resumeToken: createResumeToken(req.payload.secret, {
+					collection: collectionSlug,
+					libraryId: library.libraryId,
+					videoId,
+					key: storageFilePath,
+					size: filesize,
+					filename,
+					...(docPrefix ? { docPrefix } : {}),
+					expiresAt,
+				}),
 			}
 			return {
 				type: 'dispatch',

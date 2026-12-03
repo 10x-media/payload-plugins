@@ -1,11 +1,12 @@
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
 import { handleEndpoints, type PayloadRequest, type UploadInstructions } from 'payload'
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { bunnyStorage } from '../../src/index'
 import { SESSIONS_SLUG } from '../../src/stream/sessions'
 import { CLEANUP_TASK, cleanUpSessions } from '../../src/stream/tasks'
 import type { UploadDispatchData } from '../../src/stream/uploadDispatch'
+import { RESUME_PATH } from '../../src/stream/uploadDispatch'
 import { createFakeBunny } from './fakeBunny'
 
 const bunny = createFakeBunny()
@@ -29,6 +30,7 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 			plugin: (config) => config,
 			db,
 			collections: [
+				{ slug: 'users', auth: true, fields: [] },
 				{
 					slug: 'clips',
 					upload: true,
@@ -199,5 +201,168 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		expect(saved.status).toBe(201)
 		const { doc } = (await saved.json()) as { doc: StreamDoc }
 		expect(doc.bunny?.videoId ?? null).toBeNull()
+	})
+
+	describe('resuming a TUS upload after a reload', () => {
+		type Account = { token: string; user: Record<string, unknown> }
+		const accounts: Record<string, Account> = {}
+
+		beforeAll(async () => {
+			for (const name of ['alice', 'bob']) {
+				const email = `${name}@example.com`
+				await booted.payload.create({
+					collection: 'users',
+					data: { email, password: 'secret-password' },
+					overrideAccess: true,
+				})
+				const { token, user } = await booted.payload.login({
+					collection: 'users',
+					data: { email, password: 'secret-password' },
+				})
+				accounts[name] = {
+					token: token ?? '',
+					user: { ...(user as unknown as Record<string, unknown>), collection: 'users' },
+				}
+			}
+		})
+
+		const account = (name: string): Account => {
+			const found = accounts[name]
+			if (!found) {
+				throw new Error(`no account ${name}`)
+			}
+			return found
+		}
+
+		/** Upload instructions as the admin asks for them, on behalf of a signed-in user. */
+		const instructionsAs = async (name: string, filename: string, filesize: number) => {
+			const generate = booted.payload.collections.clips?.config.upload.uploadInstructions?.generate
+			const req = {
+				payload: booted.payload,
+				context: {},
+				user: account(name).user,
+			} as unknown as PayloadRequest
+			const instructions = (await generate?.({
+				collectionSlug: 'clips',
+				filename,
+				filesize,
+				mimeType: 'video/mp4',
+				req,
+			})) as UploadInstructions & { type: 'dispatch'; data: UploadDispatchData }
+			if (instructions.data.kind !== 'tus') {
+				throw new Error('expected a TUS upload')
+			}
+			return { ...instructions, data: instructions.data }
+		}
+
+		const resume = (name: string, body: Record<string, unknown>) =>
+			request(RESUME_PATH, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Cookie: `payload-token=${account(name).token}`,
+				},
+				body: JSON.stringify(body),
+			})
+
+		const saveAs = (name: string, file: UploadInstructions['file']) => {
+			const form = new FormData()
+			form.set('file', JSON.stringify(file))
+			form.set('_payload', '{}')
+			return request('/clips', {
+				method: 'POST',
+				body: form,
+				headers: { Cookie: `payload-token=${account(name).token}` },
+			})
+		}
+
+		it('hands the browser the earlier upload of the same file and drops the new video', async () => {
+			const first = await instructionsAs('alice', 'long take.mp4', 1000)
+			const previous = first.data.headers.VideoId
+			const second = await instructionsAs('alice', 'long take.mp4', 1000)
+			const fresh = second.data.headers.VideoId
+
+			const response = await resume('alice', {
+				token: second.data.resumeToken,
+				previousVideoId: previous,
+			})
+			expect(response.status).toBe(200)
+			const resumed = (await response.json()) as {
+				uploadUrl: string
+				headers: Record<string, string>
+				filename: string
+				uploadReference: Record<string, unknown>
+			}
+			expect(resumed.uploadUrl).toBe(first.data.uploadUrl)
+			expect(resumed.headers.VideoId).toBe(previous)
+			expect(JSON.stringify(resumed)).not.toContain('library-key')
+
+			expect(bunny.videos.has(`42/${fresh}`)).toBe(false)
+			expect(await sessionsFor(fresh)).toHaveLength(0)
+			expect(await sessionsFor(previous)).toHaveLength(1)
+
+			bunny.finishTusUpload(42, previous)
+			const saved = await saveAs('alice', {
+				...second.file,
+				filename: resumed.filename,
+				uploadReference: resumed.uploadReference as UploadInstructions['file']['uploadReference'],
+			})
+			expect(saved.status).toBe(201)
+			const { doc } = (await saved.json()) as { doc: StreamDoc }
+			expect(doc.bunny?.videoId).toBe(previous)
+			expect(await sessionsFor(previous)).toHaveLength(0)
+
+			const pointers = [...bunny.files.keys()].filter(
+				(key) => key.endsWith('/long take.mp4') || key.endsWith('/long%20take.mp4')
+			)
+			expect(pointers).toHaveLength(1)
+		})
+
+		it("refuses another user's upload", async () => {
+			const first = await instructionsAs('alice', 'private.mp4', 1000)
+			const second = await instructionsAs('bob', 'private.mp4', 1000)
+			const response = await resume('bob', {
+				token: second.data.resumeToken,
+				previousVideoId: first.data.headers.VideoId,
+			})
+			expect(response.status).toBe(404)
+			expect(bunny.videos.has(`42/${second.data.headers.VideoId}`)).toBe(true)
+		})
+
+		it('refuses a video a document already records', async () => {
+			const first = await instructionsAs('alice', 'saved.mp4', 1000)
+			bunny.finishTusUpload(42, first.data.headers.VideoId)
+			expect((await saveAs('alice', first.file)).status).toBe(201)
+
+			const second = await instructionsAs('alice', 'saved.mp4', 1000)
+			const response = await resume('alice', {
+				token: second.data.resumeToken,
+				previousVideoId: first.data.headers.VideoId,
+			})
+			expect(response.status).toBe(404)
+		})
+
+		it('refuses an upload of another size', async () => {
+			const first = await instructionsAs('alice', 'trimmed.mp4', 1000)
+			const second = await instructionsAs('alice', 'trimmed.mp4', 2000)
+			const response = await resume('alice', {
+				token: second.data.resumeToken,
+				previousVideoId: first.data.headers.VideoId,
+			})
+			expect(response.status).toBe(409)
+		})
+
+		it('refuses a forged token or a request without a user', async () => {
+			const first = await instructionsAs('alice', 'forged.mp4', 1000)
+			const second = await instructionsAs('alice', 'forged.mp4', 1000)
+			const body = { token: second.data.resumeToken, previousVideoId: first.data.headers.VideoId }
+			expect((await resume('alice', { ...body, token: 'forged.token' })).status).toBe(403)
+			const anonymous = await request(RESUME_PATH, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(body),
+			})
+			expect(anonymous.status).toBe(403)
+		})
 	})
 })

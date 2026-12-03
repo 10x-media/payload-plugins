@@ -462,6 +462,7 @@ export interface BunnyStorageUploadSession {
   libraryId: number;
   videoId: string;
   key: string;
+  owner?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -974,6 +975,7 @@ export interface BunnyStorageUploadSessionsSelect<T extends boolean = true> {
   libraryId?: T;
   videoId?: T;
   key?: T;
+  owner?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
