@@ -77,7 +77,14 @@ Signed URLs last two hours, or the collection's `signedUrls.expiresIn`. As with 
 
 ### The Referer check
 
-A Stream library's pull zone refuses requests without a `Referer` header by default. Browsers send one, so players work. A server fetching a playlist or a segment, such as a test or a thumbnail job, gets `403` unless it sends a `Referer` too, or the check is turned off in the pull zone's security settings.
+A Stream library's pull zone refuses requests without a `Referer` header by default. A player on a page sends one, so playback works. Everything that sends none gets `403`, even with a valid token:
+
+- The admin's **open in new tab** button on a video's edit view. Payload's link carries `rel="noreferrer"`, so the playlist it opens is refused, while the **download** button, which navigates in the same tab, works.
+- A playlist URL pasted into the address bar.
+- A player on a page served with `Referrer-Policy: no-referrer`.
+- A server fetching a playlist or a segment, such as a test or a thumbnail job, unless it sends a `Referer` itself.
+
+On a collection behind Payload's access control the signed token already limits who can watch, so the check adds little there. To allow these requests, turn it off in the pull zone's security settings.
 
 ## Status
 
