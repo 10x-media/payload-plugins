@@ -25,6 +25,7 @@ catalog:
   '@payloadcms/plugin-multi-tenant': 4.0.0-beta.12
   '@payloadcms/richtext-lexical': 4.0.0-beta.12
   '@payloadcms/tanstack-start': 4.0.0-beta.12
+  '@payloadcms/transformer-sharp': 4.0.0-beta.12
   '@payloadcms/translations': 4.0.0-beta.12
   '@payloadcms/ui': 4.0.0-beta.12
   '@playwright/test': 1.60.0

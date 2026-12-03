@@ -1,0 +1,52 @@
+---
+title: Multiple instances
+description: One bunnyStorage() per zone, for example a public zone for images and a token-protected zone for private files.
+---
+
+Each `bunnyStorage()` call is one storage zone and its pull zone. To use several zones, add one call per zone to the `storage` array:
+
+```ts title="payload.config.ts"
+import { buildConfig } from 'payload'
+import { bunnyStorage } from '@10x-media/storage-bunny'
+
+export default buildConfig({
+  // ...
+  storage: [
+    bunnyStorage({
+      storage: {
+        zoneName: process.env.BUNNY_STORAGE_ZONE_NAME!,
+        apiKey: process.env.BUNNY_STORAGE_API_KEY!,
+        hostname: process.env.BUNNY_STORAGE_HOSTNAME!,
+      },
+      accountApiKey: process.env.BUNNY_ACCOUNT_API_KEY,
+      collections: {
+        media: { disablePayloadAccessControl: true, purge: true },
+      },
+    }),
+    bunnyStorage({
+      storage: {
+        zoneName: process.env.BUNNY_PRIVATE_ZONE_NAME!,
+        apiKey: process.env.BUNNY_PRIVATE_API_KEY!,
+        hostname: process.env.BUNNY_PRIVATE_HOSTNAME!,
+        region: 'uk',
+        tokenSecurityKey: process.env.BUNNY_PRIVATE_TOKEN_SECURITY_KEY!,
+      },
+      collections: {
+        'private-files': { signedUrls: true },
+      },
+    }),
+  ],
+})
+```
+
+The usual reason is token authentication: once it is on for a pull zone, every file it serves needs a signed URL. Public images and private documents therefore live in separate zones, each with its own pull zone. Different regions, or keeping one customer's files apart, are other reasons.
+
+## Rules
+
+- **A collection belongs to one instance.** Listing the same collection in two calls stops Payload at startup with an error that names the collection and both zones.
+- **Options are per instance.** `accountApiKey`, `tokenSecurityKey`, and `disabled` apply only to the zone of that call; repeat them where needed.
+- **Each instance can be disabled on its own.** `disabled: true` on one call stores its collections locally while the others keep using Bunny.
+
+## Why the factory looks different
+
+The other `@10x-media` plugins go into `plugins` and are built with `definePlugin`. A storage adapter goes into Payload 4's `storage` array instead, which Payload initialises before the plugins and which may hold several adapters of the same kind. `definePlugin` keys plugins by slug, so a second instance would replace the first. `bunnyStorage()` therefore returns a plain `StorageAdapter`, like Payload's `s3Storage()`.

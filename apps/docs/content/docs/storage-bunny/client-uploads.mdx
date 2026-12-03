@@ -1,0 +1,118 @@
+---
+title: Browser uploads
+description: Upload files from the browser straight to Bunny, without passing them through your server. Videos go to Stream over resumable TUS, other files to zones created with S3.
+---
+
+A large file is often more than a serverless function accepts in a request body, and streaming it through your server costs time and bandwidth. With `clientUploads`, the browser uploads straight to Bunny, and Payload only receives a signed receipt:
+
+- a [Stream](/storage-bunny/stream) collection's videos go to the library over [TUS](https://tus.io/);
+- other files go to the storage zone over S3, when the zone was created with S3 compatibility.
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  storage: { zoneName, apiKey, hostname, region: 'de', s3: true },
+  stream: { libraryId, apiKey: streamApiKey, hostname: streamHostname, tokenSecurityKey },
+  collections: {
+    documents: { clientUploads: true },
+    videos: { stream: true, clientUploads: true },
+  },
+})
+```
+
+`clientUploads` needs `storage.s3` or `stream`. Run `payload generate:importmap` after turning it on for a Stream collection: the admin loads its upload handler from `@10x-media/storage-bunny/client`.
+
+## S3 zones
+
+Bunny offers S3 compatibility as a public preview, and only for a zone created with it: tick **S3 Compatibility** under **Storage > Add Storage Zone**. It cannot be turned on for an existing zone, and at the time of writing it is offered in `de`, `ny`, `sg`, `uk`, `se`, `la`, `jh`, and `syd`. The plugin does not check the region, so a region Bunny adds later works without an update; in a region without S3, uploads fail with the error Bunny returns. The zone's name and password are the S3 credentials, so `storage` needs nothing else.
+
+Without S3, a collection that does not stream cannot upload from the browser, and files in a Stream collection go through the [relay endpoint](#how-an-upload-runs).
+
+## How an upload runs
+
+When an editor saves a document with a new file, the admin first asks `POST /api/upload-instructions` how to upload it. Payload checks that the user may upload to the collection, and its file size limit, before the plugin answers.
+
+**A video** (a MIME type in `stream.mimeTypes`):
+
+1. The plugin creates the video in the Stream library, writes its pointer file to the storage zone, and opens a TUS upload for it, valid for 24 hours.
+2. The browser sends the file to `video.bunnycdn.com` over [TUS](https://tus.io/) in 50 MB chunks, retrying a dropped connection and resuming where it stopped.
+3. The admin saves the document with the receipt. Payload asks the plugin whether the upload finished: a video Bunny has not received in full is refused with "Uploaded source is not readable.", and nothing is saved.
+4. The document records the video as `processing`, and its [status](/storage-bunny/stream#status) follows as Bunny encodes it.
+
+The receipt is signed by Payload and names the video. A client cannot swap in another video ID, and a video that already belongs to a document cannot be attached to a second one.
+
+**Any other file in an S3 zone** gets a presigned S3 `PUT`, valid for an hour, with its content type and size signed. The browser sends the file to `<region>-s3.storage.bunnycdn.com`, and Payload checks that it arrived before it saves the document.
+
+In a collection without Stream, Payload's upload sessions take over for large files: the file goes up in parts of at least 5 MB to presigned S3 multipart URLs, with a progress toast in the admin, retries, and resuming after a reload. Payload sets the threshold and the part size (`upload.transfer` in the collection config) and aborts sessions nobody finishes. A Stream collection does not get upload sessions, because they would send its videos to the storage zone in parts instead of to Stream.
+
+**Any other file in a zone without S3**, such as a poster image in a Stream collection, cannot go to Stream, and Bunny Storage has no signed browser uploads there. The plugin answers with a one-time token instead, and the browser sends the file to `POST /api/bunny-storage/relay`, which streams it to the storage zone. The token is valid for an hour, for exactly the announced size, and for a key that does not exist yet.
+
+<Callout type="warn">
+Relayed files pass through your server, so your host's request body limit applies to them. On a serverless platform with a small limit, use a zone with S3, or keep large non-video files in a collection without `clientUploads`.
+</Callout>
+
+## Abandoned uploads
+
+An editor can pick a video and close the tab before saving. The plugin records each video it opens an upload for, and forgets it once a document saves it. The daily `bunnyStorageCleanup` [job](/storage-bunny/stream#scheduled-jobs) deletes videos and pointers that no document or version recorded within `tasks.cleanup.maxAge` (48 hours unless set).
+
+## Uploading from your own frontend
+
+The admin does three requests, which a frontend of your own can make too:
+
+```ts
+const instructions = await fetch('/api/upload-instructions', {
+  method: 'POST',
+  credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    collectionSlug: 'videos',
+    filename: file.name,
+    filesize: file.size,
+    mimeType: file.type,
+  }),
+}).then((res) => res.json())
+
+if (instructions.type === 'http') {
+  await fetch(instructions.request.url, {
+    method: instructions.request.method,
+    headers: instructions.request.headers,
+    body: file,
+  })
+} else if (instructions.data.kind === 'tus') {
+  // import { Upload } from 'tus-js-client'
+  await new Promise((resolve, reject) =>
+    new Upload(file, {
+      uploadUrl: instructions.data.uploadUrl,
+      headers: instructions.data.headers,
+      onError: reject,
+      onSuccess: resolve,
+    }).start()
+  )
+} else {
+  await fetch('/api/bunny-storage/relay', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': file.type, 'X-Bunny-Storage-Token': instructions.data.token },
+    body: file,
+  })
+}
+
+const form = new FormData()
+form.set('file', JSON.stringify(instructions.file))
+form.set('_payload', JSON.stringify({ title: 'My video' }))
+await fetch('/api/videos', { method: 'POST', credentials: 'include', body: form })
+```
+
+The presigned URL and the TUS headers each cover one file and expire, so they are safe to hand to the browser. The zone password and the library's API key never leave the server.
+
+## Upload progress
+
+Multipart uploads to an S3 zone show Payload's own progress toast, and they start as soon as a file is picked. A TUS upload to Stream starts on Save, and the plugin shows its progress in a toast with the same wording; Save waits until it has finished. A single `PUT` shows no progress.
+
+A TUS upload resumes after a dropped connection, and after the page is reloaded or left. The browser remembers in `localStorage` which video each file went to, by collection, name, size, type and modification time. When the same user picks the same file again and saves, the browser asks `POST /api/bunny-storage/stream/resume` for the earlier upload. The plugin hands it back when:
+
+- the earlier video's upload belongs to the same user and library, is younger than `tasks.cleanup.maxAge`, and no document records it;
+- Bunny expects a file of the same size.
+
+The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers and starts its age again, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. Otherwise the file goes up again from the start.
+
+The browser forgets an upload once it finishes, and offers it back until the [cleanup task](/storage-bunny/stream#scheduled-jobs) may delete it. Payload signs a receipt for six hours, so an upload still running after that cannot be saved; save it again to get a fresh receipt.

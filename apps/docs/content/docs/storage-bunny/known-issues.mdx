@@ -1,0 +1,59 @@
+---
+title: Known issues
+description: Two bugs in @payloadcms/plugin-cloud-storage that affect every adapter built on it, with workarounds and a pnpm patch.
+---
+
+The adapter builds on `@payloadcms/plugin-cloud-storage`, which runs the upload hooks for Payload's S3, R2, GCS, and Azure adapters as well. The two bugs below live in those hooks (checked against `4.0.0-beta.12`), so they affect this adapter the same way. Both only show up when one request writes more than one upload document: seeds, imports, endpoints, or hooks that create or update other uploads.
+
+## Another document's file stored under a later upload
+
+**Symptom.** In one request, a file is uploaded, then a different upload document is written without a file of its own (an update, a trash, a metadata change). The second document's object in Bunny is overwritten with the first file's bytes, under the second document's filename.
+
+**Cause.** A `beforeChange` hook (`hooks/preserveFileData`) keeps the request's file in `req.context._payloadCloudStorage` so a nested write cannot lose it. It keeps only the first file, never clears it, and does not record which document it belongs to. `utilities/getIncomingFiles` then falls back to it for any upload document on the request: `req.file ?? ctx?.file`.
+
+**Workaround.** After an upload, clear the kept file before writing other upload documents on the same request:
+
+```ts
+const doc = await payload.create({ collection: 'media', data, file, req })
+delete req.context._payloadCloudStorage
+
+await payload.update({ collection: 'media', id: otherId, data: { alt: 'x' }, req })
+```
+
+The fix belongs upstream: key the kept file by collection and filename, read only this document's entry, and drop it once the document's upload is done.
+
+## Later uploads skipped after a shared context
+
+**Symptom.** Several uploads pass the same `context` object (a seed or script reusing one `context`, or a request that creates several uploads). The first file reaches Bunny; later documents are saved but their files never do.
+
+**Cause.** The `afterChange` hook sets `req.context.skipCloudStorage = true` around its own metadata update and removes it in `finally`. The Local API replaces `req.context` with a copy during that update, so the `finally` deletes the flag from the copy and it stays on the object you passed in. Every later upload with that object returns early from the hook.
+
+Reported as [payloadcms/payload#17546](https://github.com/payloadcms/payload/issues/17546) and [#18191](https://github.com/payloadcms/payload/issues/18191); the fix is the open pull request [#18257](https://github.com/payloadcms/payload/pull/18257).
+
+**Workaround.** Give each write its own context object (`context: { ...shared }`), or delete `skipCloudStorage` from it before an upload.
+
+## Patching the package
+
+Until the fixes are released, a [pnpm patch](https://pnpm.io/cli/patch) can carry them. Patch the built files, pinned to your exact version, so a Payload upgrade fails loudly and makes you check whether the patch is still needed:
+
+```bash
+pnpm patch @payloadcms/plugin-cloud-storage@4.0.0-beta.12
+# edit the files in the folder pnpm prints, then:
+pnpm patch-commit <that folder>
+```
+
+For the shared-context bug, keep a reference to the object the flag was set on and delete it from that object too. In `dist/hooks/afterChange.js`, at both places that set the flag:
+
+```diff
+-            req.context.skipCloudStorage = true;
++            const flaggedContext = req.context;
++            flaggedContext.skipCloudStorage = true;
+             // ...
+             } finally {
+-                delete req.context.skipCloudStorage;
++                delete flaggedContext.skipCloudStorage;
++                delete req.context.skipCloudStorage;
+             }
+```
+
+`pnpm patch-commit` records the patch under `patchedDependencies`, and every install applies it. Commit the patch file, the manifest, and the lockfile together. Remove the patch once a release contains the fix.

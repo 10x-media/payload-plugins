@@ -1,0 +1,197 @@
+---
+title: Stream
+description: Send a collection's videos to Bunny Stream, serve them as signed HLS, and keep their encoding status on the document.
+---
+
+[Bunny Stream](https://bunny.net/stream/) encodes an uploaded video into an HLS ladder and serves it from its own pull zone. A collection with `stream` sends its videos to a Stream library instead of the storage zone; every other file it holds still goes to Storage.
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  storage: { zoneName, apiKey, hostname },
+  stream: {
+    libraryId: Number(process.env.BUNNY_STREAM_LIBRARY_ID),
+    apiKey: process.env.BUNNY_STREAM_API_KEY!,
+    hostname: process.env.BUNNY_STREAM_HOSTNAME!, // vz-abc123.b-cdn.net
+    tokenSecurityKey: process.env.BUNNY_STREAM_TOKEN_SECURITY_KEY!,
+    webhookSecret: process.env.BUNNY_STREAM_WEBHOOK_SECRET,
+  },
+  collections: {
+    videos: { stream: true },
+  },
+})
+```
+
+## Set up the library
+
+1. Create a library under **Stream** in the Bunny dashboard.
+2. From its **API** page, copy the **Library ID**, the **API Key**, and the **CDN Hostname**.
+3. Under **Security**, turn on token authentication and copy its key. A collection that keeps Payload's access control needs it; see [Access](#access).
+4. For the [status webhook](#status), copy the **Read-only API key** from the API page as well.
+
+The plugin needs the storage zone too: it keeps a small pointer file there for each video, next to the collection's other files, and counts the files pointing at each video under `_storage-bunny/`.
+
+### `stream`
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `libraryId` | `number` | The library's ID. |
+| `apiKey` | `string` | The library's API key. Not the read-only key, and not the account API key. |
+| `hostname` | `string` | The library's CDN hostname, such as `vz-abc123.b-cdn.net`. |
+| `tokenSecurityKey` | `string` | The token authentication key from the library's **Security** page. Signs playlist and thumbnail URLs. |
+| `webhookSecret` | `string` | The library's read-only API key. Turns on the status webhook, whose requests Bunny signs with it. |
+| `thumbnailTime` | `number` | The moment of each new video, in milliseconds, that Bunny takes the poster frame from. Bunny picks one itself unless set. |
+| `uploadTimeout` | `number` | Milliseconds the upload of one video through your server may take before the adapter gives up on it, 30 minutes (`1800000`) unless set. [Browser uploads](/storage-bunny/client-uploads) over TUS are not timed. |
+
+### Collection option
+
+`stream: true` takes the defaults; pass an object to change them.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mimeTypes` | `string[]` | `['video/*', 'audio/*']` | Files sent to Stream. Everything else goes to Storage. |
+| `statusSync` | `boolean` | `false` | Ask Bunny on a schedule, every five minutes unless `tasks.statusSync.schedule` says otherwise, about videos still processing. See [Status](#status). |
+| `preview` | `boolean` | `true` | Play the collection's videos in the admin. See [In the admin](#in-the-admin). |
+| `thumbnailTime` | `number` | the library's | The poster frame's moment in milliseconds, for this collection's new videos. Videos already uploaded keep theirs. |
+
+A Stream collection with [`clientUploads`](/storage-bunny/client-uploads) cannot set `upload.mimeTypes`: Payload would read each browser-uploaded video in full to check its type. Restrict what such a collection accepts with a `beforeValidate` hook of your own instead. A collection that uploads through the server can set `upload.mimeTypes` as usual.
+
+## What the document holds
+
+A Stream collection gets a `bunny` group, labelled **Bunny Stream**, with two indexed fields:
+
+| Field | Values |
+| --- | --- |
+| `bunny.videoId` | The Stream video's GUID, or `null` when the file went to Storage. |
+| `bunny.status` | `processing`, `ready`, or `failed`, or `null` without a video. |
+
+Only the plugin writes them. A client cannot set or change them through the API, and a document with a video cannot be duplicated, since two documents would then share one video.
+
+`url` is the video's HLS playlist and `thumbnailURL` its poster, both [signed](#access) when the library has a `tokenSecurityKey`. Replacing the file with something Stream does not take clears the group.
+
+## Access
+
+**Through Payload's file route** (default). `url` stays `/api/<collection>/file/<filename>`. Payload runs the collection's `read` access, and the adapter answers `302` to a signed playlist URL with `Cache-Control: no-store`. The token covers the video's whole folder, so the player can fetch every rendition and segment it names. `thumbnailURL` is a signed URL directly: Payload computes it only for readers who already passed `read` access.
+
+This mode needs `stream.tokenSecurityKey`. Without token authentication every video would stay public at its CDN URL whatever the collection's access says, so the plugin refuses to start.
+
+**Straight from the CDN** (`disablePayloadAccessControl: true`). `url` is the playlist URL itself, signed when the library has a key.
+
+Signed URLs last two hours, or the collection's `signedUrls.expiresIn`. As with [signed URLs](/storage-bunny/signed-urls) on Storage, whoever holds a URL can watch until it expires.
+
+### The Referer check
+
+A Stream library's pull zone refuses requests without a `Referer` header by default. A player on a page sends one, so playback works. Everything that sends none gets `403`, even with a valid token:
+
+- The admin's **open in new tab** button on a video's edit view. Payload's link carries `rel="noreferrer"`, so the playlist it opens is refused, while the **download** button, which navigates in the same tab, works.
+- A playlist URL pasted into the address bar.
+- A player on a page served with `Referrer-Policy: no-referrer`.
+- A server fetching a playlist or a segment, such as a test or a thumbnail job, unless it sends a `Referer` itself.
+
+On a collection behind Payload's access control the signed token already limits who can watch, so the check adds little there. To allow these requests, turn it off in the pull zone's security settings.
+
+## Status
+
+Bunny encodes a video after it arrives, so a new document starts as `processing`. Two ways keep the status current, and either one is enough:
+
+- **The webhook.** With `stream.webhookSecret`, the plugin registers `POST /api/bunny-storage/stream/webhook`. Point the library's **Webhook URL** setting at it. The plugin checks Bunny's HMAC-SHA256 signature, refuses unsigned or forged requests with `401`, and marks the video `ready` once its first resolution is playable, or `failed`.
+- **`statusSync`.** A scheduled job asks the Stream API about videos still `processing`, every five minutes unless `tasks.statusSync.schedule` says otherwise. It asks about every such video, most recently saved first, stops at the first rate-limit answer and continues on the next run. A video last saved more than `tasks.statusSync.maxAge` seconds ago (seven days unless set) is left alone, so one Bunny never finishes stops costing a request on every run. Use it when Bunny cannot reach your server, such as in local development.
+
+Without either, a document still learns its outcome when someone opens it in the admin: the [preview](#in-the-admin) asks `GET /api/bunny-storage/stream/status`, which checks the collection's read access, asks the Stream API while the video is `processing`, and records the answer. Lists, the REST API and your frontend see `processing` until then, so keep the webhook or `statusSync` for anything outside the edit view.
+
+A status write goes straight to the database. It changes neither `updatedAt` nor the versions list, and it runs no hooks, because encoding finishing is not an edit. It updates every version that records the video too, so a draft and its published version agree. A late `processing` never overwrites `ready` or `failed`.
+
+A webhook that arrives before the document is saved gets `503`. Bunny retries it for about four hours.
+
+## Scheduled jobs
+
+The plugin registers Payload jobs on the queue named by `tasks.queue` (`default` unless set):
+
+| Task | Schedule | What it does |
+| --- | --- | --- |
+| `bunnyStorageCleanup` | `tasks.cleanup.schedule`, daily at 03:00 unless set | Deletes the videos of [browser uploads](/storage-bunny/client-uploads) that no document saved within `tasks.cleanup.maxAge` seconds, 48 hours unless set. |
+| `bunnyStorageStatusSync` | `tasks.statusSync.schedule`, every five minutes unless set | Only when a collection sets `statusSync`. |
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  // ...
+  tasks: {
+    queue: 'media',
+    cleanup: { schedule: '0 4 * * *', maxAge: 7 * 24 * 60 * 60 },
+    statusSync: { schedule: '*/2 * * * *', maxAge: 24 * 60 * 60 },
+  },
+})
+```
+
+Set `cleanup.maxAge` longer than your largest upload takes, since cleanup deletes the video of an upload still running past it. A run works through every abandoned upload; one Bunny refuses to delete is logged and tried again on the next run. The tasks are registered once per config, so with several instances the first one with a `stream` library sets them.
+
+Payload only runs them when something processes that queue: a `jobs.autoRun` entry, or a worker of your own. The plugin logs a warning at startup when no `autoRun` entry covers the queue, and when a Stream collection has neither a webhook nor `statusSync`.
+
+```ts title="payload.config.ts"
+export default buildConfig({
+  // ...
+  jobs: { autoRun: [{ cron: '* * * * *', queue: 'default' }] },
+})
+```
+
+## In the admin
+
+The list can show each video's status as a badge in the **Bunny Stream > Status** column, **Processing**, **Ready** or **Failed**, and filter on it. The edit view leaves the `bunny` group out, since the file preview shows the status.
+
+The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and asks the [status endpoint](#status) when the form opens and every ten seconds after, so it switches to the player without a reload and without waiting for the webhook or `statusSync`. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
+
+The list view shows Bunny's poster frame as each document's thumbnail. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
+
+The preview is registered as the collection's `upload.admin.components.filePreview` for the MIME types in `stream.mimeTypes`. A collection that sets its own `filePreview`, or `stream.preview: false`, keeps Payload's default.
+
+## Versions, copies, and deletes
+
+Restoring a version, renaming a file, or any other copy of a stored file shares the video rather than uploading it again. The plugin counts which stored files point at each video, and deletes the video from the library only when the last one goes. A version that still records a video keeps it playable after the document moves on to another one.
+
+## Videos already in the library
+
+The adapter finds a document's video through `bunny.videoId`, but deletes, copies and moves it by its file key, which needs the pointer file in the storage zone. A video the adapter did not upload itself, such as one a migration brings in from another setup, has none. `createStreamPointer` writes it:
+
+```ts
+import { createStreamPointer } from '@10x-media/storage-bunny'
+
+await createStreamPointer({
+  payload,
+  collection: 'videos',
+  doc, // read `filename`, `prefix` and `_objectKey` from it
+  videoId, // the video's GUID in the collection's library
+})
+```
+
+It writes nothing to the database. Set `bunny.videoId` and `bunny.status` on the document yourself, through `payload.db` rather than the API, since the fields ignore values a client sends. For a collection with versions, call it for each version's `version` as well, and set the fields there too. It is safe to call again for the same file. Without the pointer the video still plays, but deleting the document leaves it in the library, and restoring a version or renaming the file fails.
+
+## Players of your own
+
+`BunnyStreamPlayer` from `@10x-media/storage-bunny/client` is the admin's player, usable in any React frontend. It takes a document's `url` and every prop of a `<video>` element. Wherever Media Source exists it loads [hls.js](https://github.com/video-dev/hls.js) once the player scrolls into view, even in browsers that claim native HLS: Chromium's native path starts at the lowest rendition and offers no way to change that. Browsers without Media Source that play HLS natively, such as Safari on iOS, get the playlist directly.
+
+hls.js starts from an assumed fast connection, so the first segment is not the lowest rendition, and never fetches a rendition larger than the player. `hlsConfig` overrides any of its [settings](https://github.com/video-dev/hls.js/blob/master/docs/API.md#fine-tuning). A fatal network or media error gets one recovery attempt before `onPlaybackError` fires.
+
+```tsx
+'use client'
+import { BunnyStreamPlayer } from '@10x-media/storage-bunny/client'
+
+export const Video = ({ doc }: { doc: { url: string; thumbnailURL?: string } }) => (
+  <BunnyStreamPlayer src={doc.url} poster={doc.thumbnailURL} style={{ width: '100%' }} />
+)
+```
+
+On Payload's file route the request carries the reader's cookies, so `url` works for a signed-in reader on the same site; the player follows the redirect to the signed playlist.
+
+`@10x-media/storage-bunny/shared` builds a video's unsigned URLs, for a player of your own:
+
+```ts
+import { getStreamUrls } from '@10x-media/storage-bunny/shared'
+
+const urls = getStreamUrls({ hostname: 'vz-abc123.b-cdn.net', libraryId: 123, videoId })
+urls.playlist // https://vz-abc123.b-cdn.net/<videoId>/playlist.m3u8
+urls.thumbnail
+urls.preview // animated WebP
+urls.mp4(720) // only with MP4 fallback on in the library
+urls.embed // Bunny's iframe player
+```
+
+With token authentication the URLs need signing on the server, so for an access-controlled collection use the document's `url` and `thumbnailURL`, which Payload signs for each reader. The entry has no server dependencies and is safe to import in client code.

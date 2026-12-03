@@ -1,0 +1,71 @@
+---
+title: Signed URLs
+description: Serve private files from the CDN with Bunny token authentication, after Payload's access check or straight from the stored URL.
+---
+
+Bunny's [token authentication](https://docs.bunny.net/docs/cdn-token-authentication) makes a pull zone refuse any request without a valid `token` and an unexpired `expires` in the query. The adapter signs URLs with the pull zone's key, so private files can still be served by the CDN.
+
+## Set up the pull zone
+
+1. In the Bunny dashboard, open the pull zone that serves the zone: **CDN > your pull zone > Security > Token Authentication**.
+2. Turn token authentication on, and copy the **URL Token Authentication Key**. It is not the storage zone password.
+3. Pass it as `storage.tokenSecurityKey` and turn on `signedUrls` for the collection:
+
+```ts title="payload.config.ts"
+bunnyStorage({
+  storage: {
+    zoneName: process.env.BUNNY_PRIVATE_ZONE_NAME!,
+    apiKey: process.env.BUNNY_PRIVATE_API_KEY!,
+    hostname: process.env.BUNNY_PRIVATE_HOSTNAME!,
+    tokenSecurityKey: process.env.BUNNY_PRIVATE_TOKEN_SECURITY_KEY!,
+  },
+  collections: {
+    documents: { signedUrls: true },
+  },
+})
+```
+
+Once token authentication is on, every file in that pull zone needs a signed URL, which is why a private collection usually gets [its own zone](/storage-bunny/multiple-instances).
+
+## After Payload's access check (default)
+
+Without `disablePayloadAccessControl`, `url` stays on Payload's file route. A request to it runs the collection's `read` access as usual, and once it passes the adapter answers `302` with `Location` set to a signed CDN URL and `Cache-Control: no-store`, so neither browsers nor proxies keep the redirect past the access check. The file itself then comes from the CDN, not through your server.
+
+```ts
+const documents: CollectionConfig = {
+  slug: 'documents',
+  upload: true,
+  access: { read: ({ req }) => Boolean(req.user) },
+  fields: [],
+}
+```
+
+Signed-out visitors get `403` from Payload; signed-in users are redirected and the link expires after `expiresIn`.
+
+Payload's own reads of a stored file, such as an upload transformer fetching the original to build a variant, are streamed rather than redirected. To stream a file to readers too, return `false` from `shouldUseSignedURL`:
+
+```ts
+documents: {
+  signedUrls: {
+    expiresIn: 600,
+    shouldUseSignedURL: ({ filename }) => !filename.endsWith('.svg'),
+  },
+},
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `expiresIn` | `number` | `7200` | Lifetime of a signed URL, in seconds. |
+| `shouldUseSignedURL` | `({ collection, filename, req }) => boolean \| Promise<boolean>` | always | Return `false` to stream a file through Payload instead of redirecting. Only consulted on the file route. |
+
+## Straight from the stored URL
+
+With `disablePayloadAccessControl: true` as well, the adapter signs the CDN URL it writes into `url` and every variant's `url`. Payload's `read` access then only decides who can read the document, and anyone holding the document can fetch the file until the link expires.
+
+URLs are built on every read, so each response carries a fresh link valid for `expiresIn` seconds. Payload's cache tags are turned off for such a collection: they append the document's `updatedAt` as a query parameter, which the signature does not cover, so Bunny would refuse the admin's thumbnails. A URL copied out of a response, cached in a page, or stored elsewhere stops working after that. `shouldUseSignedURL` is not consulted here, since there is no file request to decide on: every URL is signed.
+
+## The signature
+
+The adapter implements Bunny's SHA-256 token: `base64url(sha256(key + path + expires + params))`, where `path` is the decoded URL path and `params` are any other query parameters sorted by name. Query parameters added by a [`urlTransform`](/storage-bunny/storage#rewriting-urls) are therefore part of the signature and cannot be changed by the client. Changing the token, the expiry, or the path makes Bunny answer `403`.
+
+IP locking, country restrictions, and directory tokens are not exposed yet.
