@@ -1,4 +1,4 @@
-import type { Payload, TaskConfig } from 'payload'
+import type { Payload, TaskConfig, UploadCollectionSlug } from 'payload'
 
 import { BunnyApiError } from '../bunny/errors'
 import { createStorageApi } from '../bunny/storageApi'
@@ -20,12 +20,79 @@ const registryOf = (payload: Payload): Registry | undefined =>
 
 type SyncResult = { checked: number; stoppedByRateLimit: boolean }
 
+/** Every row a paged query answers, a batch at a time, until a page comes back short. */
+const everyRow = async (
+	find: (page: number) => Promise<{ docs: unknown[] }>
+): Promise<unknown[]> => {
+	const rows: unknown[] = []
+	for (let page = 1; ; page++) {
+		const { docs } = await find(page)
+		rows.push(...docs)
+		if (docs.length < BATCH) {
+			return rows
+		}
+	}
+}
+
 /**
- * Asks Bunny about videos still processing, in collections with `stream.statusSync`, and records
- * the ones that finished or failed. It stops at the first 429 and picks up on the next run.
+ * The videos still processing in one collection, its versions included, most recently saved
+ * first. Rows last saved more than `maxAge` seconds ago are left out.
  */
-export const syncStatuses = async (payload: Payload): Promise<SyncResult> => {
+const processingVideos = async (
+	payload: Payload,
+	slug: UploadCollectionSlug,
+	since: string
+): Promise<string[]> => {
+	const docs = await everyRow((page) =>
+		payload.db.find({
+			collection: slug,
+			where: {
+				and: [{ 'bunny.status': { equals: 'processing' } }, { updatedAt: { greater_than: since } }],
+			},
+			sort: '-updatedAt',
+			limit: BATCH,
+			page,
+			pagination: true,
+		})
+	)
+	const versions = payload.collections[slug]?.config.versions
+		? await everyRow((page) =>
+				payload.db.findVersions({
+					collection: slug,
+					where: {
+						and: [
+							{ 'version.bunny.status': { equals: 'processing' } },
+							{ updatedAt: { greater_than: since } },
+						],
+					},
+					sort: '-updatedAt',
+					limit: BATCH,
+					page,
+					pagination: true,
+				})
+			)
+		: []
+	return [
+		...docs.map((doc) => videoIdOf(doc)),
+		...versions.map((row) => videoIdOf((row as { version?: unknown }).version)),
+	].filter((id): id is string => Boolean(id))
+}
+
+/**
+ * Asks Bunny about every video still processing, in collections with `stream.statusSync`, and
+ * records the ones that finished or failed. Videos last saved more than `maxAge` seconds ago are
+ * skipped, so one Bunny never finishes stops costing a request. It stops at the first 429 and
+ * picks up on the next run, newest videos first.
+ */
+export const syncStatuses = async (
+	payload: Payload,
+	{
+		maxAge = tasksInForce(registryOf(payload))?.statusSync.maxAge ?? 7 * 24 * 60 * 60,
+		now = Date.now(),
+	}: { maxAge?: number; now?: number } = {}
+): Promise<SyncResult> => {
 	const registry = registryOf(payload)
+	const since = new Date(now - maxAge * 1000).toISOString()
 	let checked = 0
 	for (const instance of registry?.instances ?? []) {
 		const { library } = instance
@@ -38,32 +105,8 @@ export const syncStatuses = async (payload: Payload): Promise<SyncResult> => {
 			if (collection.stream === false || !collection.stream.statusSync) {
 				continue
 			}
-			const where = { 'bunny.status': { equals: 'processing' } }
-			const docs = await payload.db.find({
-				collection: collection.slug,
-				where,
-				limit: BATCH,
-				pagination: false,
-			})
-			for (const doc of docs.docs) {
-				const id = videoIdOf(doc)
-				if (id) {
-					videoIds.add(id)
-				}
-			}
-			if (payload.collections[collection.slug]?.config.versions) {
-				const versions = await payload.db.findVersions({
-					collection: collection.slug,
-					where: { 'version.bunny.status': { equals: 'processing' } },
-					limit: BATCH,
-					pagination: false,
-				})
-				for (const row of versions.docs) {
-					const id = videoIdOf(row.version)
-					if (id) {
-						videoIds.add(id)
-					}
-				}
+			for (const id of await processingVideos(payload, collection.slug, since)) {
+				videoIds.add(id)
 			}
 		}
 		for (const videoId of videoIds) {
@@ -93,46 +136,76 @@ export const syncStatuses = async (payload: Payload): Promise<SyncResult> => {
 	return { checked, stoppedByRateLimit: false }
 }
 
-type CleanupResult = { removedVideos: number; closedSessions: number }
+type CleanupResult = { removedVideos: number; closedSessions: number; failedSessions: number }
+
+/**
+ * Closes one stale session: deletes its video and pointer unless a document records the video.
+ * Answers whether the video was deleted.
+ */
+const closeSession = async (payload: Payload, session: UploadSession): Promise<boolean> => {
+	const registry = registryOf(payload)
+	const instance = registry?.instances.find(
+		(candidate) => candidate.library?.libraryId === session.libraryId
+	)
+	const library = instance?.library
+	let removed = false
+	if (instance && library) {
+		const args = { payload, registry, libraryId: library.libraryId, videoId: session.videoId }
+		if (!(await isVideoRecorded(args))) {
+			const pointers = createPointers(createStorageApi(instance.zone))
+			const pointer = { libraryId: library.libraryId, videoId: session.videoId }
+			const orphaned = (await pointers.read(session.key))
+				? await pointers.release(session.key, pointer)
+				: true
+			if (orphaned) {
+				await createStreamApi(library).deleteVideo(session.videoId)
+				removed = true
+			}
+		}
+	}
+	await payload.db.deleteOne({ collection: SESSIONS_SLUG, where: { id: { equals: session.id } } })
+	return removed
+}
 
 /**
  * Deletes the videos of browser uploads no document saved within `maxAge` seconds, and drops
- * sessions of libraries the config no longer has.
+ * sessions of libraries the config no longer has. It works through every stale session, a batch
+ * at a time; one that fails is logged and left for the next run, without holding up the rest.
  */
 export const cleanUpSessions = async (
 	payload: Payload,
 	{ maxAge, now = Date.now() }: { maxAge: number; now?: number }
 ): Promise<CleanupResult> => {
-	const registry = registryOf(payload)
-	const sessions = await payload.db.find<UploadSession>({
-		collection: SESSIONS_SLUG,
-		where: { createdAt: { less_than: new Date(now - maxAge * 1000).toISOString() } },
-		limit: BATCH,
-		pagination: false,
-	})
+	const stale = { createdAt: { less_than: new Date(now - maxAge * 1000).toISOString() } }
+	const failed: UploadSession['id'][] = []
 	let removedVideos = 0
-	for (const session of sessions.docs) {
-		const instance = registry?.instances.find(
-			(candidate) => candidate.library?.libraryId === session.libraryId
-		)
-		const library = instance?.library
-		if (instance && library) {
-			const args = { payload, registry, libraryId: library.libraryId, videoId: session.videoId }
-			if (!(await isVideoRecorded(args))) {
-				const pointers = createPointers(createStorageApi(instance.zone))
-				const pointer = { libraryId: library.libraryId, videoId: session.videoId }
-				const orphaned = (await pointers.read(session.key))
-					? await pointers.release(session.key, pointer)
-					: true
-				if (orphaned) {
-					await createStreamApi(library).deleteVideo(session.videoId)
+	let closedSessions = 0
+	for (;;) {
+		const sessions = await payload.db.find<UploadSession>({
+			collection: SESSIONS_SLUG,
+			where: failed.length ? { and: [stale, { id: { not_in: failed } }] } : stale,
+			sort: 'createdAt',
+			limit: BATCH,
+			pagination: false,
+		})
+		if (sessions.docs.length === 0) {
+			return { removedVideos, closedSessions, failedSessions: failed.length }
+		}
+		for (const session of sessions.docs) {
+			try {
+				if (await closeSession(payload, session)) {
 					removedVideos += 1
 				}
+				closedSessions += 1
+			} catch (error) {
+				failed.push(session.id)
+				payload.logger.error({
+					err: error,
+					msg: `[@10x-media/storage-bunny] cleanup of video ${session.videoId} failed`,
+				})
 			}
 		}
-		await payload.db.deleteOne({ collection: SESSIONS_SLUG, where: { id: { equals: session.id } } })
 	}
-	return { removedVideos, closedSessions: sessions.docs.length }
 }
 
 /** The plugin's scheduled tasks, as the options set them. */

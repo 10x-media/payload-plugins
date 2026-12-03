@@ -1,6 +1,7 @@
 import type { NormalizedZone } from '../options/normalize'
 import type { StorageRegion } from '../types'
 import { BunnyApiError } from './errors'
+import { bunnyFetch } from './request'
 
 export type PutInit = { contentType: string; contentLength?: number }
 
@@ -9,8 +10,13 @@ export type StorageApi = {
 	put: (path: string, body: Buffer | ReadableStream<Uint8Array>, init: PutInit) => Promise<void>
 	/** The raw Bunny response, including 206, 304, 404 and 416. The body is left unread. */
 	get: (path: string, headers?: Headers, signal?: AbortSignal) => Promise<Response>
-	/** Deletes a file. A missing file is not an error. */
+	/**
+	 * Deletes a file, or a directory and everything in it when the path ends with a slash. A
+	 * missing one is not an error.
+	 */
 	remove: (path: string) => Promise<void>
+	/** The names of the files directly in a directory. A missing directory has none. */
+	list: (directory: string) => Promise<string[]>
 	/** Copies a file to a key that must not exist yet, removing a partial target on failure. */
 	copy: (from: string, to: string) => Promise<void>
 }
@@ -36,9 +42,7 @@ export const createStorageApi = (zone: NormalizedZone): StorageApi => {
 	const get: StorageApi['get'] = async (path, headers, signal) => {
 		const request = new Headers(headers)
 		request.set('AccessKey', zone.apiKey)
-		// Next dedupes a GET without a signal by teeing its body: the copy it keeps buffers the whole
-		// file, and cancelling the half it returns never settles, which hangs Payload's upload check.
-		return fetch(urlOf(path), { headers: request, signal: signal ?? new AbortController().signal })
+		return bunnyFetch(urlOf(path), { headers: request, ...(signal ? { signal } : {}) })
 	}
 
 	const put: StorageApi['put'] = async (path, body, init) => {
@@ -46,12 +50,16 @@ export const createStorageApi = (zone: NormalizedZone): StorageApi => {
 		if (init.contentLength !== undefined) {
 			headers.set('Content-Length', String(init.contentLength))
 		}
-		const response = await fetch(urlOf(path), {
-			method: 'PUT',
-			headers,
-			body,
-			...(body instanceof ReadableStream ? { duplex: 'half' } : {}),
-		} as RequestInit)
+		const response = await bunnyFetch(
+			urlOf(path),
+			{
+				method: 'PUT',
+				headers,
+				body,
+				...(body instanceof ReadableStream ? { duplex: 'half' } : {}),
+			} as RequestInit,
+			zone.uploadTimeout
+		)
 		discard(response)
 		if (!response.ok) {
 			throw failure('upload', path, response.status)
@@ -59,7 +67,7 @@ export const createStorageApi = (zone: NormalizedZone): StorageApi => {
 	}
 
 	const remove: StorageApi['remove'] = async (path) => {
-		const response = await fetch(urlOf(path), {
+		const response = await bunnyFetch(urlOf(path), {
 			method: 'DELETE',
 			headers: { AccessKey: zone.apiKey },
 		})
@@ -95,5 +103,26 @@ export const createStorageApi = (zone: NormalizedZone): StorageApi => {
 		}
 	}
 
-	return { put, get, remove, copy }
+	const list: StorageApi['list'] = async (directory) => {
+		const path = directory.replace(/\/+$/, '')
+		const response = await bunnyFetch(`${urlOf(path)}/`, {
+			headers: { AccessKey: zone.apiKey, Accept: 'application/json' },
+		})
+		if (!response.ok) {
+			discard(response)
+			if (response.status === 404) {
+				return []
+			}
+			throw failure('list', path, response.status)
+		}
+		const entries = (await response.json()) as unknown
+		if (!Array.isArray(entries)) {
+			throw failure('list', path, 502)
+		}
+		return (entries as Array<{ ObjectName?: unknown; IsDirectory?: unknown }>).flatMap((entry) =>
+			typeof entry.ObjectName === 'string' && !entry.IsDirectory ? [entry.ObjectName] : []
+		)
+	}
+
+	return { put, get, remove, copy, list }
 }

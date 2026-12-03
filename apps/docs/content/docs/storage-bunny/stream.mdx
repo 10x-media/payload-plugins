@@ -28,7 +28,7 @@ bunnyStorage({
 3. Under **Security**, turn on token authentication and copy its key. A collection that keeps Payload's access control needs it; see [Access](#access).
 4. For the [status webhook](#status), copy the **Read-only API key** from the API page as well.
 
-The plugin needs the storage zone too: it keeps a small pointer file there for each video, next to the collection's other files.
+The plugin needs the storage zone too: it keeps a small pointer file there for each video, next to the collection's other files, and counts the files pointing at each video under `_storage-bunny/`.
 
 ### `stream`
 
@@ -40,6 +40,7 @@ The plugin needs the storage zone too: it keeps a small pointer file there for e
 | `tokenSecurityKey` | `string` | The token authentication key from the library's **Security** page. Signs playlist and thumbnail URLs. |
 | `webhookSecret` | `string` | The library's read-only API key. Turns on the status webhook, whose requests Bunny signs with it. |
 | `thumbnailTime` | `number` | The moment of each new video, in milliseconds, that Bunny takes the poster frame from. Bunny picks one itself unless set. |
+| `uploadTimeout` | `number` | Milliseconds the upload of one video through your server may take before the adapter gives up on it, 30 minutes (`1800000`) unless set. [Browser uploads](/storage-bunny/client-uploads) over TUS are not timed. |
 
 ### Collection option
 
@@ -52,7 +53,7 @@ The plugin needs the storage zone too: it keeps a small pointer file there for e
 | `preview` | `boolean` | `true` | Play the collection's videos in the admin. See [In the admin](#in-the-admin). |
 | `thumbnailTime` | `number` | the library's | The poster frame's moment in milliseconds, for this collection's new videos. Videos already uploaded keep theirs. |
 
-A Stream collection cannot set `upload.mimeTypes`: Payload would read each video in full to check its type. Restrict what it accepts with `stream.mimeTypes` and a `beforeValidate` hook of your own instead.
+A Stream collection with [`clientUploads`](/storage-bunny/client-uploads) cannot set `upload.mimeTypes`: Payload would read each browser-uploaded video in full to check its type. Restrict what such a collection accepts with a `beforeValidate` hook of your own instead. A collection that uploads through the server can set `upload.mimeTypes` as usual.
 
 ## What the document holds
 
@@ -93,7 +94,7 @@ On a collection behind Payload's access control the signed token already limits 
 Bunny encodes a video after it arrives, so a new document starts as `processing`. Two ways keep the status current, and either one is enough:
 
 - **The webhook.** With `stream.webhookSecret`, the plugin registers `POST /api/bunny-storage/stream/webhook`. Point the library's **Webhook URL** setting at it. The plugin checks Bunny's HMAC-SHA256 signature, refuses unsigned or forged requests with `401`, and marks the video `ready` once its first resolution is playable, or `failed`.
-- **`statusSync`.** A scheduled job asks the Stream API about videos still `processing`, every five minutes unless `tasks.statusSync.schedule` says otherwise. It stops at the first rate-limit answer and continues on the next run. Use it when Bunny cannot reach your server, such as in local development.
+- **`statusSync`.** A scheduled job asks the Stream API about videos still `processing`, every five minutes unless `tasks.statusSync.schedule` says otherwise. It asks about every such video, most recently saved first, stops at the first rate-limit answer and continues on the next run. A video last saved more than `tasks.statusSync.maxAge` seconds ago (seven days unless set) is left alone, so one Bunny never finishes stops costing a request on every run. Use it when Bunny cannot reach your server, such as in local development.
 
 Without either, a document still learns its outcome when someone opens it in the admin: the [preview](#in-the-admin) asks `GET /api/bunny-storage/stream/status`, which checks the collection's read access, asks the Stream API while the video is `processing`, and records the answer. Lists, the REST API and your frontend see `processing` until then, so keep the webhook or `statusSync` for anything outside the edit view.
 
@@ -116,12 +117,12 @@ bunnyStorage({
   tasks: {
     queue: 'media',
     cleanup: { schedule: '0 4 * * *', maxAge: 7 * 24 * 60 * 60 },
-    statusSync: { schedule: '*/2 * * * *' },
+    statusSync: { schedule: '*/2 * * * *', maxAge: 24 * 60 * 60 },
   },
 })
 ```
 
-Set `maxAge` longer than your largest upload takes, since cleanup deletes the video of an upload still running past it. The tasks are registered once per config, so with several instances the first one with a `stream` library sets them.
+Set `cleanup.maxAge` longer than your largest upload takes, since cleanup deletes the video of an upload still running past it. A run works through every abandoned upload; one Bunny refuses to delete is logged and tried again on the next run. The tasks are registered once per config, so with several instances the first one with a `stream` library sets them.
 
 Payload only runs them when something processes that queue: a `jobs.autoRun` entry, or a worker of your own. The plugin logs a warning at startup when no `autoRun` entry covers the queue, and when a Stream collection has neither a webhook nor `statusSync`.
 

@@ -378,6 +378,27 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 			expect(((await read(lost.id)) as unknown as StreamDoc).bunny?.status).toBe('failed')
 		})
 
+		it('checks every processing video, however many there are', async () => {
+			const before = await syncStatuses(booted.payload)
+			const count = 55
+			for (let index = 0; index < count; index++) {
+				await create('synced-videos', videoFile(`many-${index}.mp4`))
+			}
+			const result = await syncStatuses(booted.payload)
+			expect(result.checked).toBe(before.checked + count)
+		})
+
+		it('leaves a video alone once it was last saved longer ago than maxAge', async () => {
+			const before = await syncStatuses(booted.payload)
+			await create('synced-videos', videoFile('stuck.mp4'))
+			const anHour = 60 * 60 * 1000
+			await expect(
+				syncStatuses(booted.payload, { maxAge: 60, now: Date.now() + anHour })
+			).resolves.toEqual({ checked: 0, stoppedByRateLimit: false })
+			const result = await syncStatuses(booted.payload)
+			expect(result.checked).toBe(before.checked + 1)
+		})
+
 		it('stops at the first rate limit answer', async () => {
 			await create('synced-videos', videoFile('limited.mp4'))
 			bunny.setOverride((request) =>

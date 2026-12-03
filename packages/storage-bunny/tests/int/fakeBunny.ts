@@ -57,8 +57,24 @@ export const createFakeBunny = () => {
 			})
 			return new HttpResponse(null, { status: 201 })
 		}
+		if (request.method === 'DELETE' && url.pathname.endsWith('/')) {
+			const inside = [...files.keys()].filter((key) => key.startsWith(url.pathname))
+			for (const key of inside) {
+				files.delete(key)
+			}
+			return new HttpResponse(null, { status: inside.length ? 200 : 404 })
+		}
 		if (request.method === 'DELETE') {
 			return new HttpResponse(null, { status: files.delete(url.pathname) ? 200 : 404 })
+		}
+		if (url.pathname.endsWith('/')) {
+			return HttpResponse.json(
+				[...files.keys()]
+					.filter((key) => key.startsWith(url.pathname))
+					.map((key) => key.slice(url.pathname.length))
+					.filter((name) => !name.includes('/'))
+					.map((name) => ({ ObjectName: decodeURIComponent(name), IsDirectory: false }))
+			)
 		}
 		const file = files.get(url.pathname)
 		if (!file) {

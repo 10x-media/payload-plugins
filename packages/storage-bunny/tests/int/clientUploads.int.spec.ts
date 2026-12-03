@@ -189,6 +189,30 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		expect(await sessionsFor(videoId)).toHaveLength(0)
 	})
 
+	it('carries on past a session whose video Bunny refuses to delete', async () => {
+		const stuck = videoIdOf(await instructionsFor('stuck.mp4', 'video/mp4', 1000))
+		const others: string[] = []
+		for (let index = 0; index < 51; index++) {
+			others.push(videoIdOf(await instructionsFor(`left-${index}.mp4`, 'video/mp4', 1000)))
+		}
+		bunny.setOverride((request) =>
+			request.method === 'DELETE' && request.url.endsWith(`/videos/${stuck}`)
+				? new Response(null, { status: 500 })
+				: undefined
+		)
+
+		const result = await cleanUpSessions(booted.payload, { maxAge: MAX_AGE, now: pastMaxAge() })
+		expect(result.failedSessions).toBe(1)
+		expect(result.removedVideos).toBeGreaterThanOrEqual(others.length)
+		expect(others.filter((videoId) => bunny.videos.has(`42/${videoId}`))).toEqual([])
+		expect(await sessionsFor(stuck)).toHaveLength(1)
+
+		bunny.setOverride(undefined)
+		await cleanUpSessions(booted.payload, { maxAge: MAX_AGE, now: pastMaxAge() })
+		expect(bunny.videos.has(`42/${stuck}`)).toBe(false)
+		expect(await sessionsFor(stuck)).toHaveLength(0)
+	})
+
 	it('keeps a video a document records, even with a stale session', async () => {
 		const instructions = await instructionsFor('recorded.mp4', 'video/mp4', 1000)
 		const videoId = videoIdOf(instructions)

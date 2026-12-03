@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type { NormalizedLibrary } from '../options/normalize'
 import { BunnyApiError } from './errors'
+import { bunnyFetch } from './request'
 
 const STREAM_API = 'https://video.bunnycdn.com'
 const TUS_ENDPOINT = `${STREAM_API}/tusupload`
@@ -109,11 +110,11 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 			status
 		)
 
-	const call = (url: string, init: RequestInit = {}) => {
+	const call = (url: string, init: RequestInit = {}, timeoutMs?: number) => {
 		const headers = new Headers(init.headers)
 		headers.set('AccessKey', library.apiKey)
 		headers.set('Accept', 'application/json')
-		return fetch(url, { ...init, headers })
+		return bunnyFetch(url, { ...init, headers }, timeoutMs)
 	}
 
 	const tusHeaders: StreamApi['tusHeaders'] = (videoId, expiresAt) => ({
@@ -158,12 +159,16 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 			if (contentLength !== undefined) {
 				headers.set('Content-Length', String(contentLength))
 			}
-			const response = await call(videoUrl(videoId), {
-				method: 'PUT',
-				headers,
-				body,
-				...(body instanceof ReadableStream ? { duplex: 'half' } : {}),
-			} as RequestInit)
+			const response = await call(
+				videoUrl(videoId),
+				{
+					method: 'PUT',
+					headers,
+					body,
+					...(body instanceof ReadableStream ? { duplex: 'half' } : {}),
+				} as RequestInit,
+				library.uploadTimeout
+			)
 			discard(response)
 			if (!response.ok) {
 				throw failure(`upload video ${videoId}`, response.status)
@@ -179,7 +184,7 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 		tusHeaders,
 		createTusUpload: async ({ videoId, size, filename, filetype, expiresAt }) => {
 			const metadata = { filetype, title: filename }
-			const response = await fetch(TUS_ENDPOINT, {
+			const response = await bunnyFetch(TUS_ENDPOINT, {
 				method: 'POST',
 				headers: {
 					...tusHeaders(videoId, expiresAt),
@@ -213,7 +218,7 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 			return uploadUrl
 		},
 		tusOffset: async (uploadUrl, videoId, expiresAt) => {
-			const response = await fetch(uploadUrl, {
+			const response = await bunnyFetch(uploadUrl, {
 				method: 'HEAD',
 				headers: { ...tusHeaders(videoId, expiresAt), ...TUS_VERSION },
 			})

@@ -11,6 +11,7 @@ const library: NormalizedLibrary = {
 	libraryId: 42,
 	apiKey: 'library-key',
 	hostname: 'vz-abc.b-cdn.net',
+	uploadTimeout: 1_800_000,
 }
 
 type Seen = { method: string; url: URL; headers: Headers; body: string }

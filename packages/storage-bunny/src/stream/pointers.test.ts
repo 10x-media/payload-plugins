@@ -18,8 +18,17 @@ const memoryStorage = () => {
 			return file ? new Response(new Uint8Array(file)) : new Response(null, { status: 404 })
 		},
 		remove: async (path) => {
-			files.delete(path)
+			for (const key of [...files.keys()]) {
+				if (key === path || (path.endsWith('/') && key.startsWith(path))) {
+					files.delete(key)
+				}
+			}
 		},
+		list: async (directory) =>
+			[...files.keys()]
+				.filter((key) => key.startsWith(`${directory}/`))
+				.map((key) => key.slice(directory.length + 1))
+				.filter((name) => !name.includes('/')),
 		copy: async (from, to) => {
 			const file = files.get(from)
 			if (file) {
@@ -77,5 +86,26 @@ describe('createPointers', () => {
 			files.delete(key)
 		}
 		await expect(pointers.release('media/clip.mp4', pointer)).resolves.toBe(true)
+	})
+
+	it('counts every key when several are written at once', async () => {
+		const { api } = memoryStorage()
+		const pointers = createPointers(api)
+		const keys = ['media/a.mp4', 'media/b.mp4', 'media/c.mp4']
+		await Promise.all(keys.map((key) => pointers.write(key, pointer)))
+
+		const released = await Promise.all(
+			keys.slice(0, 2).map((key) => pointers.release(key, pointer))
+		)
+		expect(released).toEqual([false, false])
+		await expect(pointers.release('media/c.mp4', pointer)).resolves.toBe(true)
+	})
+
+	it('leaves nothing behind once the last key is released', async () => {
+		const { api, files } = memoryStorage()
+		const pointers = createPointers(api)
+		await pointers.write('media/clip.mp4', pointer)
+		await pointers.release('media/clip.mp4', pointer)
+		expect([...files.keys()]).toEqual([])
 	})
 })

@@ -37,6 +37,11 @@ export type BunnyZoneOptions = {
 	 * and not in every region. Lets `clientUploads` send files from the browser straight to it.
 	 */
 	s3?: boolean
+	/**
+	 * Milliseconds one upload to the zone may take before the adapter gives up on it. Raise it when
+	 * large files pass through your server on a slow link. @default 600000
+	 */
+	uploadTimeout?: number
 }
 
 /** A Bunny Stream library and the pull zone that serves its videos. */
@@ -56,6 +61,11 @@ export type BunnyStreamOptions = {
 	 * A collection's `stream.thumbnailTime` wins. @default Bunny's own choice
 	 */
 	thumbnailTime?: number
+	/**
+	 * Milliseconds the upload of one video through your server may take before the adapter gives up
+	 * on it. Browser uploads over TUS are not timed. @default 1800000
+	 */
+	uploadTimeout?: number
 }
 
 /** Which files of a collection go to Bunny Stream, and how their status is kept. */
@@ -117,7 +127,7 @@ export type BunnyCollectionOptions = {
 	disablePayloadAccessControl?: true
 	/** Sign CDN URLs with the pull zone's token authentication key. */
 	signedUrls?: boolean | SignedUrlsOptions
-	/** Purge a file's CDN URL after it is overwritten or deleted. Needs `accountApiKey`. */
+	/** Purge a file's CDN URLs when it is deleted. Needs `accountApiKey`. */
 	purge?: boolean
 	/** Use this image size's CDN URL as the admin thumbnail. */
 	thumbnail?: { sizeName: string } | false
@@ -152,6 +162,12 @@ export type BunnyTasksOptions = {
 	statusSync?: {
 		/** @default '*\/5 * * * *' */
 		schedule?: string
+		/**
+		 * Seconds after its last save that a video still processing is asked about. An older one is
+		 * left alone, so a video Bunny never finishes does not cost a request on every run.
+		 * @default 604800
+		 */
+		maxAge?: number
 	}
 }
 

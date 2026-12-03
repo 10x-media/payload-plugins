@@ -13,6 +13,9 @@ import type {
 import { configError } from './errors'
 
 export const DEFAULT_SIGNED_URL_EXPIRES_IN = 7200
+const DEFAULT_STORAGE_UPLOAD_TIMEOUT = 10 * 60 * 1000
+const DEFAULT_STREAM_UPLOAD_TIMEOUT = 30 * 60 * 1000
+const DEFAULT_STATUS_SYNC_MAX_AGE = 7 * 24 * 60 * 60
 
 export type NormalizedZone = Required<Omit<BunnyZoneOptions, 'tokenSecurityKey'>> & {
 	tokenSecurityKey?: string
@@ -26,6 +29,7 @@ export type NormalizedLibrary = {
 	tokenSecurityKey?: string
 	webhookSecret?: string
 	thumbnailTime?: number
+	uploadTimeout: number
 }
 
 export type NormalizedCollection = {
@@ -51,7 +55,7 @@ export type NormalizedCollection = {
 export type NormalizedTasks = {
 	queue: string
 	cleanup: { schedule: string; maxAge: number }
-	statusSync: { schedule: string }
+	statusSync: { schedule: string; maxAge: number }
 }
 
 export type NormalizedInstance = {
@@ -79,12 +83,27 @@ const required = (value: string | undefined, path: string): string => {
 const bareHostname = (hostname: string): string =>
 	hostname.replace(/^[a-z]+:\/\//i, '').replace(/\/+$/, '')
 
+const positiveInteger = (value: number | undefined, fallback: number, path: string): number => {
+	if (value === undefined) {
+		return fallback
+	}
+	if (!Number.isSafeInteger(value) || value <= 0) {
+		throw configError(`${path} must be a positive whole number`)
+	}
+	return value
+}
+
 const normalizeZone = (storage: BunnyZoneOptions | undefined): NormalizedZone => ({
 	zoneName: required(storage?.zoneName, 'storage.zoneName'),
 	apiKey: required(storage?.apiKey, 'storage.apiKey'),
 	hostname: bareHostname(required(storage?.hostname, 'storage.hostname')),
 	region: storage?.region ?? 'de',
 	s3: storage?.s3 === true,
+	uploadTimeout: positiveInteger(
+		storage?.uploadTimeout,
+		DEFAULT_STORAGE_UPLOAD_TIMEOUT,
+		'storage.uploadTimeout'
+	),
 	...(storage?.tokenSecurityKey ? { tokenSecurityKey: storage.tokenSecurityKey } : {}),
 })
 
@@ -104,6 +123,11 @@ const normalizeTasks = (tasks: BunnyTasksOptions | undefined): NormalizedTasks =
 		},
 		statusSync: {
 			schedule: schedule(tasks?.statusSync?.schedule, '*/5 * * * *', 'tasks.statusSync.schedule'),
+			maxAge: positiveInteger(
+				tasks?.statusSync?.maxAge,
+				DEFAULT_STATUS_SYNC_MAX_AGE,
+				'tasks.statusSync.maxAge'
+			),
 		},
 	}
 }
@@ -134,6 +158,11 @@ const normalizeLibrary = (
 		...(stream.tokenSecurityKey ? { tokenSecurityKey: stream.tokenSecurityKey } : {}),
 		...(stream.webhookSecret ? { webhookSecret: stream.webhookSecret } : {}),
 		...thumbnailTimeOf(stream.thumbnailTime, 'stream.thumbnailTime'),
+		uploadTimeout: positiveInteger(
+			stream.uploadTimeout,
+			DEFAULT_STREAM_UPLOAD_TIMEOUT,
+			'stream.uploadTimeout'
+		),
 	}
 }
 
@@ -243,9 +272,10 @@ export const assertCollectionsExist = (instance: NormalizedInstance, config: Con
 		}
 		const mimeTypes =
 			typeof collection.upload === 'object' ? collection.upload.mimeTypes : undefined
-		if (instance.collections.get(slug)?.stream && mimeTypes?.length) {
+		const options = instance.collections.get(slug)
+		if (options?.stream && options.clientUploads && mimeTypes?.length) {
 			throw configError(
-				`collection "${slug}" streams videos, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Use stream.mimeTypes to pick what goes to Stream.`
+				`collection "${slug}" uploads videos from the browser, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Drop upload.mimeTypes, or clientUploads.`
 			)
 		}
 	}

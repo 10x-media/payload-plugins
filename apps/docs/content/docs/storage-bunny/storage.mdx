@@ -10,7 +10,7 @@ bunnyStorage({
   storage: { zoneName, apiKey, hostname, region, tokenSecurityKey, s3 },
   stream: { libraryId, apiKey, hostname, tokenSecurityKey, webhookSecret, thumbnailTime },
   accountApiKey,
-  tasks: { queue, cleanup: { schedule, maxAge }, statusSync: { schedule } },
+  tasks: { queue, cleanup: { schedule, maxAge }, statusSync: { schedule, maxAge } },
   collections: { media: true, documents: { prefix: 'documents', signedUrls: true } },
   disabled,
   translations,
@@ -37,6 +37,9 @@ bunnyStorage({
 | `region` | `StorageRegion` | `'de'` | The zone's main region: `de`, `uk`, `se`, `ny`, `la`, `sg`, `syd`, `br`, `jh`, `cz`, `es`, `mi`, `wa`, `hk`, `jp`. It picks the Storage API host: `storage.bunnycdn.com` for `de`, `<region>.storage.bunnycdn.com` otherwise. |
 | `tokenSecurityKey` | `string` | | The pull zone's token authentication key. Required when a collection has `signedUrls`. |
 | `s3` | `boolean` | `false` | The zone was created with S3 compatibility. Lets [browser uploads](/storage-bunny/client-uploads#s3-zones) send files straight to it. |
+| `uploadTimeout` | `number` | `600000` | Milliseconds one upload to the zone may take before the adapter gives up on it. Raise it when large files pass through your server on a slow link. |
+
+Every other call to Bunny gets 30 seconds to answer, so a connection that hangs fails the request instead of holding it. A download through Payload's file route is timed only until Bunny starts answering.
 
 ### Collection options
 

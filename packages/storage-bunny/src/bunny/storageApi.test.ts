@@ -13,6 +13,7 @@ const zone = (region: NormalizedZone['region'] = 'de'): NormalizedZone => ({
 	hostname: 'cdn.example.com',
 	region,
 	s3: false,
+	uploadTimeout: 600_000,
 })
 
 type Seen = { method: string; pathname: string; headers: Headers; body: string }
@@ -130,7 +131,10 @@ describe('createStorageApi', () => {
 
 			const controller = new AbortController()
 			await createStorageApi(zone()).get('media/a.png', undefined, controller.signal)
-			expect(fetchSpy.mock.calls[1]?.[1]?.signal).toBe(controller.signal)
+			const passed = fetchSpy.mock.calls[1]?.[1]?.signal
+			expect(passed?.aborted).toBe(false)
+			controller.abort()
+			expect(passed?.aborted).toBe(true)
 		} finally {
 			fetchSpy.mockRestore()
 		}
@@ -191,5 +195,36 @@ describe('createStorageApi', () => {
 			'PUT /zone/media/b.png',
 			'DELETE /zone/media/b.png',
 		])
+	})
+
+	it('gives up on an upload the zone does not take within its upload timeout', async () => {
+		record(() => new Promise<Response>(() => undefined))
+		const error = await createStorageApi({ ...zone(), uploadTimeout: 20 })
+			.put('media/a.png', Buffer.from('x'), { contentType: 'image/png' })
+			.catch((caught: unknown) => caught)
+		expect(error).toBeInstanceOf(BunnyApiError)
+		expect((error as BunnyApiError).status).toBe(504)
+	})
+
+	it('lists the files of a directory, and none for a missing one', async () => {
+		record((request) =>
+			new URL(request.url).pathname === '/zone/_refs/video-1/'
+				? HttpResponse.json([
+						{ ObjectName: 'a.json', IsDirectory: false },
+						{ ObjectName: 'nested', IsDirectory: true },
+					])
+				: HttpResponse.json([])
+		)
+		const api = createStorageApi(zone())
+		await expect(api.list('_refs/video-1')).resolves.toEqual(['a.json'])
+		await expect(api.list('_refs/missing')).resolves.toEqual([])
+		expect(seen[0]?.headers.get('AccessKey')).toBe(API_KEY)
+	})
+
+	it('throws when a directory cannot be listed, so a count is never read as empty', async () => {
+		record(() => new HttpResponse(null, { status: 500 }))
+		await expect(createStorageApi(zone()).list('_refs/video-1')).rejects.toThrow(
+			'[@10x-media/storage-bunny] list _refs/video-1 in zone "zone" failed: 500'
+		)
 	})
 })

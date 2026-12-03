@@ -1,5 +1,6 @@
 import type { StorageRegion } from '../types'
 import { BunnyApiError } from './errors'
+import { bunnyFetch } from './request'
 import { presignUrl, signRequest } from './sigv4'
 import { encodeKey } from './storageApi'
 
@@ -52,7 +53,11 @@ export const createS3Api = (zone: S3Zone) => {
 			url,
 			...(body === undefined ? {} : { body, headers: { 'Content-Type': 'application/xml' } }),
 		})
-		const response = await fetch(url, { method, headers, ...(body === undefined ? {} : { body }) })
+		const response = await bunnyFetch(url, {
+			method,
+			headers,
+			...(body === undefined ? {} : { body }),
+		})
 		if (!response.ok) {
 			const text = await response.text().catch(() => '')
 			const code = tagValues(text, 'Code')[0]
@@ -99,7 +104,7 @@ export const createS3Api = (zone: S3Zone) => {
 				url,
 				headers: { 'Content-Type': contentType },
 			})
-			const response = await fetch(url, { method: 'POST', headers })
+			const response = await bunnyFetch(url, { method: 'POST', headers })
 			const text = await response.text()
 			const uploadId = tagValues(text, 'UploadId')[0]
 			if (!response.ok || !uploadId) {
@@ -185,7 +190,7 @@ export const createS3Api = (zone: S3Zone) => {
 		objectSize: async (key: string): Promise<number | undefined> => {
 			const url = objectUrl(key)
 			const headers = signRequest({ ...credentials, method: 'HEAD', url })
-			const response = await fetch(url, { method: 'HEAD', headers })
+			const response = await bunnyFetch(url, { method: 'HEAD', headers })
 			if (response.status === 404) {
 				return undefined
 			}

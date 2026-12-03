@@ -34,7 +34,36 @@ describe('normalizeOptions', () => {
 			hostname: 'cdn.example.com',
 			region: 'de',
 			s3: false,
+			uploadTimeout: 600_000,
 		})
+	})
+
+	it('takes upload timeouts from the options and refuses ones that are not positive', () => {
+		const instance = normalizeOptions(
+			base({
+				storage: {
+					zoneName: 'zone',
+					apiKey: API_KEY,
+					hostname: 'cdn.example.com',
+					uploadTimeout: 5000,
+				},
+				stream: { libraryId: 1, apiKey: 'k', hostname: 'vz.b-cdn.net', uploadTimeout: 9000 },
+			})
+		)
+		expect(instance.zone.uploadTimeout).toBe(5000)
+		expect(instance.library?.uploadTimeout).toBe(9000)
+		expect(() =>
+			normalizeOptions(
+				base({
+					storage: {
+						zoneName: 'zone',
+						apiKey: API_KEY,
+						hostname: 'cdn.example.com',
+						uploadTimeout: 0,
+					},
+				})
+			)
+		).toThrow('[@10x-media/storage-bunny] storage.uploadTimeout must be a positive whole number')
 	})
 
 	it('expands `true` to a collection with every feature off', () => {
@@ -116,11 +145,12 @@ describe('normalizeOptions with a Stream library', () => {
 			libraryId: 42,
 			apiKey: STREAM_KEY,
 			hostname: 'vz-abc.b-cdn.net',
+			uploadTimeout: 1_800_000,
 		})
 		expect(instance.tasks).toEqual({
 			queue: 'default',
 			cleanup: { schedule: '0 3 * * *', maxAge: 172_800 },
-			statusSync: { schedule: '*/5 * * * *' },
+			statusSync: { schedule: '*/5 * * * *', maxAge: 604_800 },
 		})
 		expect(instance.collections.get('media')?.stream).toEqual({
 			mimeTypes: ['video/*', 'audio/*'],
@@ -136,7 +166,7 @@ describe('normalizeOptions with a Stream library', () => {
 				tasks: {
 					queue: 'media',
 					cleanup: { schedule: '15 2 * * *', maxAge: 3600 },
-					statusSync: { schedule: '*/10 * * * *' },
+					statusSync: { schedule: '*/10 * * * *', maxAge: 86_400 },
 				},
 				collections: {
 					media: {
@@ -149,7 +179,7 @@ describe('normalizeOptions with a Stream library', () => {
 		expect(instance.tasks).toEqual({
 			queue: 'media',
 			cleanup: { schedule: '15 2 * * *', maxAge: 3600 },
-			statusSync: { schedule: '*/10 * * * *' },
+			statusSync: { schedule: '*/10 * * * *', maxAge: 86_400 },
 		})
 		expect(instance.collections.get('media')?.stream).toEqual({
 			mimeTypes: ['video/mp4'],
@@ -197,6 +227,9 @@ describe('normalizeOptions with a Stream library', () => {
 		}
 		expect(() => normalizeOptions(base({ tasks: { statusSync: { schedule: ' ' } } }))).toThrow(
 			'tasks.statusSync.schedule is required'
+		)
+		expect(() => normalizeOptions(base({ tasks: { statusSync: { maxAge: -1 } } }))).toThrow(
+			'[@10x-media/storage-bunny] tasks.statusSync.maxAge must be a positive whole number'
 		)
 	})
 
@@ -285,11 +318,28 @@ describe('assertCollectionsExist', () => {
 		)
 	})
 
-	it('rejects upload.mimeTypes on a stream collection', () => {
+	it('accepts upload.mimeTypes on a stream collection that uploads through the server', () => {
 		const instance = normalizeOptions(
 			base({
 				stream: { libraryId: 1, apiKey: 'k', hostname: 'vz.b-cdn.net' },
 				collections: { media: { disablePayloadAccessControl: true, stream: true } },
+			})
+		)
+		expect(() =>
+			assertCollectionsExist(
+				instance,
+				config([{ slug: 'media', upload: { mimeTypes: ['video/*'] }, fields: [] }])
+			)
+		).not.toThrow()
+	})
+
+	it('rejects upload.mimeTypes on a stream collection that uploads from the browser', () => {
+		const instance = normalizeOptions(
+			base({
+				stream: { libraryId: 1, apiKey: 'k', hostname: 'vz.b-cdn.net' },
+				collections: {
+					media: { disablePayloadAccessControl: true, stream: true, clientUploads: true },
+				},
 			})
 		)
 		const error = errorOf(() =>
@@ -299,7 +349,7 @@ describe('assertCollectionsExist', () => {
 			)
 		)
 		expect(error.message).toBe(
-			'[@10x-media/storage-bunny] collection "media" streams videos, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Use stream.mimeTypes to pick what goes to Stream.'
+			'[@10x-media/storage-bunny] collection "media" uploads videos from the browser, so it cannot set upload.mimeTypes: Payload would download each video in full to check it. Drop upload.mimeTypes, or clientUploads.'
 		)
 	})
 
