@@ -1,6 +1,5 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionOptions } from '@payloadcms/plugin-cloud-storage/types'
-import { sanitizePrefix } from '@payloadcms/plugin-cloud-storage/utilities'
 import type { CollectionConfig, Config, Endpoint, StorageAdapter } from 'payload'
 
 import { createBunnyAdapter } from './adapter/createAdapter'
@@ -16,6 +15,7 @@ import {
 } from './options/normalize'
 import { registerTranslations } from './plugin/registerTranslations'
 import { REGISTRY_KEY, type Registry, registerInstance } from './registry'
+import { objectFolderOf } from './stream/adopt'
 import { bunnyField } from './stream/fields'
 import { assignUploadedVideo } from './stream/hooks'
 import { resumeHandler } from './stream/resume'
@@ -51,15 +51,6 @@ const withAdapter = (instance: NormalizedInstance): Record<string, CollectionOpt
 		}
 	}
 	return collections
-}
-
-const text = (value: unknown): string => (typeof value === 'string' ? value : '')
-
-/** The object folder of a stored file, joined the way `plugin-cloud-storage` joins it. */
-const objectFolderOf = (entry: Record<string, unknown>, doc: Record<string, unknown>): string => {
-	const prefix = sanitizePrefix(text(entry.prefix ?? doc.prefix))
-	const objectKey = sanitizePrefix(text(entry._objectKey ?? doc._objectKey))
-	return prefix && objectKey ? `${prefix}/${objectKey}` : prefix || objectKey
 }
 
 /**
@@ -341,6 +332,7 @@ export const bunnyStorage = (options: BunnyStorageOptions): StorageAdapter => ({
 	},
 })
 
+export { type CreateStreamPointerArgs, createStreamPointer } from './stream/adopt'
 export type {
 	BunnyCollectionOptions,
 	BunnyStorageOptions,

@@ -147,6 +147,23 @@ The preview is registered as the collection's `upload.admin.components.filePrevi
 
 Restoring a version, renaming a file, or any other copy of a stored file shares the video rather than uploading it again. The plugin counts which stored files point at each video, and deletes the video from the library only when the last one goes. A version that still records a video keeps it playable after the document moves on to another one.
 
+## Videos already in the library
+
+The adapter finds a document's video through `bunny.videoId`, but deletes, copies and moves it by its file key, which needs the pointer file in the storage zone. A video the adapter did not upload itself, such as one a migration brings in from another setup, has none. `createStreamPointer` writes it:
+
+```ts
+import { createStreamPointer } from '@10x-media/storage-bunny'
+
+await createStreamPointer({
+  payload,
+  collection: 'videos',
+  doc, // read `filename`, `prefix` and `_objectKey` from it
+  videoId, // the video's GUID in the collection's library
+})
+```
+
+It writes nothing to the database. Set `bunny.videoId` and `bunny.status` on the document yourself, through `payload.db` rather than the API, since the fields ignore values a client sends. For a collection with versions, call it for each version's `version` as well, and set the fields there too. It is safe to call again for the same file. Without the pointer the video still plays, but deleting the document leaves it in the library, and restoring a version or renaming the file fails.
+
 ## Players of your own
 
 `BunnyStreamPlayer` from `@10x-media/storage-bunny/client` is the admin's player, usable in any React frontend. It takes a document's `url` and every prop of a `<video>` element. Wherever Media Source exists it loads [hls.js](https://github.com/video-dev/hls.js) once the player scrolls into view, even in browsers that claim native HLS: Chromium's native path starts at the lowest rendition and offers no way to change that. Browsers without Media Source that play HLS natively, such as Safari on iOS, get the playlist directly.

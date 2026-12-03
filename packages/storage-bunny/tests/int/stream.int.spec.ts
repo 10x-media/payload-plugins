@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto'
 import { type BootedPayload, bootPayload, describeForDb } from '@10x-media/payload-test-harness'
-import { handleEndpoints, type PayloadRequest } from 'payload'
+import { handleEndpoints, type PayloadRequest, type UploadCollectionSlug } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import { bunnyStorage } from '../../src/index'
+import { bunnyStorage, createStreamPointer } from '../../src/index'
 import { STATUS_SYNC_TASK, syncStatuses } from '../../src/stream/tasks'
 import { createFakeBunny } from './fakeBunny'
 
@@ -506,6 +506,45 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 			expect(bunny.videos.has(videoKey)).toBe(true)
 			await operations?.delete({ key: 'restored/copied.mp4', req })
 			expect(bunny.videos.has(videoKey)).toBe(false)
+		})
+
+		it('deletes a video a migration brought in, once it has its pointer', async () => {
+			bunny.videos.set('42/legacy-1', { guid: 'legacy-1', status: 4, bytes: 10, metaTags: [] })
+			const doc = await booted.payload.db.create({
+				collection: 'videos',
+				data: {
+					filename: 'legacy.mp4',
+					mimeType: 'video/mp4',
+					filesize: 10,
+					bunny: { videoId: 'legacy-1', status: 'ready' },
+				},
+			})
+
+			const key = await createStreamPointer({
+				payload: booted.payload,
+				collection: 'videos' as UploadCollectionSlug,
+				doc: { filename: 'legacy.mp4' },
+				videoId: 'legacy-1',
+			})
+			expect(key).toBe('legacy.mp4')
+			expect(bunny.files.has('/zone-a/legacy.mp4')).toBe(true)
+
+			await booted.payload.delete({ collection: 'videos', id: doc.id, overrideAccess: true })
+			expect(bunny.videos.has('42/legacy-1')).toBe(false)
+			expect(bunny.files.has('/zone-a/legacy.mp4')).toBe(false)
+		})
+
+		it('refuses a pointer for a collection that does not stream', async () => {
+			await expect(
+				createStreamPointer({
+					payload: booted.payload,
+					collection: 'nope' as UploadCollectionSlug,
+					doc: { filename: 'a.mp4' },
+					videoId: 'legacy-1',
+				})
+			).rejects.toThrow(
+				'[@10x-media/storage-bunny] collection "nope" does not send videos to a Stream library'
+			)
 		})
 
 		it('deletes the video and its pointer with the document', async () => {
