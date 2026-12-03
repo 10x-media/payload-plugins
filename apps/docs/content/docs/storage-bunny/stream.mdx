@@ -134,9 +134,9 @@ export default buildConfig({
 
 ## In the admin
 
-A document with a video shows its status in the sidebar as a badge: **Processing**, **Ready** or **Failed**. The list can show the same badge as the **Bunny Stream > Status** column, and filter on it. The id stays hidden, and neither can be edited.
+The list can show each video's status as a badge in the **Bunny Stream > Status** column, **Processing**, **Ready** or **Failed**, and filter on it. The edit view leaves the `bunny` group out, since the file preview shows the status.
 
-The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and asks the [status endpoint](#status) when the form opens and every ten seconds after, so it and the sidebar badge switch without a reload and without waiting for the webhook or `statusSync`. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
+The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and asks the [status endpoint](#status) when the form opens and every ten seconds after, so it switches to the player without a reload and without waiting for the webhook or `statusSync`. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
 
 The list view shows Bunny's poster frame as each document's thumbnail. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
 

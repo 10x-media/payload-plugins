@@ -10,8 +10,8 @@ type Watch = { listeners: Set<Listener>; stop: () => void }
 
 /**
  * Asks a status URL once, then every `every` milliseconds, for as long as anyone listens and the
- * answer is still `processing`. Listeners of the same URL share one request per tick, so the
- * preview and the status field of one document do not double the calls. Listeners hear only a
+ * answer is still `processing`. Listeners of the same URL share one request per tick, so two
+ * previews of one document do not double the calls. Listeners hear only a
  * final status, after which the URL is no longer polled.
  */
 export const createStatusPoller = ({

@@ -57,17 +57,15 @@ const refuseDuplicate: FieldHook = ({ value }) => {
 const CLIENT = '@10x-media/storage-bunny/client'
 
 /**
- * The group a Stream collection records its video in. The id stays hidden; the status shows as a
- * badge in the sidebar of a document with a video, and as a list column and filter.
+ * The group a Stream collection records its video in. The edit view leaves it out, since the file
+ * preview already shows the status; the list offers the status as a badge column and a filter,
+ * which do not read `condition`.
  */
 export const bunnyField = (): Field => ({
 	name: 'bunny',
 	type: 'group',
 	label: labelForKey(keys.streamGroup),
-	admin: {
-		position: 'sidebar',
-		condition: (data) => Boolean((data as { bunny?: BunnyGroup | null }).bunny?.status),
-	},
+	admin: { condition: () => false },
 	fields: [
 		{
 			name: 'videoId',
@@ -86,13 +84,7 @@ export const bunnyField = (): Field => ({
 				{ label: labelForKey(keys.statusReady), value: 'ready' },
 				{ label: labelForKey(keys.statusFailed), value: 'failed' },
 			],
-			admin: {
-				readOnly: true,
-				components: {
-					Field: `${CLIENT}#BunnyStreamStatusField`,
-					Cell: `${CLIENT}#BunnyStreamStatusCell`,
-				},
-			},
+			admin: { readOnly: true, components: { Cell: `${CLIENT}#BunnyStreamStatusCell` } },
 			hooks: { beforeChange: [keepStored('status')] },
 		},
 	],
