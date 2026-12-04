@@ -1,5 +1,15 @@
 # @10x-media/jobs
 
+## 4.0.0-alpha.4
+
+### Minor Changes
+
+- **New: `logJobs` writes one line per finished job run.** `jobs({ logJobs: true })` logs `@10x-media/jobs: job finished` at `info` with the job's id, task or workflow slug, queue, outcome, how long the handler ran (`durationMs`), how long the job had been due before it started (`waitedMs`), the attempt and the process's resident memory. A workflow job logs once, not per task. Off by default; the fields are exported as `JobLogLine`.
+
+### Patch Changes
+
+- **Fix: a short scheduled job no longer runs twice per cron slot.** Payload records a skipped schedule as scheduled "now", so when the last skip landed just before the slot and the job finished between two scheduler cycles, the next cycle queued a second job for the same slot, which ran within seconds of the first. Every task and workflow `schedule` is now guarded: the plugin keeps the last slot it queued a job for in `payload.kv` and skips it. Your own `beforeSchedule` and `afterSchedule` hooks run as before, and `deleteJobOnComplete` makes no difference. `jobs({ scheduleOncePerSlot: false })` turns the guard off.
+
 ## 4.0.0-alpha.3
 
 ### Patch Changes
