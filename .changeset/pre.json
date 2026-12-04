@@ -120,6 +120,8 @@
 		"settings-overlay-payload-4",
 		"shared-entries",
 		"storage-bunny-storage",
+		"storage-bunny-thumbnails-images-only",
+		"storage-bunny-tus-node",
 		"undo-redo-payload-4",
 		"undo-redo-payload-beta-12",
 		"webhooks-multi-tenant",
