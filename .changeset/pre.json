@@ -120,6 +120,7 @@
 		"settings-overlay-payload-4",
 		"shared-entries",
 		"storage-bunny-storage",
+		"storage-bunny-stream-viewer",
 		"storage-bunny-thumbnails-images-only",
 		"storage-bunny-tus-node",
 		"undo-redo-payload-4",
