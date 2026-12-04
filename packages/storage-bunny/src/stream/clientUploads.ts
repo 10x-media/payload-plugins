@@ -4,7 +4,7 @@ import type { GenerateUploadInstructions, PayloadHandler } from 'payload'
 import { resolveDocPrefix } from '../adapter/resolvePrefix'
 import type { S3Api } from '../bunny/s3Api'
 import type { StorageApi } from '../bunny/storageApi'
-import { type StreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
+import { type StreamApi, TUS_ENDPOINT, uploadLengthOf, videoStateOf } from '../bunny/streamApi'
 import type { NormalizedCollection, NormalizedLibrary } from '../options/normalize'
 import type { Pointers } from './pointers'
 import { createRelayToken, verifyRelayToken } from './relayToken'
@@ -40,10 +40,10 @@ type ClientUploadsArgs = {
 
 /**
  * Upload instructions for browser uploads. A video in a Stream collection gets a Stream video, a
- * TUS upload the browser sends it to, and a pointer at its key; the receipt signs the video's id.
- * Any other file gets a presigned S3 PUT when the zone has S3, or else a short-lived token for the
- * plugin's relay endpoint, which streams it to Storage. Payload checks access and the file's type
- * and size before calling this.
+ * pointer at its key, and signed headers the browser creates its TUS upload with; the receipt
+ * signs the video's id. Any other file gets a presigned S3 PUT when the zone has S3, or else a
+ * short-lived token for the plugin's relay endpoint, which streams it to Storage. Payload checks
+ * access and the file's type and size before calling this.
  */
 export const createGenerateUploadInstructions =
 	({ collection, s3, stream, now = Date.now }: ClientUploadsArgs): GenerateUploadInstructions =>
@@ -96,18 +96,13 @@ export const createGenerateUploadInstructions =
 			})
 			await pointers.write(storageFilePath, { libraryId: library.libraryId, videoId })
 			await openSession(req, { libraryId: library.libraryId, videoId, key: storageFilePath })
+			await streamApi.recordUploadLength(videoId, filesize)
 			const expiresAt = nowSeconds + TUS_TTL_SECONDS
-			const uploadUrl = await streamApi.createTusUpload({
-				videoId,
-				size: filesize,
-				filename: sanitizedFilename,
-				filetype: mimeType,
-				expiresAt,
-			})
 			const data: UploadDispatchData = {
 				kind: 'tus',
-				uploadUrl,
+				endpoint: TUS_ENDPOINT,
 				headers: streamApi.tusHeaders(videoId, expiresAt),
+				metadata: { filetype: mimeType, title: sanitizedFilename },
 				resumeToken: createResumeToken(req.payload.secret, {
 					collection: collectionSlug,
 					libraryId: library.libraryId,
@@ -175,35 +170,31 @@ export const createRelayHandler =
  * Answers Payload's check of a browser-uploaded video: the TUS upload must be complete. Payload
  * reads one byte and compares the total size with the one the browser declared, so a 206 that
  * names the uploaded length is enough; the video itself never passes through Payload.
+ *
+ * The server cannot ask the TUS upload itself: Bunny keeps it only on the API node the browser
+ * created it on, which may not be the node the server reaches. The video's status answers instead,
+ * since Bunny moves a video past `0` (created) only once the last byte of its upload has arrived.
  */
 export const verifyUploadedVideo = async ({
 	streamApi,
 	videoId,
-	now,
 }: {
 	streamApi: StreamApi
 	videoId: string
-	now: number
 }): Promise<Response> => {
-	const missing = () => new Response('Not Found', { status: 404 })
 	const video = await streamApi.getVideo(videoId)
-	const upload = video ? tusUploadOf(video) : undefined
-	if (!video || !upload || videoStateOf(video.status) === 'failed') {
-		return missing()
+	const length = video ? uploadLengthOf(video) : undefined
+	if (!video || !length || videoStateOf(video.status) === 'failed') {
+		return new Response('Not Found', { status: 404 })
 	}
-	const expiresAt = Math.floor(now / 1000) + 60
-	const progress = await streamApi.tusOffset(upload.url, videoId, expiresAt).catch(() => undefined)
-	const complete = progress
-		? progress.offset === progress.length && progress.length === upload.length
-		: video.status !== 0
-	if (!complete) {
+	if (video.status === 0) {
 		return new Response('The video upload has not finished.', { status: 409 })
 	}
 	return new Response(new Uint8Array([0]), {
 		status: 206,
 		headers: {
 			'Content-Length': '1',
-			'Content-Range': `bytes 0-0/${upload.length}`,
+			'Content-Range': `bytes 0-0/${length}`,
 			'Content-Type': 'application/octet-stream',
 		},
 	})

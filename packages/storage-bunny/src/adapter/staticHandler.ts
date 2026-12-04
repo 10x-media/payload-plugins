@@ -90,7 +90,7 @@ export const createStaticHandler =
 			const uploadedVideo = (uploadReference as { adapterData?: { videoId?: unknown } } | undefined)
 				?.adapterData?.videoId
 			if (streamApi && typeof uploadedVideo === 'string' && uploadedVideo) {
-				return verifyUploadedVideo({ streamApi, videoId: uploadedVideo, now: now() })
+				return verifyUploadedVideo({ streamApi, videoId: uploadedVideo })
 			}
 			const isTransformSource = operation === 'transform'
 			const collectionPrefix = collection.prefix ?? ''

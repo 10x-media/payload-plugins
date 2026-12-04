@@ -5,9 +5,12 @@ import { BunnyApiError } from './errors'
 import { bunnyFetch } from './request'
 
 const STREAM_API = 'https://video.bunnycdn.com'
-const TUS_ENDPOINT = `${STREAM_API}/tusupload`
-const TUS_VERSION = { 'Tus-Resumable': '1.0.0' }
-const UPLOAD_URL_TAG = 'storage-bunny:upload-url'
+/**
+ * Where a browser creates its TUS upload. Bunny keeps an upload only on the API node that created
+ * it, and DNS can send the server and the browser to different nodes, so only the browser that
+ * sends the bytes may create the upload.
+ */
+export const TUS_ENDPOINT = `${STREAM_API}/tusupload`
 const UPLOAD_LENGTH_TAG = 'storage-bunny:upload-length'
 
 /** Where a Stream video stands, as the plugin records it on the document. */
@@ -44,20 +47,8 @@ export type StreamApi = {
 	deleteVideo: (videoId: string) => Promise<void>
 	/** Headers that let a TUS client upload one video until `expiresAt` (Unix seconds). */
 	tusHeaders: (videoId: string, expiresAt: number) => TusHeaders
-	/** Opens a TUS upload for a video and records its URL and length on the video. */
-	createTusUpload: (args: {
-		videoId: string
-		size: number
-		filename: string
-		filetype: string
-		expiresAt: number
-	}) => Promise<string>
-	/** How far a TUS upload has got. */
-	tusOffset: (
-		uploadUrl: string,
-		videoId: string,
-		expiresAt: number
-	) => Promise<{ offset: number; length: number }>
+	/** Records on a video the size of the file a browser will send it over TUS. */
+	recordUploadLength: (videoId: string, length: number) => Promise<void>
 }
 
 /** Releases a response body nobody reads, without waiting on the stream. */
@@ -65,12 +56,10 @@ const discard = (response: Response): void => {
 	void response.body?.cancel().catch(() => undefined)
 }
 
-/** The TUS upload a video was opened with, read back from its meta tags. */
-export const tusUploadOf = (video: StreamVideo): { url: string; length: number } | undefined => {
-	const read = (name: string) => video.metaTags?.find((tag) => tag.property === name)?.value
-	const url = read(UPLOAD_URL_TAG)
-	const length = Number(read(UPLOAD_LENGTH_TAG))
-	return url && length > 0 ? { url, length } : undefined
+/** The size of the file a browser upload was opened for, read back from the video's meta tags. */
+export const uploadLengthOf = (video: StreamVideo): number | undefined => {
+	const length = Number(video.metaTags?.find((tag) => tag.property === UPLOAD_LENGTH_TAG)?.value)
+	return length > 0 ? length : undefined
 }
 
 /** Bunny's API statuses: 4 (finished) and 8 (JIT playlists created) play; 5 and 6 failed. */
@@ -182,53 +171,17 @@ export const createStreamApi = (library: NormalizedLibrary): StreamApi => {
 			}
 		},
 		tusHeaders,
-		createTusUpload: async ({ videoId, size, filename, filetype, expiresAt }) => {
-			const metadata = { filetype, title: filename }
-			const response = await bunnyFetch(TUS_ENDPOINT, {
-				method: 'POST',
-				headers: {
-					...tusHeaders(videoId, expiresAt),
-					...TUS_VERSION,
-					'Upload-Length': String(size),
-					'Upload-Metadata': Object.entries(metadata)
-						.map(([key, value]) => `${key} ${Buffer.from(value).toString('base64')}`)
-						.join(','),
-				},
-			})
-			discard(response)
-			const location = response.headers.get('Location')
-			if (!response.ok || !location) {
-				throw failure(`open TUS upload for video ${videoId}`, response.status)
-			}
-			const uploadUrl = new URL(location, TUS_ENDPOINT).toString()
-			const tagged = await call(videoUrl(videoId), {
+		recordUploadLength: async (videoId, length) => {
+			const response = await call(videoUrl(videoId), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					metaTags: [
-						{ property: UPLOAD_URL_TAG, value: uploadUrl },
-						{ property: UPLOAD_LENGTH_TAG, value: String(size) },
-					],
+					metaTags: [{ property: UPLOAD_LENGTH_TAG, value: String(length) }],
 				}),
-			})
-			discard(tagged)
-			if (!tagged.ok) {
-				throw failure(`tag video ${videoId}`, tagged.status)
-			}
-			return uploadUrl
-		},
-		tusOffset: async (uploadUrl, videoId, expiresAt) => {
-			const response = await bunnyFetch(uploadUrl, {
-				method: 'HEAD',
-				headers: { ...tusHeaders(videoId, expiresAt), ...TUS_VERSION },
 			})
 			discard(response)
 			if (!response.ok) {
-				throw failure(`read TUS upload of video ${videoId}`, response.status)
-			}
-			return {
-				offset: Number(response.headers.get('Upload-Offset')),
-				length: Number(response.headers.get('Upload-Length')),
+				throw failure(`tag video ${videoId}`, response.status)
 			}
 		},
 	}
