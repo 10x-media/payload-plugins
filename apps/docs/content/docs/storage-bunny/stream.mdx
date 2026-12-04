@@ -139,7 +139,7 @@ The list can show each video's status as a badge in the **Bunny Stream > Status*
 
 The document's file preview plays the video with `BunnyStreamPlayer` once Bunny has encoded it. While Bunny encodes, the preview says so and asks the [status endpoint](#status) when the form opens and every ten seconds after, so it switches to the player without a reload and without waiting for the webhook or `statusSync`. A failed encoding gets a notice of its own. Files of the collection that went to Storage keep a plain player.
 
-The list view shows Bunny's poster frame as each document's thumbnail. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
+The list view shows Bunny's poster frame as each video's thumbnail. Audio gets none, since Bunny answers its thumbnail with a generic glyph. Payload's cache tags are turned off for the collection, since they append a query parameter the URL's signature does not cover; set `upload.cacheTags` yourself to override that.
 
 The preview is registered as the collection's `upload.admin.components.filePreview` for the MIME types in `stream.mimeTypes`. A collection that sets its own `filePreview`, or `stream.preview: false`, keeps Payload's default.
 

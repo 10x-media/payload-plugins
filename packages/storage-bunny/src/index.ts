@@ -53,11 +53,16 @@ const withAdapter = (instance: NormalizedInstance): Record<string, CollectionOpt
 	return collections
 }
 
+const hasMimeType = (doc: Record<string, unknown>, type: 'image' | 'video'): boolean =>
+	typeof doc.mimeType === 'string' && doc.mimeType.startsWith(`${type}/`)
+
 /**
- * Thumbnail from the configured variant, falling back to the original. For a collection the CDN
- * serves directly the URL is built on each read, as `url` is, so a signed thumbnail does not
- * expire and a changed hostname or `urlTransform` reaches it. Payload's `thumbnailURL` hook runs
- * beside the hooks that rebuild `url`, so the stored URL would be the one written at upload.
+ * Thumbnail from the configured variant, falling back to the original when it is an image. Any
+ * other file gets `null`, so the admin shows its file type icon instead of loading a PDF or an
+ * archive as an image. For a collection the CDN serves directly the URL is built on each read, as
+ * `url` is, so a signed thumbnail does not expire and a changed hostname or `urlTransform` reaches
+ * it. Payload's `thumbnailURL` hook runs beside the hooks that rebuild `url`, so the stored URL
+ * would be the one written at upload.
  */
 const adminThumbnailFor =
 	({
@@ -74,7 +79,11 @@ const adminThumbnailFor =
 	({ doc }: { doc: Record<string, unknown> }): null | string => {
 		const variants = doc.variants as Record<string, Record<string, unknown> | undefined> | undefined
 		const variant = variants?.[sizeName]
-		const entry = typeof variant?.filename === 'string' ? variant : doc
+		const entry =
+			typeof variant?.filename === 'string' ? variant : hasMimeType(doc, 'image') ? doc : undefined
+		if (!entry) {
+			return null
+		}
 		if (collection.disablePayloadAccessControl && typeof entry.filename === 'string') {
 			return buildCdnUrl({
 				instance,
@@ -96,8 +105,8 @@ type AdminThumbnail = (args: { doc: Record<string, unknown> }) => null | string
  * A Stream video's thumbnail is Bunny's `thumbnail.jpg`, signed when the library uses token
  * authentication. Payload builds `thumbnailURL` only for a reader who passed read access, so an
  * access-controlled collection needs no redirect here: the signed URL reaches the same readers the
- * playlist redirect does. Other files keep the configured thumbnail, or their own URL when they
- * are images.
+ * playlist redirect does. Audio gets no Stream thumbnail, since Bunny answers with a generic
+ * glyph for it. Other files keep the configured thumbnail, or their own URL when they are images.
  */
 const streamThumbnailFor =
 	(
@@ -107,7 +116,7 @@ const streamThumbnailFor =
 	): AdminThumbnail =>
 	({ doc }) => {
 		const videoId = videoIdOf(doc)
-		if (videoId && instance.library) {
+		if (videoId && instance.library && hasMimeType(doc, 'video')) {
 			return streamFileUrl({
 				library: instance.library,
 				videoId,
@@ -119,8 +128,7 @@ const streamThumbnailFor =
 		if (fallback) {
 			return fallback({ doc })
 		}
-		const isImage = typeof doc.mimeType === 'string' && doc.mimeType.startsWith('image/')
-		return isImage && typeof doc.url === 'string' ? doc.url : null
+		return hasMimeType(doc, 'image') && typeof doc.url === 'string' ? doc.url : null
 	}
 
 const adminThumbnailOf = (

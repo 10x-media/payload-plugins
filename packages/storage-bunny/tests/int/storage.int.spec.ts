@@ -208,6 +208,27 @@ describeForDb('bunnyStorage stores files', { dbs: ['mongo'] }, (db) => {
 		expect(puts()).toHaveLength(2)
 	})
 
+	it('gives a file that is not an image no admin thumbnail, so the admin shows its icon', async () => {
+		const created = await booted.payload.create({
+			collection: 'images',
+			data: {},
+			overrideAccess: true,
+			file: {
+				data: Buffer.from('plain words'),
+				mimetype: 'text/plain',
+				name: 'notes.txt',
+				size: 11,
+			},
+		})
+		const doc = await booted.payload.findByID({
+			collection: 'images',
+			id: created.id,
+			overrideAccess: true,
+		})
+		expect(doc.url).toMatch(/^https:\/\/cdn-a\.example\.com\/[^/]+\/notes\.txt$/)
+		expect(doc.thumbnailURL ?? null).toBeNull()
+	})
+
 	it('builds the admin thumbnail on each read, not from the URL stored at upload', async () => {
 		urlStamp = 'upload'
 		const created = await booted.payload.create({
