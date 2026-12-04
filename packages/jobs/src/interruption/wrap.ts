@@ -1,6 +1,8 @@
 import type { Payload } from 'payload'
 
+import { type JobLogHandler, type JobLogJob, withJobLog } from '../observability/jobLog'
 import { createRecoveryLayer, type JobHandler, type RecoveryPlan } from '../reliability/recovery'
+import { guardSchedules } from '../scheduling/oncePerSlot'
 import { isJobDeferredError } from './deferredError'
 import { type DeferSlugs, policyFor, resolveDeferSlugs } from './policy'
 import { hasInterruption, type InterruptionRecord, recordInterruption } from './records'
@@ -11,6 +13,10 @@ export type WrapPlan = {
 	/** Task and workflow slugs that defer on interrupt (`jobs({ interrupt: { defer } })`). */
 	defer: string[]
 	recovery: RecoveryPlan | null
+	/** Guard every schedule to queue at most one job per cron slot (`jobs({ scheduleOncePerSlot })`). */
+	oncePerSlot: boolean
+	/** Log one line per finished job run (`jobs({ logJobs })`). */
+	logJobs: boolean
 }
 
 type ClaimedJob = {
@@ -133,12 +139,15 @@ const withInterruption =
 
 /**
  * Wrap every function handler in `payload.config.jobs` with the interruption
- * wrapper and, when reliability is on, the recovery layer around it. Runs in the
- * plugin's `onInit`, after every plugin has added its tasks; Payload reads
- * handlers from `payload.config.jobs` at run time, so every run path sees the
- * wrapped ones. Idempotent per jobs config: the worker and `queue-run` call it
- * before each run to cover a config swapped by an HMR reload. Handlers
- * registered by path are left alone. Returns whether it wrapped anything.
+ * wrapper, the job log when `logJobs` is on, and, when reliability is on, the
+ * recovery layer around them. Guard every schedule to queue once per cron slot
+ * unless `scheduleOncePerSlot` is off. Runs in
+ * the plugin's `onInit`, after every plugin has added its tasks; Payload reads
+ * handlers and schedules from `payload.config.jobs` at run time, so every run and
+ * scheduling path sees the wrapped ones. Idempotent per jobs config: the worker
+ * and `queue-run` call it before each run to cover a config swapped by an HMR
+ * reload. Handlers registered by path are left alone. Returns whether it wrapped
+ * anything.
  */
 export const wrapJobHandlers = (payload: Payload): boolean => {
 	const registry = jobsRegistryOf(payload.config)
@@ -153,13 +162,36 @@ export const wrapJobHandlers = (payload: Payload): boolean => {
 	const recovery = registry.plan.recovery
 		? createRecoveryLayer(registry.plan.recovery, workflows)
 		: null
+	// A task run by a workflow whose handler is wrapped (and so logs the job) logs nothing.
+	const loggingWorkflows = new Set(
+		workflows
+			.filter((workflow) => typeof workflow.handler === 'function')
+			.map((workflow) => workflow.slug)
+	)
+	const loggedByWorkflow = (job: JobLogJob): boolean =>
+		typeof job.workflowSlug === 'string' && loggingWorkflows.has(job.workflowSlug)
 
-	const wrap = <T extends { handler?: unknown }>(entry: T, kind: 'task' | 'workflow'): T => {
+	const wrap = <T extends { handler?: unknown; slug: string }>(
+		entry: T,
+		kind: 'task' | 'workflow'
+	): T => {
+		const guarded = registry.plan.oncePerSlot ? guardSchedules(entry, kind) : entry
+		return wrapHandler(guarded, kind)
+	}
+
+	const wrapHandler = <T extends { handler?: unknown }>(entry: T, kind: 'task' | 'workflow'): T => {
 		const handler = entry.handler
 		if (typeof handler !== 'function' || (handler as { [WRAPPED]?: true })[WRAPPED]) {
 			return entry
 		}
 		let next = withInterruption(handler as Handler, defer)
+		if (registry.plan.logJobs) {
+			// Inside the recovery layer: a dead-lettered job never runs, so it logs no run.
+			next = withJobLog(
+				next as unknown as JobLogHandler,
+				kind === 'task' ? loggedByWorkflow : undefined
+			) as unknown as Handler
+		}
 		if (recovery) {
 			next = recovery(next as unknown as JobHandler, kind) as unknown as Handler
 		}
