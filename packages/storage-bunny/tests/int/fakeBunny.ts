@@ -123,8 +123,6 @@ export const createFakeBunny = () => {
 	type FakeVideo = { guid: string; status: number; bytes: number; metaTags: unknown[] }
 	const videos = new Map<string, FakeVideo>()
 	let videoCount = 0
-	const tusUploads = new Map<string, { video: string; length: number; offset: number }>()
-	let tusCount = 0
 
 	const stream = http.all('https://video.bunnycdn.com/*', async ({ request }) => {
 		const url = new URL(request.url)
@@ -142,28 +140,7 @@ export const createFakeBunny = () => {
 			return answer
 		}
 		if (url.pathname.startsWith('/tusupload')) {
-			const id = url.pathname.split('/')[2]
-			if (request.method === 'POST' && !id) {
-				tusCount += 1
-				const created = `tus-${tusCount}`
-				tusUploads.set(created, {
-					video: `${request.headers.get('LibraryId')}/${request.headers.get('VideoId')}`,
-					length: Number(request.headers.get('Upload-Length')),
-					offset: 0,
-				})
-				return new HttpResponse(null, {
-					status: 201,
-					headers: { Location: `/tusupload/${created}` },
-				})
-			}
-			const upload = id ? tusUploads.get(id) : undefined
-			if (!upload) {
-				return new HttpResponse(null, { status: 404 })
-			}
-			return new HttpResponse(null, {
-				status: 200,
-				headers: { 'Upload-Offset': String(upload.offset), 'Upload-Length': String(upload.length) },
-			})
+			return new HttpResponse(null, { status: 404 })
 		}
 		const [, , libraryId, , videoId] = url.pathname.split('/')
 		const key = `${libraryId}/${videoId}`
@@ -304,17 +281,18 @@ export const createFakeBunny = () => {
 		multiparts,
 		/** Stream videos by `<libraryId>/<videoId>`. */
 		videos,
-		/** Finishes the TUS upload of a video, as a browser sending every byte would. */
+		/**
+		 * Finishes the TUS upload of a video, as a browser sending every byte would: the browser
+		 * creates that upload, never the server, so the fake only moves the video past `0`.
+		 */
 		finishTusUpload: (libraryId: number, videoId: string) => {
-			for (const upload of tusUploads.values()) {
-				if (upload.video === `${libraryId}/${videoId}`) {
-					upload.offset = upload.length
-					const video = videos.get(upload.video)
-					if (video) {
-						video.status = 1
-						video.bytes = upload.length
-					}
-				}
+			const video = videos.get(`${libraryId}/${videoId}`)
+			const length = (
+				video?.metaTags as Array<{ property: string; value: string }> | undefined
+			)?.find((tag) => tag.property === 'storage-bunny:upload-length')?.value
+			if (video && length) {
+				video.status = 1
+				video.bytes = Number(length)
 			}
 		},
 		seen,

@@ -1,0 +1,5 @@
+---
+'@10x-media/storage-bunny': patch
+---
+
+Browser uploads of Stream videos no longer fail with a 404 when the server and the browser reach different Bunny API nodes. Bunny keeps a TUS upload only on the node that created it, and `video.bunnycdn.com` resolves to different nodes for different resolvers, so an upload the server opened could be unknown to the node the browser sent its bytes to. The server now only creates the video and signs the TUS headers; the browser opens the upload itself at `endpoint`, and remembers its upload URL in `localStorage` to resume after a reload. When a node no longer knows an upload, mid-upload or on resume, the browser opens a new one for the same video. The server checks that an upload finished by the video's status, which Bunny moves past `0` only once the last byte has arrived. The `tus` upload instructions now carry `endpoint` and `metadata` instead of `uploadUrl`, and the resume endpoint no longer answers with `uploadUrl`; a frontend of your own passes `endpoint`, `headers` and `metadata` to `tus-js-client`.

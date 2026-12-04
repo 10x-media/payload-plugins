@@ -2,7 +2,7 @@ import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
 import type { PayloadHandler } from 'payload'
 
 import { createStorageApi } from '../bunny/storageApi'
-import { createStreamApi, tusUploadOf, videoStateOf } from '../bunny/streamApi'
+import { createStreamApi, uploadLengthOf, videoStateOf } from '../bunny/streamApi'
 import { findInstanceForCollection, REGISTRY_KEY, type Registry } from '../registry'
 import { TUS_TTL_SECONDS } from './clientUploads'
 import { createPointers } from './pointers'
@@ -31,7 +31,9 @@ const readRequest = async (
  * new video and its key. When the earlier video belongs to an open session of the same user, in
  * the same library, cleanup has not reached it, no document records it, and Bunny expects a file of
  * the same size, the handler moves the new key's pointer to the earlier video, signs a receipt for
- * it, renews its TUS headers and its session's age, and deletes the new video. TUS then carries on from the offset Bunny already has.
+ * it, renews its TUS headers and its session's age, and deletes the new video. The browser then
+ * carries on at the TUS upload URL it remembered, from the offset Bunny already has; when that
+ * node no longer knows the upload, it starts a new upload of the same video.
  */
 export const resumeHandler: PayloadHandler = async (req) => {
 	const body = await readRequest(req)
@@ -71,11 +73,11 @@ export const resumeHandler: PayloadHandler = async (req) => {
 	}
 	const streamApi = createStreamApi(library)
 	const video = await streamApi.getVideo(previous.videoId)
-	const upload = video ? tusUploadOf(video) : undefined
-	if (!video || !upload || videoStateOf(video.status) === 'failed') {
+	const length = video ? uploadLengthOf(video) : undefined
+	if (!video || !length || videoStateOf(video.status) === 'failed') {
 		return refuse(404, 'No earlier upload to resume')
 	}
-	if (upload.length !== grant.size) {
+	if (length !== grant.size) {
 		return refuse(409, 'The earlier upload was of a file of another size')
 	}
 
@@ -105,7 +107,6 @@ export const resumeHandler: PayloadHandler = async (req) => {
 
 	const expiresAt = Math.floor(Date.now() / 1000) + TUS_TTL_SECONDS
 	const resumed: ResumedUpload = {
-		uploadUrl: upload.url,
 		headers: streamApi.tusHeaders(previous.videoId, expiresAt),
 		filename: sanitizedFilename,
 		uploadReference: uploadReference as Record<string, unknown>,

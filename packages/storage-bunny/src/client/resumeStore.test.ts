@@ -34,16 +34,30 @@ describe('createResumeStore', () => {
 	it('remembers the video of an upload until it is forgotten', () => {
 		const storage = memoryStorage()
 		const store = createResumeStore(storage, () => 1_000)
-		store.remember('key', 'video-1', 2_000)
-		expect(store.read('key')).toBe('video-1')
+		store.remember('key', { videoId: 'video-1', until: 2_000 })
+		expect(store.read('key')).toEqual({ videoId: 'video-1' })
 		store.forget('key')
 		expect(store.read('key')).toBeUndefined()
 	})
 
+	it('remembers the upload URL the browser created, once it has one', () => {
+		const store = createResumeStore(memoryStorage(), () => 1_000)
+		store.remember('key', { videoId: 'video-1', until: 2_000 })
+		store.remember('key', {
+			videoId: 'video-1',
+			uploadUrl: 'https://video.bunnycdn.com/tusupload/abc',
+			until: 2_000,
+		})
+		expect(store.read('key')).toEqual({
+			videoId: 'video-1',
+			uploadUrl: 'https://video.bunnycdn.com/tusupload/abc',
+		})
+	})
+
 	it('drops an entry once the server may have cleaned its upload up', () => {
 		const storage = memoryStorage()
-		createResumeStore(storage, () => 0).remember('key', 'video-1', 5_000)
-		expect(createResumeStore(storage, () => 4_999).read('key')).toBe('video-1')
+		createResumeStore(storage, () => 0).remember('key', { videoId: 'video-1', until: 5_000 })
+		expect(createResumeStore(storage, () => 4_999).read('key')).toEqual({ videoId: 'video-1' })
 		expect(createResumeStore(storage, () => 5_000).read('key')).toBeUndefined()
 		expect(storage.items.size).toBe(0)
 	})
@@ -57,7 +71,7 @@ describe('createResumeStore', () => {
 
 	it('works without storage, and when storage throws', () => {
 		const none = createResumeStore(undefined)
-		none.remember('key', 'video-1', Number.MAX_SAFE_INTEGER)
+		none.remember('key', { videoId: 'video-1', until: Number.MAX_SAFE_INTEGER })
 		expect(none.read('key')).toBeUndefined()
 
 		const failing = createResumeStore({
@@ -71,7 +85,7 @@ describe('createResumeStore', () => {
 				throw new Error('denied')
 			},
 		})
-		failing.remember('key', 'video-1', Number.MAX_SAFE_INTEGER)
+		failing.remember('key', { videoId: 'video-1', until: Number.MAX_SAFE_INTEGER })
 		expect(failing.read('key')).toBeUndefined()
 		failing.forget('key')
 	})

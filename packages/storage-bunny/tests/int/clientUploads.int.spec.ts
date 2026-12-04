@@ -123,7 +123,7 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		return request('/clips', { method: 'POST', body: form })
 	}
 
-	it('opens a TUS upload for a video and signs its id into the receipt', async () => {
+	it('signs TUS headers for a video and its id into the receipt, and leaves the upload to the browser', async () => {
 		const instructions = await instructionsFor('big clip.mp4', 'video/mp4', 1000)
 		expect(instructions.type).toBe('dispatch')
 		expect(instructions.name).toBe('bunny-storage')
@@ -131,8 +131,10 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 		if (data.kind !== 'tus') {
 			throw new Error('expected a TUS upload')
 		}
-		expect(data.uploadUrl).toMatch(/^https:\/\/video\.bunnycdn\.com\/tusupload\//)
+		expect(data.endpoint).toBe('https://video.bunnycdn.com/tusupload')
+		expect(data.metadata).toEqual({ filetype: 'video/mp4', title: 'big clip.mp4' })
 		expect(data.headers.LibraryId).toBe('42')
+		expect(bunny.seen.some((request) => request.pathname.startsWith('/tusupload'))).toBe(false)
 		expect(JSON.stringify(data)).not.toContain('library-key')
 		expect(bunny.videos.has(`42/${data.headers.VideoId}`)).toBe(true)
 		expect(instructions.file.uploadReference.signedReceipt).toBeTruthy()
@@ -416,13 +418,11 @@ describeForDb('bunnyStorage uploads from the browser', {}, (db) => {
 			})
 			expect(response.status).toBe(200)
 			const resumed = (await response.json()) as {
-				uploadUrl: string
 				headers: Record<string, string>
 				filename: string
 				uploadReference: Record<string, unknown>
 				resumeUntil: number
 			}
-			expect(resumed.uploadUrl).toBe(first.data.uploadUrl)
 			expect(resumed.resumeUntil).toBeGreaterThanOrEqual(first.data.resumeUntil)
 			expect(resumed.headers.VideoId).toBe(previous)
 			expect(JSON.stringify(resumed)).not.toContain('library-key')

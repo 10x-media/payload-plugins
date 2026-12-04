@@ -13,8 +13,14 @@ export const RESUME_PATH = '/bunny-storage/stream/resume'
 export type UploadDispatchData =
 	| {
 			kind: 'tus'
-			uploadUrl: string
+			/**
+			 * Where the browser creates its TUS upload. The server never creates one: Bunny keeps an
+			 * upload only on the API node that created it, and the browser may reach another node.
+			 */
+			endpoint: string
 			headers: TusHeaders
+			/** The TUS `Upload-Metadata` Bunny reads: the file's type and the video's title. */
+			metadata: { filetype: string; title: string }
 			/** Lets the browser trade this upload for its own earlier one of the same file. */
 			resumeToken: string
 			/** When cleanup may delete the video if no document saved it, in milliseconds since the epoch. */
@@ -25,9 +31,11 @@ export type UploadDispatchData =
 /** What the browser sends to {@link RESUME_PATH}. */
 export type ResumeRequest = { token: string; previousVideoId: string }
 
-/** The earlier upload, with a receipt that names its video, as {@link RESUME_PATH} answers. */
+/**
+ * The earlier upload, with a receipt that names its video, as {@link RESUME_PATH} answers. The
+ * browser resumes at the TUS upload URL it remembered, since only it knows the node that holds it.
+ */
 export type ResumedUpload = {
-	uploadUrl: string
 	headers: TusHeaders
 	filename: string
 	uploadReference: Record<string, unknown>

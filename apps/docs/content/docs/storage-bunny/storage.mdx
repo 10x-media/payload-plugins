@@ -101,7 +101,7 @@ Payload never overwrites a file in place (a re-upload gets a new name or folder)
 
 ## Admin thumbnails
 
-`thumbnail: { sizeName: 'thumbnail' }` sets the collection's `adminThumbnail` to that variant's URL, falling back to the original when a document has no such variant. In Payload 4, image variants come from an upload transformer such as `@payloadcms/transformer-sharp`:
+`thumbnail: { sizeName: 'thumbnail' }` sets the collection's `adminThumbnail` to that variant's URL, falling back to the original when a document has no such variant and is an image. Any other file, such as a PDF or an archive, gets no thumbnail, so the admin shows its file type icon. In Payload 4, image variants come from an upload transformer such as `@payloadcms/transformer-sharp`:
 
 ```ts title="payload.config.ts"
 import { sharpTransformer } from '@payloadcms/transformer-sharp'

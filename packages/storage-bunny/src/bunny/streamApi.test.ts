@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import type { NormalizedLibrary } from '../options/normalize'
 import { BunnyApiError } from './errors'
-import { createStreamApi, videoStateOf, webhookVideoStateOf } from './streamApi'
+import { createStreamApi, uploadLengthOf, videoStateOf, webhookVideoStateOf } from './streamApi'
 
 const library: NormalizedLibrary = {
 	libraryId: 42,
@@ -108,50 +108,26 @@ describe('createStreamApi', () => {
 		})
 	})
 
-	it('opens a TUS upload and records its URL and length on the video', async () => {
-		record((request) =>
-			new URL(request.url).pathname === '/tusupload'
-				? new HttpResponse(null, { status: 201, headers: { Location: '/tusupload/abc' } })
-				: HttpResponse.json({ success: true })
-		)
-		const url = await createStreamApi(library).createTusUpload({
-			videoId: 'video-1',
-			size: 1000,
-			filename: 'clip.mp4',
-			filetype: 'video/mp4',
-			expiresAt: 1_900_000_000,
-		})
-		expect(url).toBe('https://video.bunnycdn.com/tusupload/abc')
-		const tus = seen[0]
-		expect(tus?.method).toBe('POST')
-		expect(tus?.headers.get('Upload-Length')).toBe('1000')
-		expect(tus?.headers.get('Tus-Resumable')).toBe('1.0.0')
-		expect(tus?.headers.get('VideoId')).toBe('video-1')
-		expect(tus?.headers.get('Upload-Metadata')).toContain(
-			`filetype ${Buffer.from('video/mp4').toString('base64')}`
-		)
-		expect(JSON.parse(seen[1]?.body ?? '{}')).toEqual({
-			metaTags: [
-				{ property: 'storage-bunny:upload-url', value: url },
-				{ property: 'storage-bunny:upload-length', value: '1000' },
-			],
+	it('records the length of a browser upload on the video, and opens no TUS upload itself', async () => {
+		record(() => HttpResponse.json({ success: true }))
+		await createStreamApi(library).recordUploadLength('video-1', 1000)
+		expect(seen).toHaveLength(1)
+		expect(seen[0]?.method).toBe('POST')
+		expect(seen[0]?.url.href).toBe('https://video.bunnycdn.com/library/42/videos/video-1')
+		expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
+			metaTags: [{ property: 'storage-bunny:upload-length', value: '1000' }],
 		})
 	})
 
-	it('reads the offset of a TUS upload', async () => {
-		record(
-			() =>
-				new HttpResponse(null, {
-					status: 200,
-					headers: { 'Upload-Offset': '400', 'Upload-Length': '1000' },
-				})
-		)
-		const api = createStreamApi(library)
-		await expect(
-			api.tusOffset('https://video.bunnycdn.com/tusupload/abc', 'video-1', 1_900_000_000)
-		).resolves.toEqual({ offset: 400, length: 1000 })
-		expect(seen[0]?.method).toBe('HEAD')
-		expect(seen[0]?.headers.get('AuthorizationSignature')).toBeTruthy()
+	it('reads the length back from the meta tags', () => {
+		const tags = (value: string) => ({
+			guid: 'video-1',
+			status: 0,
+			metaTags: [{ property: 'storage-bunny:upload-length', value }],
+		})
+		expect(uploadLengthOf(tags('1000'))).toBe(1000)
+		expect(uploadLengthOf(tags('0'))).toBeUndefined()
+		expect(uploadLengthOf({ guid: 'video-1', status: 0, metaTags: null })).toBeUndefined()
 	})
 })
 

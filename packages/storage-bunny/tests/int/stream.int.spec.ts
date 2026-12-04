@@ -198,6 +198,18 @@ describeForDb('bunnyStorage streams videos', {}, (db) => {
 			)
 		})
 
+		it('gives audio no Stream thumbnail, since Bunny answers with a generic glyph', () => {
+			const thumbnail = booted.payload.collections.videos?.config.upload.adminThumbnail
+			if (typeof thumbnail !== 'function') {
+				throw new Error('expected an adminThumbnail function')
+			}
+			const bunny = { videoId: 'video-1', status: 'ready' }
+			expect(thumbnail({ doc: { mimeType: 'audio/mpeg', bunny } })).toBeNull()
+			expect(thumbnail({ doc: { mimeType: 'video/mp4', bunny } })).toMatch(
+				/^https:\/\/vz-abc\.b-cdn\.net\/bcdn_token=[^/]+\/video-1\/thumbnail\.jpg$/
+			)
+		})
+
 		it('redirects a reader of an access-controlled video to its signed playlist', async () => {
 			const doc = await create('private-videos', videoFile('private.mp4'))
 			const response = await handleEndpoints({

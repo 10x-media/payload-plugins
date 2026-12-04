@@ -4,6 +4,7 @@ import { toast, useConfig, useTranslation } from '@payloadcms/ui'
 import type { UploadCollectionSlug } from 'payload'
 import type React from 'react'
 import { Fragment, type ReactNode, useEffect, useRef } from 'react'
+import type { DetailedError } from 'tus-js-client'
 
 import {
 	RELAY_TOKEN_HEADER,
@@ -17,6 +18,21 @@ import { browserStorage, createResumeStore, fingerprintOf } from './resumeStore'
 
 const TUS_CHUNK_SIZE = 50 * 1024 * 1024
 const TUS_RETRY_DELAYS = [0, 3_000, 10_000, 30_000, 60_000]
+/** Client errors a TUS request is retried after: tus-js-client's own two, and an unknown upload. */
+const TUS_RETRY_STATUSES = new Set([404, 409, 410, 423])
+
+/**
+ * Retries what tus-js-client retries by default, and also an upload the API node no longer knows.
+ * Bunny keeps an upload only on the node that created it, and DNS may send the browser to another
+ * node mid-upload; the retry then finds no upload at its URL and creates one for the same video.
+ */
+const shouldRetryTus = (error: DetailedError): boolean => {
+	const status = error.originalResponse?.getStatus() ?? 0
+	const isClientError = status >= 400 && status < 500
+	return (
+		(!isClientError || TUS_RETRY_STATUSES.has(status)) && globalThis.navigator?.onLine !== false
+	)
+}
 
 type Messages = {
 	uploading: (args: { filename: string; percent: number }) => string
@@ -62,10 +78,12 @@ const requestResume = async (
 }
 
 /**
- * Sends a video over TUS. A dropped connection resumes from Bunny's offset. After a reload, the
- * same file picked again resumes the earlier upload: the browser remembers which video each file
- * went to, and the server trades the new upload for it. Resolves with the earlier upload's
- * receipt when it resumed one, else with nothing.
+ * Sends a video over TUS. The browser creates the upload itself, so that the request creating it
+ * and the ones sending the bytes reach the same Bunny API node. A dropped connection resumes from
+ * Bunny's offset. After a reload, the same file picked again resumes the earlier upload: the
+ * browser remembers which video and upload URL each file went to, and the server trades the new
+ * video for the earlier one. Resolves with the earlier upload's receipt when it resumed one, else
+ * with nothing.
  */
 const uploadOverTus = async ({
 	collectionSlug,
@@ -85,16 +103,21 @@ const uploadOverTus = async ({
 	const { Upload } = await import('tus-js-client')
 	const store = createResumeStore(browserStorage())
 	const key = fingerprintOf(collectionSlug, file)
-	const previousVideoId = store.read(key)
+	const previous = store.read(key)
 	const resumed =
-		previousVideoId && previousVideoId !== data.headers.VideoId
-			? await requestResume(resumeUrl, { token: data.resumeToken, previousVideoId })
+		previous && previous.videoId !== data.headers.VideoId
+			? await requestResume(resumeUrl, {
+					token: data.resumeToken,
+					previousVideoId: previous.videoId,
+				})
 			: undefined
-	const target = resumed ?? data
+	const headers = resumed?.headers ?? data.headers
+	const until = resumed?.resumeUntil ?? data.resumeUntil
+	const uploadUrl = resumed ? previous?.uploadUrl : undefined
 	if (resumed) {
 		updateFilename?.(resumed.filename)
 	}
-	store.remember(key, target.headers.VideoId, target.resumeUntil)
+	store.remember(key, { videoId: headers.VideoId, ...(uploadUrl ? { uploadUrl } : {}), until })
 
 	const progress = createProgressToast()
 	progress.show(
@@ -105,11 +128,19 @@ const uploadOverTus = async ({
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const upload = new Upload(file, {
-				uploadUrl: target.uploadUrl,
-				headers: target.headers,
+				endpoint: data.endpoint,
+				...(uploadUrl ? { uploadUrl } : {}),
+				headers,
+				metadata: resumed ? { ...data.metadata, title: resumed.filename } : data.metadata,
 				chunkSize: TUS_CHUNK_SIZE,
 				retryDelays: TUS_RETRY_DELAYS,
 				storeFingerprintForResuming: false,
+				onUploadUrlAvailable: () => {
+					if (upload.url) {
+						store.remember(key, { videoId: headers.VideoId, uploadUrl: upload.url, until })
+					}
+				},
+				onShouldRetry: shouldRetryTus,
 				onProgress: (sent, total) =>
 					progress.show(
 						messages.uploading({

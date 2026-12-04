@@ -33,8 +33,8 @@ When an editor saves a document with a new file, the admin first asks `POST /api
 
 **A video** (a MIME type in `stream.mimeTypes`):
 
-1. The plugin creates the video in the Stream library, writes its pointer file to the storage zone, and opens a TUS upload for it, valid for 24 hours.
-2. The browser sends the file to `video.bunnycdn.com` over [TUS](https://tus.io/) in 50 MB chunks, retrying a dropped connection and resuming where it stopped.
+1. The plugin creates the video in the Stream library, writes its pointer file to the storage zone, and signs TUS headers for it, valid for 24 hours.
+2. The browser opens a [TUS](https://tus.io/) upload at `video.bunnycdn.com` with those headers and sends the file in 50 MB chunks, retrying a dropped connection and resuming where it stopped. The browser opens the upload itself because Bunny keeps a TUS upload only on the API node that created it, and DNS can send your server and the browser to different nodes.
 3. The admin saves the document with the receipt. Payload asks the plugin whether the upload finished: a video Bunny has not received in full is refused with "Uploaded source is not readable.", and nothing is saved.
 4. The document records the video as `processing`, and its [status](/storage-bunny/stream#status) follows as Bunny encodes it.
 
@@ -81,8 +81,9 @@ if (instructions.type === 'http') {
   // import { Upload } from 'tus-js-client'
   await new Promise((resolve, reject) =>
     new Upload(file, {
-      uploadUrl: instructions.data.uploadUrl,
+      endpoint: instructions.data.endpoint,
       headers: instructions.data.headers,
+      metadata: instructions.data.metadata,
       onError: reject,
       onSuccess: resolve,
     }).start()
@@ -108,11 +109,11 @@ The presigned URL and the TUS headers each cover one file and expire, so they ar
 
 Multipart uploads to an S3 zone show Payload's own progress toast, and they start as soon as a file is picked. A TUS upload to Stream starts on Save, and the plugin shows its progress in a toast with the same wording; Save waits until it has finished. A single `PUT` shows no progress.
 
-A TUS upload resumes after a dropped connection, and after the page is reloaded or left. The browser remembers in `localStorage` which video each file went to, by collection, name, size, type and modification time. When the same user picks the same file again and saves, the browser asks `POST /api/bunny-storage/stream/resume` for the earlier upload. The plugin hands it back when:
+A TUS upload resumes after a dropped connection, and after the page is reloaded or left. The browser remembers in `localStorage` which video and TUS upload each file went to, by collection, name, size, type and modification time. When the same user picks the same file again and saves, the browser asks `POST /api/bunny-storage/stream/resume` for the earlier upload. The plugin hands it back when:
 
 - the earlier video's upload belongs to the same user and library, is younger than `tasks.cleanup.maxAge`, and no document records it;
 - Bunny expects a file of the same size.
 
-The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers and starts its age again, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. Otherwise the file goes up again from the start.
+The plugin then moves the new key's pointer to the earlier video, signs a receipt for it, renews its TUS headers and starts its age again, and deletes the video the new Save opened. TUS carries on from the bytes Bunny already has, and the toast says the file is resuming. If the API node the browser now reaches does not know the earlier upload, the browser opens a new one for the same video and sends the file from the start. When the plugin does not hand the earlier upload back, the file goes up again from the start, to the new video.
 
 The browser forgets an upload once it finishes, and offers it back until the [cleanup task](/storage-bunny/stream#scheduled-jobs) may delete it. Payload signs a receipt for six hours, so an upload still running after that cannot be saved; save it again to get a fresh receipt.
