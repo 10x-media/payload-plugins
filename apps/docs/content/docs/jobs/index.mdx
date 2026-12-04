@@ -34,6 +34,16 @@ Use this plugin when Payload jobs move from "nice to have" to "must not silently
 
 Payload only materializes the `payload-jobs` collection when `jobs.tasks` or `jobs.workflows` is non-empty, so the plugin needs at least one task configured; `createWorker` throws a clear error otherwise. And Payload deletes completed jobs by default (`jobs.deleteJobOnComplete: true`), so the dashboard and status counts reflect live states only. Set it to `false` in `buildConfig` to keep succeeded jobs around for auditing.
 
+## Scheduled jobs run once per slot
+
+Payload can queue a scheduled task or workflow twice for one cron slot. It records a skipped schedule (a job is still waiting) as scheduled at that moment, and computes the next slot from it. When a short job then runs and finishes between two scheduler cycles, the next cycle arrives at the same slot again and queues a second job, which runs at once. A long job hides this, because a skip after its slot has passed moves the record forward.
+
+The plugin guards every `schedule` against it: it keeps the last slot it queued a job for in `payload.kv` and skips any slot at or before it. The schedule's own `beforeSchedule` and `afterSchedule` hooks still run for every other slot. It needs no configuration and works with any `deleteJobOnComplete` setting. To leave Payload's scheduling exactly as it is:
+
+```ts title="payload.config.ts"
+jobs({ scheduleOncePerSlot: false })
+```
+
 ## Next
 
 Start with the [quick start](/jobs/quick-start), then pick the [topology](/jobs/topologies) that matches your deployment.

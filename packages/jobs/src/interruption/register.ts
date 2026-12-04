@@ -34,12 +34,12 @@ const deferredByField = (): Field => ({
 export const registerInterruption = (
 	config: Config,
 	options: InterruptOptions | undefined,
-	heartbeat: HeartbeatPlan | null
+	runtime: { heartbeat: HeartbeatPlan | null; oncePerSlot: boolean; logJobs: boolean }
 ): void => {
 	const registry: JobsRegistry = {
 		api: { resumeDeferred },
 		extensions: { interruptOn: [], runGates: [] },
-		plan: { defer: options?.defer ?? [], heartbeat },
+		plan: { defer: options?.defer ?? [], ...runtime },
 	}
 	config.custom = { ...config.custom, [JOBS_CUSTOM_KEY]: registry }
 

@@ -112,6 +112,23 @@ export type JobsPluginOptions = JobsOptions & {
 	 */
 	interrupt?: InterruptOptions
 	/**
+	 * Queue at most one job per cron slot of a task's or workflow's `schedule`
+	 * (default `true`). Payload can queue a second job for a slot that a short job
+	 * has just run for, so it runs twice; this keeps the last queued slot in
+	 * `payload.kv` and skips it. Set `false` to leave Payload's scheduling as it is.
+	 */
+	scheduleOncePerSlot?: boolean
+	/**
+	 * Log one `info` line, `@10x-media/jobs: job finished`, per job run that ends
+	 * (default `false`): the job's id, task or workflow slug, queue, outcome
+	 * (`ok` or `error`), how long the handler ran, how long the job had been due
+	 * before it started, the attempt and the process's resident memory. Fields are
+	 * structured (`JobLogLine`) for log-based dashboards. A workflow job logs once,
+	 * not per task. Applies wherever the plugin wraps handlers: workers, `queue-run`
+	 * and `autoRun`.
+	 */
+	logJobs?: boolean
+	/**
 	 * Collection-level override for the enhanced `payload-jobs` collection,
 	 * applied as the outermost layer (after reliability fields). `fields`
 	 * receives the fully-enhanced defaults; hooks append after the plugin's.
