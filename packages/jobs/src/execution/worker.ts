@@ -164,6 +164,9 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 		}
 	}
 	const handleSchedules = async (): Promise<void> => {
+		// A worker boots without `onInit`, and its first schedule cycle can come before
+		// its first run cycle: guard the schedules here too.
+		wrapJobHandlers(payload)
 		await payload.jobs.handleSchedules({ allQueues: true })
 	}
 	const tickLeaders = async (at: Date): Promise<void> => {

@@ -38,7 +38,11 @@ export const jobs = definePlugin<JobsPluginOptions>({
 			...(queueControl?.queues ?? []),
 		])
 		const recovery = reliability ? registerReliability(config, reliability) : null
-		registerInterruption(config, options.interrupt, recovery)
+		registerInterruption(config, options.interrupt, {
+			logJobs: options.logJobs === true,
+			oncePerSlot: options.scheduleOncePerSlot !== false,
+			recovery,
+		})
 		if (queueControl) {
 			registerQueueControl(config, queueControl, reliability)
 		}
@@ -111,6 +115,7 @@ export type {
 	JobLogSlotComponents,
 	JobLogSlotProps,
 } from './jobs/logSlotComponents'
+export type { JobLogLine } from './observability/jobLog'
 export type {
 	CollectionOverride,
 	FieldsOverride,

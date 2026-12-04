@@ -49,6 +49,26 @@ Run it with `node --import tsx worker.ts` in development, or compile it and run 
 
 Every node runs jobs; only the lease holder schedules. A job whose worker died needs no loop of its own: Payload's processing lease lapses and any node claims it again. See [Reliability](/jobs/reliability).
 
+## Logging finished jobs
+
+`jobs({ logJobs: true })` writes one `info` line per job run that ends, through `payload.logger`, so a worker's logs answer which jobs are slow and which waited:
+
+```json
+{ "msg": "@10x-media/jobs: job finished", "jobId": "6750...", "task": "sendEmail", "workflow": null,
+  "queue": "default", "outcome": "ok", "durationMs": 1840, "waitedMs": 2210, "attempt": 0, "rssMb": 412 }
+```
+
+| Field | Meaning |
+|---|---|
+| `task` / `workflow` | The job's slug. A workflow job logs once, with `task: null`, not once per task it runs. |
+| `outcome` | `ok` when the handler returned, `error` when it threw (Payload then retries or fails the job). |
+| `durationMs` | How long the handler ran. |
+| `waitedMs` | How long the job had been due before the handler started: since it was queued, or since its `waitUntil`. A run that follows a drain hand-back counts from the original due time. |
+| `attempt` | Payload's `totalTried` when the run started, `0` on the first run. |
+| `rssMb` | The process's resident memory when the run ended. |
+
+It is off by default and applies wherever the plugin wraps handlers: workers, `queue-run` and `autoRun`. The fields are typed as `JobLogLine`.
+
 ## Graceful drain
 
 `createWorker` installs SIGTERM/SIGINT handlers by default. On signal it stops the loops, waits up to `drainTimeoutMs` for in-flight jobs, hands any straggler back to the queue (its processing lease cleared, so another node claims it at once), releases its leadership lease, destroys the Payload instance, and exits `0` on a clean drain or `1` if the drain timed out (stragglers were handed back for another node).
