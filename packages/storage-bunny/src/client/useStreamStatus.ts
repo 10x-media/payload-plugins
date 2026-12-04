@@ -20,13 +20,25 @@ const poller = createStatusPoller({
 	},
 })
 
+/** The document a status belongs to, when it is not the open document. */
+export type StreamStatusTarget = {
+	collection?: string
+	id?: number | string
+}
+
 /**
- * The open document's Stream status. While it is `processing`, asks the plugin's status endpoint
- * when the form opens and every ten seconds after; the endpoint asks Bunny and records the
- * outcome, so the admin does not wait for the webhook or the sync job.
+ * A document's Stream status: the open document's, or the `target`'s when given. While it is
+ * `processing`, asks the plugin's status endpoint at once and every ten seconds after, for as long
+ * as the calling component is mounted; the endpoint asks Bunny and records the outcome, so the
+ * admin does not wait for the webhook or the sync job.
  */
-export const useStreamStatus = (stored: unknown): StreamStatus | undefined => {
-	const { id, collectionSlug } = useDocumentInfo()
+export const useStreamStatus = (
+	stored: unknown,
+	target?: StreamStatusTarget
+): StreamStatus | undefined => {
+	const documentInfo = useDocumentInfo()
+	const id = target ? target.id : documentInfo.id
+	const collectionSlug = target ? target.collection : documentInfo.collectionSlug
 	const {
 		config: {
 			serverURL,

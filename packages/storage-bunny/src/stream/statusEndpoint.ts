@@ -3,9 +3,9 @@ import type { CollectionSlug, PayloadHandler } from 'payload'
 import { BunnyApiError } from '../bunny/errors'
 import { createStreamApi, type VideoState, videoStateOf } from '../bunny/streamApi'
 import { findInstanceForCollection, REGISTRY_KEY, type Registry } from '../registry'
+import { videoIdOf } from '../shared/videoId'
 import { writeVideoStatus } from './status'
 import { STATUS_PATH } from './statusPath'
-import { videoIdOf } from './urls'
 
 export { STATUS_PATH }
 
