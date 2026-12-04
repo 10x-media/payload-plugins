@@ -143,6 +143,17 @@ The list view shows Bunny's poster frame as each video's thumbnail. Audio gets n
 
 The preview is registered as the collection's `upload.admin.components.filePreview` for the MIME types in `stream.mimeTypes`. A collection that sets its own `filePreview`, or `stream.preview: false`, keeps Payload's default.
 
+Outside the edit view, `BunnyStreamViewer` from `@10x-media/storage-bunny/client` does the same for a document it is given rather than the open form. It reads `id`, `bunny.videoId` and `bunny.status` off the document, and asks the status endpoint while Bunny encodes only for as long as it is mounted, so a closed drawer asks nothing. Its props are `collection`, `doc`, `mimeType` and `url`, the same as a [document preview](/document-preview) viewer's, so it can stand in for that plugin's video viewer:
+
+```ts
+documentPreview({
+  collections: { media: { listView: true } },
+  viewers: { "video/*": "@10x-media/storage-bunny/client#BunnyStreamViewer" },
+})
+```
+
+The document preview plugin sets the collection's `filePreview` itself, so with it the edit view uses this viewer too.
+
 ## Versions, copies, and deletes
 
 Restoring a version, renaming a file, or any other copy of a stored file shares the video rather than uploading it again. The plugin counts which stored files point at each video, and deletes the video from the library only when the last one goes. A version that still records a video keeps it playable after the document moves on to another one.

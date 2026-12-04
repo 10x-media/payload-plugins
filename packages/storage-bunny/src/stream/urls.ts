@@ -35,12 +35,6 @@ export const streamFileUrl = ({
 	})
 }
 
-/** The Stream video a document records, if any. */
-export const videoIdOf = (doc: unknown): string | undefined => {
-	const bunny = (doc as { bunny?: { videoId?: unknown } | null } | null | undefined)?.bunny
-	return typeof bunny?.videoId === 'string' && bunny.videoId ? bunny.videoId : undefined
-}
-
 /** Whether a MIME type matches one of the patterns, where `video/*` matches any video. */
 export const matchesMimeType = (mimeType: string, patterns: string[]): boolean => {
 	const essence = mimeType.split(';')[0]?.trim().toLowerCase() ?? ''

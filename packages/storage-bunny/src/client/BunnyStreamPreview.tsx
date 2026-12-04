@@ -3,10 +3,7 @@
 import { useFormFields } from '@payloadcms/ui'
 import type { UploadFilePreviewClientProps } from 'payload'
 import type React from 'react'
-import { useState } from 'react'
-import { keys } from '../translations/keys'
-import { useTranslation } from '../translations/useTranslation'
-import { BunnyStreamPlayer } from './BunnyStreamPlayer'
+import { StreamPlayback } from './StreamPlayback'
 import { useStreamStatus } from './useStreamStatus'
 
 /**
@@ -21,16 +18,6 @@ const mediaStyle: React.CSSProperties = {
 	background: 'var(--color-bg)',
 }
 
-const noticeStyle: React.CSSProperties = {
-	display: 'flex',
-	alignItems: 'center',
-	justifyContent: 'center',
-	minHeight: '12rem',
-	padding: 'var(--spacing-4, 1rem)',
-	textAlign: 'center',
-	color: 'var(--color-text-secondary, inherit)',
-}
-
 type FormFields = Record<string, { value?: unknown } | undefined>
 
 /**
@@ -42,42 +29,23 @@ const recorded = (fields: FormFields, name: 'status' | 'videoId'): unknown =>
 	(fields.bunny?.value as Record<string, unknown> | null | undefined)?.[name]
 
 /**
- * The admin's file preview for Stream collections: the HLS player once Bunny has encoded the
- * video, a notice while it encodes or after it failed, and the plain file for anything stored in
- * the storage zone.
+ * The admin's file preview for Stream collections, reading the video from the open form. See
+ * `StreamPlayback` for what it shows.
  */
 export const BunnyStreamPreview: React.FC<UploadFilePreviewClientProps> = ({
 	fileSrc,
 	mimeType,
 }) => {
-	const { t } = useTranslation()
 	const videoId = useFormFields(([fields]) => recorded(fields, 'videoId'))
 	const stored = useFormFields(([fields]) => recorded(fields, 'status'))
 	const status = useStreamStatus(stored)
-	const [playbackFailed, setPlaybackFailed] = useState(false)
-
-	if (!videoId) {
-		if (mimeType.startsWith('audio/')) {
-			// biome-ignore lint/a11y/useMediaCaption: user-uploaded media, captions unknown
-			return <audio controls src={fileSrc} style={{ width: '100%' }} />
-		}
-		// biome-ignore lint/a11y/useMediaCaption: user-uploaded media, captions unknown
-		return <video controls src={fileSrc} style={mediaStyle} />
-	}
-	if (status === 'failed') {
-		return <div style={noticeStyle}>{t(keys.streamFailed)}</div>
-	}
-	if (status !== 'ready') {
-		return <div style={noticeStyle}>{t(keys.streamProcessing)}</div>
-	}
-	if (playbackFailed) {
-		return <div style={noticeStyle}>{t(keys.streamPlaybackFailed)}</div>
-	}
 	return (
-		<BunnyStreamPlayer
-			onPlaybackError={() => setPlaybackFailed(true)}
+		<StreamPlayback
+			mediaStyle={mediaStyle}
+			mimeType={mimeType}
 			src={fileSrc}
-			style={mediaStyle}
+			status={status}
+			videoId={typeof videoId === 'string' && videoId ? videoId : undefined}
 		/>
 	)
 }

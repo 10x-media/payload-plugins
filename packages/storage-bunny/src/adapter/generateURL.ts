@@ -8,8 +8,9 @@ import {
 	type NormalizedInstance,
 	streamExpiresIn,
 } from '../options/normalize'
+import { videoIdOf } from '../shared/videoId'
 import { expiresAtFrom, signCdnUrl } from '../signing/tokenAuth'
-import { streamFileUrl, videoIdOf } from '../stream/urls'
+import { streamFileUrl } from '../stream/urls'
 
 type CreateGenerateURLArgs = {
 	instance: NormalizedInstance
