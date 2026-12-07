@@ -1,5 +1,12 @@
 # @10x-media/jobs-dev-tanstack
 
+## 0.0.1-alpha.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @10x-media/jobs@4.0.0-alpha.6
+
 ## 0.0.1-alpha.4
 
 ### Patch Changes

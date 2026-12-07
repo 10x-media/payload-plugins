@@ -115,6 +115,7 @@
 		"impersonation-payload-4",
 		"impersonation-picker-search-reset",
 		"jobs-log-finished-jobs",
+		"jobs-mongoose-return-document",
 		"jobs-payload-4",
 		"jobs-schedule-once-per-slot",
 		"jobs-worker-queue-loops",
