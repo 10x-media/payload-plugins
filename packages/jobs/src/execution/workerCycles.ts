@@ -12,11 +12,16 @@ const guard = async (
 	}
 }
 
-export type RunCycleDeps = { runJobs: () => Promise<void>; logger?: Logger }
+export type RunCycleDeps = {
+	runJobs: () => Promise<void>
+	logger?: Logger
+	/** Names the cycle in the error line. Default `run`. */
+	label?: string
+}
 
 /** One run cycle: claim and execute jobs on this node. Errors are logged, not thrown. */
 export const runCycle = async (deps: RunCycleDeps): Promise<void> => {
-	await guard(deps.logger, 'run', deps.runJobs)
+	await guard(deps.logger, deps.label ?? 'run', deps.runJobs)
 }
 
 export type MaintenanceCycleDeps = {

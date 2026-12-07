@@ -20,7 +20,7 @@ Part of the [@10x-media Payload plugins](https://github.com/10x-media/payload-pl
 - **Create-form input**: `input` is pre-filled from the selected task's or workflow's `inputSchema`, and `input.components` swaps the JSON editor for your own per slug.
 - **Reliability**: recovery of jobs whose worker died on top of Payload's processing lease, dead-lettering, leader-elected scheduling with fence tokens.
 - **Once per cron slot**: a scheduled job that finishes within seconds is not queued and run a second time for the same slot. On by default.
-- **Workers**: `createWorker` runs jobs as a standalone process and drains gracefully on SIGTERM.
+- **Workers**: `createWorker` runs jobs as a standalone process, each queue in its own loop, and drains gracefully on SIGTERM.
 - **Job log**: `logJobs: true` writes one structured line per finished job run (duration, wait, outcome, memory).
 - **Queue control**: cluster-wide pause/resume plus hardened `queue-run` and `queue-status` endpoints with access guards.
 - **Topology presets** for serverless (Vercel Cron), single-node, and multi-node deployments.
