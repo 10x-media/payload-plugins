@@ -37,7 +37,7 @@ const DEFAULT_LIMIT = 10
  * single-node and serverless-adjacent path where native autoRun safely handles both
  * scheduling and running in one process. Multi-node deployments use `createWorker`
  * instead, because native autoRun cannot gate scheduling to one elected leader (its
- * only dynamic lever, `shouldAutoRun`, permanently stops the cron rather than pausing).
+ * only dynamic lever, `shouldAutoRun`, skips running but not scheduling).
  */
 export const autoRunConfig = (options: AutoRunConfigOptions = {}): AutorunCronConfig[] => {
 	const { disableScheduling = false, queues = [{ queue: 'default' }], silent = true } = options

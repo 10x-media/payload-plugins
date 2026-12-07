@@ -45,9 +45,36 @@ Run it with `node --import tsx worker.ts` in development, or compile it and run 
 
 ## What the worker does
 
-`start()` runs two guarded loops. The run loop claims and runs due jobs every `runIntervalMs`, up to `runLimit` per tick, honoring cluster [pause state](/jobs/queue-control) when a `pauseStore` is passed. The maintenance loop (every `maintenanceIntervalMs`) renews or acquires the `scheduler` lease and handles schedules while holding it.
+`start()` runs two kinds of guarded loops. The run loops claim and run due jobs every `runIntervalMs`, one loop per queue (see [Queues and batches](#queues-and-batches)), honoring cluster [pause state](/jobs/queue-control) and run gates. The maintenance loop (every `maintenanceIntervalMs`) renews or acquires the `scheduler` lease and handles schedules while holding it.
 
 Every node runs jobs; only the lease holder schedules. A job whose worker died needs no loop of its own: Payload's processing lease lapses and any node claims it again. See [Reliability](/jobs/reliability).
+
+## Queues and batches
+
+Payload runs jobs in batches: `payload.jobs.run` claims up to a limit of due jobs, runs them in parallel, and returns once the slowest has finished. Nothing new is claimed in the meantime, so one long job holds up every job that would otherwise run next to it.
+
+The worker therefore gives each queue its own run loop, as each entry of Payload's `autoRun` does. A long job in one queue never holds up another:
+
+```ts title="worker.ts"
+createWorker({
+  payload,
+  reliability,
+  queues: { reports: 1, imports: 1, '*': 10 },
+}).start()
+```
+
+| `queues` | Run loops |
+|---|---|
+| omitted | One loop for every queue, `runLimit` jobs per batch. |
+| `['emails', 'imports']` | A loop per listed queue, `runLimit` each. Other queues are not run by this worker. |
+| `{ reports: 1, '*': 10 }` | A loop for `reports` with batches of one, and one shared loop for every queue not named, batches of ten. |
+| `{ reports: 1, imports: 2 }` | Only those two queues, each with its own batch size. |
+
+The number is the batch size: how many jobs of that queue run at once on this worker. The process runs at most the sum of the numbers. A limit that is not a positive integer throws when the worker is created.
+
+Within a queue, a batch still waits for its slowest job. Keep jobs that take minutes in queues of their own, with a batch size of one if they must not overlap, and leave the shared queues to short jobs: a queue of short jobs then never waits long, and a queue of long ones behaves as a single slot. Queues the `'*'` loop shares also wait on each other, so name every queue that has to move independently.
+
+A task's `concurrency` key keeps two jobs with the same key apart within a queue. Two loops claim at the same time, so jobs with the same key queued in two different queues can overlap, as they can between two `autoRun` entries or two nodes.
 
 ## Logging finished jobs
 
@@ -81,11 +108,11 @@ Two deployment rules follow. Use exec-form CMD (`CMD ["node", "dist/worker.js"]`
 |---|---|---|
 | `payload` | required | The booted Payload instance. |
 | `reliability` | required | A `ResolvedReliabilityOptions` (from `resolveReliabilityOptions`). |
-| `queues` | all queues | Queues to run. |
-| `pauseStore` | none | Honor cluster-wide pause/resume. |
+| `queues` | all queues, one loop | Queues to run, each in its own loop, with optional batch sizes and `'*'` for the rest. See [Queues and batches](#queues-and-batches). |
+| `pauseStore` | KV-backed store | Where cluster-wide pause/resume is read from. |
 | `runIntervalMs` | `2000` | Claim-and-run cadence. |
 | `maintenanceIntervalMs` | `leaderLeaseTtlMs / 3` (min 1s) | Leadership and scheduling cadence. |
-| `runLimit` | `10` | Max jobs per run tick. |
+| `runLimit` | `10` | Batch size of a queue loop without its own number. |
 | `drainTimeoutMs` | `30000` | Wall-clock budget for in-flight jobs on drain. |
 | `pollIntervalMs` | `500` | How often the drain re-counts in-flight jobs. |
 | `scheduling` | `true` | Contend for the scheduler lease and run schedules. `false` opts a worker out entirely. |

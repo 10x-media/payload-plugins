@@ -4,7 +4,6 @@ import { evaluateRunGates, withGates } from '../interruption/gates'
 import { applyJobInterruptions } from '../interruption/records'
 import { wrapJobHandlers } from '../interruption/wrap'
 import { createPauseStore, type PauseStore } from '../queueControl/pauseStore'
-import { runTargetsForPause } from '../queueControl/runTargets'
 import { createLeaderController } from '../reliability/leaderController'
 import { createLeaseStore } from '../reliability/leaseStore'
 import type { LeaderRole } from '../reliability/locksCollection'
@@ -13,21 +12,28 @@ import type { ResolvedReliabilityOptions } from '../reliability/options'
 import { releaseClaims } from '../reliability/recovery'
 import { type DrainResult, drainWorker } from './drain'
 import { getOrCreateCounter, releaseCounter } from './inFlight'
+import { loopTarget, type QueueLimits, resolveQueueLoops } from './queueLoops'
 import { areHandlersInstalled, installSignalHandlers, type SignalCleanup } from './signals'
 import { maintenanceCycle, runCycle } from './workerCycles'
 
 export type CreateWorkerArgs = {
 	payload: Payload
 	reliability: ResolvedReliabilityOptions
-	/** Queues to run. Omit (or empty) to run all queues. */
-	queues?: string[]
-	/** When provided, the run loop honors cluster-wide pause/resume. */
+	/**
+	 * Queues to run, each in its own run loop so a long job in one never holds up
+	 * another (Payload's `autoRun` does the same per entry). Omit (or empty) to run
+	 * every queue in one loop. A list gives each queue a loop with `runLimit`; a
+	 * record sets each queue's batch size, and `'*'` runs every queue not named in
+	 * one shared loop. Without `'*'`, queues not named are not run by this worker.
+	 */
+	queues?: QueueLimits | string[]
+	/** Where cluster-wide pause/resume is read from. Default: the KV-backed store. */
 	pauseStore?: PauseStore
 	/** How often this node claims and runs jobs. Default 2000. */
 	runIntervalMs?: number
 	/** How often leadership is advanced and scheduling runs (leader only). Default leaderLeaseTtlMs / 3. */
 	maintenanceIntervalMs?: number
-	/** Max jobs per run tick. Default 10. */
+	/** Max jobs per batch of a queue loop without its own limit. Default 10. */
 	runLimit?: number
 	/** Wall-clock budget to await in-flight jobs on drain. Default 30000. */
 	drainTimeoutMs?: number
@@ -64,11 +70,12 @@ export type Worker = {
 
 /**
  * A test-only handle for accessing `stop()`, which clears timers and signal handlers
- * without releasing leadership leases, then resolves once any in-flight tick has
- * settled (so no worker write can race the test's subsequent DB operations), and
- * `settle()`, which resolves once every currently in-flight tick has completed while
- * the loops keep running (deterministic barrier: any tick that began before a state
- * write the test just awaited has finished, and every later tick reads that state).
+ * without releasing leadership leases, then resolves once any in-flight tick and
+ * queue batch has settled (so no worker write can race the test's subsequent DB
+ * operations), and `settle()`, which resolves once every currently in-flight tick and
+ * queue batch has completed while the loops keep running (deterministic barrier: any
+ * tick that began before a state write the test just awaited has finished, and every
+ * later tick reads that state).
  * Do not use in production; drain() is the correct shutdown path. Cast a `Worker` to
  * this type in tests.
  */
@@ -106,8 +113,11 @@ const guardedInterval = (fn: () => Promise<void>, ms: number): LoopHandle => {
  * A plugin-driven worker: runs jobs on every node, schedules only while holding the
  * scheduler leadership lease, and drains gracefully on SIGTERM/SIGINT. Crashed jobs
  * need no sweep: Payload 4 reclaims a job once its `processingUntil` lease lapses.
- * It owns its own timers (never Payload's autoRun cron), because Payload's
- * `shouldAutoRun` gate permanently stops a cron and cannot follow dynamic leadership.
+ * Each queue runs in its own loop, as each `autoRun` entry does, so a long job in
+ * one queue never holds up another; within a queue, Payload still runs a batch to
+ * its end before claiming the next. It owns its own timers (never Payload's autoRun
+ * cron), because `shouldAutoRun` only gates running: `autoRun` schedules on every
+ * tick regardless, so it cannot keep scheduling to one elected leader.
  * Leadership timestamps use Payload's swappable `getCurrentDate()`; the drain budget
  * uses the injected wall clock.
  */
@@ -131,7 +141,7 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 	const runIntervalMs = args.runIntervalMs ?? 2000
 	const maintenanceIntervalMs =
 		args.maintenanceIntervalMs ?? Math.max(1000, Math.floor(reliability.leaderLeaseTtlMs / 3))
-	const runLimit = args.runLimit ?? 10
+	const loops = resolveQueueLoops(args.queues, args.runLimit ?? 10)
 	const drainTimeoutMs = args.drainTimeoutMs ?? 30_000
 	const pollIntervalMs = args.pollIntervalMs ?? 500
 	const destroy =
@@ -152,16 +162,53 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 	// get the correct pause behavior without requiring an explicit pauseStore argument.
 	const pauseStore: PauseStore = args.pauseStore ?? createPauseStore(payload)
 
-	// Run gates widen the manual pause for this tick; interruptions a run recorded
-	// are applied as soon as it returns, before the next target can claim the job.
+	// One batch per queue loop at a time. A tick reads the pause (widened by the run
+	// gates) once and starts a batch for every idle loop without awaiting it, so a
+	// long batch in one loop never holds up the others.
+	const batches = new Map<string, Promise<void>>()
+	// Loops finish batches concurrently; applying recorded interruptions twice at once
+	// would write the same record twice, so applications queue up. A failed one is
+	// reported to its own loop and does not block the next.
+	let applying: Promise<unknown> = Promise.resolve()
+	const applyInterruptions = (): Promise<unknown> => {
+		const next = applying.then(() => applyJobInterruptions(payload))
+		applying = next.catch(() => undefined)
+		return next
+	}
 	const runJobs = async (): Promise<void> => {
 		wrapJobHandlers(payload)
-		const state = withGates(await pauseStore.getState(), await evaluateRunGates(payload))
-		for (const target of runTargetsForPause(args.queues, state)) {
-			// The worker is the trusted runner; `jobs.access.run` gates HTTP callers.
-			await payload.jobs.run({ ...target, limit: runLimit, overrideAccess: true, silent: true })
-			await applyJobInterruptions(payload)
+		const idle = loops.filter((loop) => !batches.has(loop.queue))
+		if (idle.length === 0) {
+			return
 		}
+		const state = withGates(await pauseStore.getState(), await evaluateRunGates(payload))
+		for (const loop of idle) {
+			const target = loopTarget(loop, loops, state)
+			if (!target) {
+				continue
+			}
+			const batch = runCycle({
+				label: `run (${loop.queue})`,
+				logger,
+				runJobs: async () => {
+					// The worker is the trusted runner; `jobs.access.run` gates HTTP callers.
+					await payload.jobs.run({
+						...target,
+						limit: loop.limit,
+						overrideAccess: true,
+						silent: true,
+					})
+					// Before the loop claims again, so a deferred job is not picked up as is.
+					await applyInterruptions()
+				},
+			}).finally(() => {
+				batches.delete(loop.queue)
+			})
+			batches.set(loop.queue, batch)
+		}
+	}
+	const settleBatches = async (): Promise<void> => {
+		await Promise.all(batches.values())
 	}
 	const handleSchedules = async (): Promise<void> => {
 		// A worker boots without `onInit`, and its first schedule cycle can come before
@@ -176,7 +223,8 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 	}
 
 	/**
-	 * Clears the interval timers synchronously, then awaits any tick still running.
+	 * Clears the interval timers synchronously, then awaits any tick and queue batch
+	 * still running.
 	 * Callers that touch the DB after stopping (drain destroys it; tests bulk-delete
 	 * jobs) must await this, otherwise an in-flight `payload.jobs.run` write can land
 	 * concurrently and abort their Mongo transaction (or hit a destroyed connection).
@@ -188,6 +236,7 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 			clearInterval(loop.timer)
 		}
 		await Promise.all(stopped.map((loop) => loop.settle()))
+		await settleBatches()
 	}
 	const removeSignals = (): void => {
 		signalCleanup?.()
@@ -227,6 +276,7 @@ export const createWorker = (args: CreateWorkerArgs): Worker => {
 
 	const settleLoops = async (): Promise<void> => {
 		await Promise.all(timers.map((loop) => loop.settle()))
+		await settleBatches()
 	}
 
 	const worker: Worker = {
