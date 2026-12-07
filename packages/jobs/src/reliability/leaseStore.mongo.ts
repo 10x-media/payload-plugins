@@ -52,7 +52,7 @@ export const createMongoLeaseStore = (payload: Payload): LeaseStore => {
 					$inc: { fenceToken: 1 },
 					$set: { leaseExpiresAt: leaseExpiry(now, ttlMs), owner },
 				},
-				{ new: true }
+				{ returnDocument: 'after' }
 			)
 			return { fenceToken: doc?.fenceToken ?? 0, ok: doc !== null }
 		},
@@ -61,7 +61,7 @@ export const createMongoLeaseStore = (payload: Payload): LeaseStore => {
 			const doc = await m.findOneAndUpdate(
 				{ owner, role },
 				{ $set: { leaseExpiresAt: null, owner: null } },
-				{ new: true }
+				{ returnDocument: 'after' }
 			)
 			return { ok: doc !== null }
 		},
@@ -72,7 +72,7 @@ export const createMongoLeaseStore = (payload: Payload): LeaseStore => {
 			const doc = await m.findOneAndUpdate(
 				{ owner, role, leaseExpiresAt: { $gte: now } },
 				{ $set: { leaseExpiresAt: leaseExpiry(now, ttlMs) } },
-				{ new: true }
+				{ returnDocument: 'after' }
 			)
 			return { fenceToken: doc?.fenceToken ?? 0, ok: doc !== null }
 		},
