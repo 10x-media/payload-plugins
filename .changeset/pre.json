@@ -117,6 +117,7 @@
 		"jobs-log-finished-jobs",
 		"jobs-payload-4",
 		"jobs-schedule-once-per-slot",
+		"jobs-worker-queue-loops",
 		"order-option",
 		"payload-beta-10",
 		"settings-overlay-payload-4",
