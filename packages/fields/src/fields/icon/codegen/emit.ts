@@ -1,4 +1,5 @@
 import type { IconMeta, IconNodeMap } from '../../../types'
+import { SHARD_OF_SOURCE, shardCountFor, shardOf } from '../shared/shard'
 import type { IconImportSpec } from './types'
 
 /** Regen command named in the generated-file header when a source does not override it. */
@@ -94,6 +95,76 @@ export const emitImportsModule = (
 	return lines.join('\n')
 }
 
+const NODE_TYPE_ALIAS =
+	'type GeneratedIconNode =\n\t| [string, Record<string, string>]\n\t| [string, Record<string, string>, GeneratedIconNode[]]\n'
+
+/** Throws on a missing glyph or an unexpected tag; returns the glyphs keyed in manifest order. */
+const orderedNodes = (icons: IconMeta[], nodes: IconNodeMap): IconNodeMap => {
+	const ordered: IconNodeMap = {}
+	for (const icon of icons) {
+		const glyph = nodes[icon.name]
+		if (!glyph) throw new Error(`icon "${icon.name}": no node-data for this manifest entry`)
+		for (const [tag] of glyph) {
+			if (!SVG_NODE_TAGS.has(tag)) {
+				throw new Error(`icon "${icon.name}": unexpected SVG node tag "${tag}"`)
+			}
+		}
+		ordered[icon.name] = glyph
+	}
+	return ordered
+}
+
+/** Where shards sit relative to `shards.ts`, as the index imports them. */
+const SHARD_DIR = './shards/'
+
+/** File name of shard `index` among `count`, zero-padded so a directory listing reads in order. */
+export const shardFileName = (index: number, count: number): string =>
+	`s${String(index).padStart(String(count - 1).length, '0')}`
+
+/**
+ * Emits a library's node-data split into shards, plus the `shards.ts` index that loads
+ * the one shard holding a name. Showing a single icon then costs one small `import()`
+ * of a shard instead of one module per icon, which a bundler compiles and caches as a
+ * chunk of its own. The index inlines the shard function, so the module stands alone.
+ */
+export const emitShardModules = (
+	icons: IconMeta[],
+	nodes: IconNodeMap,
+	header: string = GENERATED_HEADER
+): { index: string; shards: { name: string; source: string }[] } => {
+	const ordered = orderedNodes(icons, nodes)
+	const count = shardCountFor(icons.length)
+	const buckets: IconNodeMap[] = Array.from({ length: count }, () => ({}))
+	for (const icon of icons) {
+		const bucket = buckets[shardOf(icon.name, count)]
+		const glyph = ordered[icon.name]
+		if (bucket && glyph) bucket[icon.name] = glyph
+	}
+	const shards = buckets.map((bucket, index) => ({
+		name: shardFileName(index, count),
+		source: `${header}${NODE_TYPE_ALIAS}\nexport const nodes: Record<string, GeneratedIconNode[]> = ${JSON.stringify(bucket)}\n`,
+	}))
+	const loaders = shards.map((shard) => `\t() => import('${SHARD_DIR}${shard.name}'),`).join('\n')
+	const index = `${header}${NODE_TYPE_ALIAS}
+type Shard = { nodes: Record<string, GeneratedIconNode[]> }
+
+const shards: (() => Promise<Shard>)[] = [
+${loaders}
+]
+
+${SHARD_OF_SOURCE}
+
+/** One icon's node-data, loading only the shard that holds it; null for an unknown name. */
+export const loadIconNodes = async (name: string): Promise<GeneratedIconNode[] | null> => {
+	const load = shards[shardOf(name, shards.length)]
+	if (!load) return null
+	const { nodes } = await load()
+	return Object.prototype.hasOwnProperty.call(nodes, name) ? (nodes[name] ?? null) : null
+}
+`
+	return { index, shards }
+}
+
 /**
  * Emits a library's bulk glyph node-data, keyed by icon name in the same sorted
  * order as the manifest so a regeneration is byte-stable. The drawer lazily
@@ -107,19 +178,8 @@ export const emitNodesModule = (
 	nodes: IconNodeMap,
 	header: string = GENERATED_HEADER
 ): string => {
-	const ordered: IconNodeMap = {}
-	for (const icon of icons) {
-		const glyph = nodes[icon.name]
-		if (!glyph) throw new Error(`icon "${icon.name}": no node-data for this manifest entry`)
-		for (const [tag] of glyph) {
-			if (!SVG_NODE_TAGS.has(tag)) {
-				throw new Error(`icon "${icon.name}": unexpected SVG node tag "${tag}"`)
-			}
-		}
-		ordered[icon.name] = glyph
-	}
-	const data = JSON.stringify(ordered)
+	const data = JSON.stringify(orderedNodes(icons, nodes))
 	// Recursive alias mirroring IconNode, since a glyph may nest children under <g> or
 	// <defs> and a flat tuple annotation would reject the module's own data.
-	return `${header}type GeneratedIconNode =\n\t| [string, Record<string, string>]\n\t| [string, Record<string, string>, GeneratedIconNode[]]\n\nexport const nodes: Record<string, GeneratedIconNode[]> = ${data}\n`
+	return `${header}${NODE_TYPE_ALIAS}\nexport const nodes: Record<string, GeneratedIconNode[]> = ${data}\n`
 }

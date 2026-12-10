@@ -12,12 +12,6 @@ type TablerIconEntry = {
 	styles: Record<string, unknown>
 }
 
-const pascal = (name: string): string =>
-	name
-		.split('-')
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join('')
-
 /**
  * `@tabler/icons` maps every subpath to `./icons/*`, so root JSON files are not
  * reachable by bare specifier. Anchor on a file the map does expose and walk
@@ -44,6 +38,14 @@ const reactNode = ([tag, attrs, children]: IconNode): IconNode => {
 	return children ? [tag, renamed, children.map(reactNode)] : [tag, renamed]
 }
 
+/**
+ * The invisible 24x24 box Tabler draws its icons on. A few glyphs in the node-data still
+ * carry it, which `@tabler/icons-react` drops; dropping it here too keeps those glyphs'
+ * markup identical to the component's.
+ */
+const isCanvasBox = ([tag, attrs]: IconNode): boolean =>
+	tag === 'path' && attrs.stroke === 'none' && attrs.d === 'M0 0h24v24H0z'
+
 /** Outline set only in v1; filled variants would double the manifest for little picker value. */
 export const loadTablerSource = (): LoadedIconSource => {
 	const json = require(rootJsonPath('icons.json')) as Record<string, TablerIconEntry>
@@ -57,12 +59,10 @@ export const loadTablerSource = (): LoadedIconSource => {
 	// so no prefix normalization is needed for this package version.
 	const raw = require(rootJsonPath('tabler-nodes-outline.json')) as IconNodeMap
 	const nodes: IconNodeMap = {}
-	for (const [name, iconNodes] of Object.entries(raw)) nodes[name] = iconNodes.map(reactNode)
-	return {
-		icons,
-		importFor: (icon) => ({
-			module: `@tabler/icons-react/dist/esm/icons/Icon${pascal(icon.name)}.mjs`,
-		}),
-		nodes,
+	for (const [name, iconNodes] of Object.entries(raw)) {
+		nodes[name] = iconNodes.filter((node) => !isCanvasBox(node)).map(reactNode)
 	}
+	// Single icons render from shards of this node-data, so no module per icon is mapped and
+	// @tabler/icons-react is not needed to render at all.
+	return { icons, nodes, shards: true }
 }

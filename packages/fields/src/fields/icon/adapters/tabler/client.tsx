@@ -1,11 +1,12 @@
 'use client'
 
-import { createGeneratedAdapterComponents, createNodesLoader } from '../../client/generatedAdapter'
+import { createNodesLoader, createShardedAdapterComponents } from '../../client/generatedAdapter'
+import { tablerGlyphStyle } from './glyphStyle'
 
-const { Assets, Icon } = createGeneratedAdapterComponents({
-	iconProps: ({ className, size }) => ({ className, size }),
-	loadImports: () => import('./generated/imports').then((m) => m.iconImports),
+const { Assets, Icon } = createShardedAdapterComponents({
+	loadIconNodes: (name) => import('./generated/shards').then((m) => m.loadIconNodes(name)),
 	loadManifest: () => import('./generated/manifest').then((m) => m.manifest),
+	style: tablerGlyphStyle,
 })
 
 export const TablerAdapterIcon = Icon

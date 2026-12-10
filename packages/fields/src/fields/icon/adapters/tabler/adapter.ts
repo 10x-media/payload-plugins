@@ -1,6 +1,6 @@
 import type { IconAdapter } from '../../../../types'
 
-/** Tabler adapter (outline set). Requires the optional `@tabler/icons-react` peer to render glyphs. */
+/** Tabler adapter (outline set). Glyphs render from bundled node-data; `@tabler/icons-react` is not needed. */
 export const tablerAdapter = (): IconAdapter => ({
 	slug: 'tabler',
 	label: 'Tabler',

@@ -40,4 +40,4 @@ The list view cell renders the glyph beside the name.
 
 ## Bundle behavior
 
-The field row loads only the selected icon, through a per-icon dynamic import. The manifest, the search index, and the icon library chunk load lazily on first drawer open, in the admin only. Your production frontend bundles contain exactly the icons you render; see [Frontend rendering](/fields/icon/frontend-rendering).
+The field row loads only what the selected icon needs: the shard of node-data that holds it for Lucide and Tabler, its import for Radix. The manifest, the search index, and the icon library chunk load lazily on first drawer open, in the admin only. Your production frontend bundles never hold a library's full set; see [Frontend rendering](/fields/icon/frontend-rendering).

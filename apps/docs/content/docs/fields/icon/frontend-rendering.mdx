@@ -1,6 +1,6 @@
 ---
 title: Frontend rendering
-description: Render stored icon values on your site, as a client component or a server component, with per-icon chunks.
+description: Render stored icon values on your site, as a client component or a server component, loading only what a page renders.
 ---
 
 A stored value like `lucide:house` needs a renderer on your frontend. `createIcon` builds one from the renderer adapters you use:
@@ -26,8 +26,8 @@ Pass `label` for a meaningful icon (it sets `role="img"` and the accessible name
 
 The package ships both renderers from `@10x-media/fields/icon/react`:
 
-- **`createIcon`** (client): renders through `React.lazy` and `Suspense`; each icon is its own chunk, fetched when first rendered. Good under interactivity-heavy trees.
-- **`createRscIcon`** (server): the per-icon import is awaited server-side and the SVG streams as markup, so an icon costs zero client JavaScript.
+- **`createIcon`** (client): renders through `React.lazy` and `Suspense`; an icon's code or data is fetched when it first renders. Good under interactivity-heavy trees.
+- **`createRscIcon`** (server): the icon is resolved server-side and the SVG streams as markup, so an icon costs zero client JavaScript.
 
 ```tsx title="app/page.tsx (RSC)"
 import { createRscIcon } from '@10x-media/fields/icon/react'
@@ -45,7 +45,7 @@ Prefer `createRscIcon` wherever the icon is static content; use `createIcon` ins
 
 ## Bundle behavior by library
 
-Per-icon code-splitting uses each library's lazy path: Lucide through its own dynamic per-icon imports, Radix and Tabler through generated per-icon import maps. In every case, a production build contains only the icons your pages render, not the library's full set.
+Lucide and Tabler render from shards of node-data, about 150 icons each: rendering an icon loads the shard that holds it, a few KB, and draws the same markup the library's own component would (classes included). Radix loads through its generated import map. No library's full set enters a bundle that renders a single icon.
 
 ## Fallbacks
 

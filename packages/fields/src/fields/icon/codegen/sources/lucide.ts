@@ -69,5 +69,7 @@ export const loadLucideSource = async (
 	// lucide-static/icon-nodes.json is the exact shape lucide-react consumes
 	// (name -> [tag, attrs][]) and is keyed by the same bare kebab names as tags.json.
 	const nodes = require('lucide-static/icon-nodes.json') as IconNodeMap
-	return { icons, nodes }
+	// Single icons render from shards of this node-data rather than lucide-react/dynamic,
+	// whose import map holds one module per icon.
+	return { icons, nodes, shards: true }
 }

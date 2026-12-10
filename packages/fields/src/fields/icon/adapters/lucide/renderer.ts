@@ -1,11 +1,11 @@
+import { createGlyphComponent } from '../../react/glyph'
 import type { IconRendererAdapter } from '../../react/types'
+import { lucideGlyphStyle } from './glyphStyle'
 
 export const lucideRenderer = (): IconRendererAdapter => ({
 	slug: 'lucide',
 	loadIcon: async (name) => {
-		const imports = (await import('lucide-react/dynamicIconImports')).default
-		const load = imports[name as keyof typeof imports]
-		if (!load) return null
-		return (await load()).default
+		const nodes = await (await import('./generated/shards')).loadIconNodes(name)
+		return nodes ? createGlyphComponent(name, nodes, lucideGlyphStyle) : null
 	},
 })
