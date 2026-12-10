@@ -247,6 +247,24 @@ describe('generateIconManifest', () => {
 		expect(existsSync(path.join(outDir, 'shards'))).toBe(false)
 	})
 
+	it('writes the source attribution into every emitted header, and refuses one that ends a comment', async () => {
+		const outDir = await mkdtemp(path.join(tmpdir(), 'fields-codegen-'))
+		dirs.push(outDir)
+		const attribution = 'Glyph data from Acme Icons (MIT).'
+		const { files } = await generateIconManifest({
+			outDir,
+			source: { ...manyIcons(3), attribution, shards: true },
+		})
+		for (const file of files) {
+			expect(await readFile(file, 'utf8')).toMatch(
+				/^\/\* GENERATED[^\n]*\n\/\*! Glyph data from Acme Icons \(MIT\)\. \*\/\n/
+			)
+		}
+		await expect(
+			generateIconManifest({ outDir, source: { ...manyIcons(3), attribution: 'x */ y' } })
+		).rejects.toThrow('attribution may not contain')
+	})
+
 	it('refuses shards without node-data', async () => {
 		const outDir = await mkdtemp(path.join(tmpdir(), 'fields-codegen-'))
 		dirs.push(outDir)

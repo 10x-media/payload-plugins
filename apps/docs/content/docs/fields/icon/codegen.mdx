@@ -21,7 +21,7 @@ await generateIconManifest({
 })
 ```
 
-You describe the icon set as a `source`: either a built-in library name (`'lucide' | 'radix' | 'tabler'`) or a custom object with an `icons` array (each entry a `{ name, tags, categories }`), an optional `importFor` that maps an icon to its dynamic import, optional `nodes` bulk glyph data, and `shards: true` to split `nodes` into shards.
+You describe the icon set as a `source`: either a built-in library name (`'lucide' | 'radix' | 'tabler'`) or a custom object with an `icons` array (each entry a `{ name, tags, categories }`), an optional `importFor` that maps an icon to its dynamic import, optional `nodes` bulk glyph data, `shards: true` to split `nodes` into shards, and an optional `attribution` written into the header of every emitted file as a `/*! */` comment, which bundlers keep, for a set whose license asks for its notice to travel with copies.
 
 The run emits into `outDir`:
 

@@ -71,5 +71,11 @@ export const loadLucideSource = async (
 	const nodes = require('lucide-static/icon-nodes.json') as IconNodeMap
 	// Single icons render from shards of this node-data rather than lucide-react/dynamic,
 	// whose import map holds one module per icon.
-	return { icons, nodes, shards: true }
+	return {
+		attribution:
+			'Glyph data from Lucide (ISC; portions from Feather, MIT). See THIRD_PARTY_NOTICES.md in @10x-media/fields.',
+		icons,
+		nodes,
+		shards: true,
+	}
 }

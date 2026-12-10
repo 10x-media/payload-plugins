@@ -64,5 +64,11 @@ export const loadTablerSource = (): LoadedIconSource => {
 	}
 	// Single icons render from shards of this node-data, so no module per icon is mapped and
 	// @tabler/icons-react is not needed to render at all.
-	return { icons, nodes, shards: true }
+	return {
+		attribution:
+			'Glyph data from Tabler Icons (MIT). See THIRD_PARTY_NOTICES.md in @10x-media/fields.',
+		icons,
+		nodes,
+		shards: true,
+	}
 }

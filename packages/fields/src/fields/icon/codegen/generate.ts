@@ -56,7 +56,7 @@ const loadSource = async (options: GenerateIconManifestOptions): Promise<LoadedI
 export const generateIconManifest = async (
 	options: GenerateIconManifestOptions
 ): Promise<{ iconCount: number; files: string[] }> => {
-	const { icons: rawIcons, importFor, nodes, shards } = await loadSource(options)
+	const { attribution, icons: rawIcons, importFor, nodes, shards } = await loadSource(options)
 	if (shards && !nodes)
 		throw new Error('shards need node-data: the source asks for shards but has no nodes')
 	const icons = rawIcons
@@ -86,7 +86,7 @@ export const generateIconManifest = async (
 	// Emit every module before writing any, so a specifier or node the emitter
 	// rejects cannot leave the directory holding a new manifest beside a stale
 	// imports map or node-data.
-	const header = generatedHeader(options.regenCommand)
+	const header = generatedHeader(options.regenCommand, attribution)
 	const manifestSource = emitManifestModule(icons, categories, header)
 	const importsSource = importFor ? emitImportsModule(icons, importFor, header) : undefined
 	const nodesSource = nodes ? emitNodesModule(icons, nodes, header) : undefined

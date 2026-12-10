@@ -18,6 +18,11 @@ export type CustomIconSource = {
 	 * icon, so it needs no `importFor`. Requires `nodes`.
 	 */
 	shards?: boolean
+	/**
+	 * Where the glyph data comes from and under which license, written into the header of
+	 * every emitted file: `'Glyph data from Lucide (ISC).'`. May not contain `*\/`.
+	 */
+	attribution?: string
 }
 
 export type IconManifestSource = 'lucide' | 'radix' | 'tabler' | CustomIconSource
@@ -48,4 +53,5 @@ export type LoadedIconSource = {
 	importFor?: (icon: IconMeta) => IconImportSpec
 	nodes?: IconNodeMap
 	shards?: boolean
+	attribution?: string
 }
