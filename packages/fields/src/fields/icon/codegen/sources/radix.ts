@@ -23,6 +23,8 @@ export const loadRadixSource = (): LoadedIconSource => {
 		return { name, tags: name.split('-'), categories: [] }
 	})
 	return {
+		attribution:
+			'Icon data from Radix Icons (MIT). See THIRD_PARTY_NOTICES.md in @10x-media/fields.',
 		icons,
 		importFor: (icon) => {
 			const exportName = exportByName.get(icon.name)

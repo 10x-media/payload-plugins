@@ -1,6 +1,12 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { emitImportsModule, emitManifestModule, emitNodesModule, generatedHeader } from './emit'
+import {
+	emitImportsModule,
+	emitManifestModule,
+	emitNodesModule,
+	emitShardModules,
+	generatedHeader,
+} from './emit'
 import { loadLucideSource } from './sources/lucide'
 import { loadRadixSource } from './sources/radix'
 import { loadTablerSource } from './sources/tabler'
@@ -50,7 +56,9 @@ const loadSource = async (options: GenerateIconManifestOptions): Promise<LoadedI
 export const generateIconManifest = async (
 	options: GenerateIconManifestOptions
 ): Promise<{ iconCount: number; files: string[] }> => {
-	const { icons: rawIcons, importFor, nodes } = await loadSource(options)
+	const { attribution, icons: rawIcons, importFor, nodes, shards } = await loadSource(options)
+	if (shards && !nodes)
+		throw new Error('shards need node-data: the source asks for shards but has no nodes')
 	const icons = rawIcons
 		.map((icon) => ({ ...icon, categories: [...icon.categories].sort(byCodepoint) }))
 		.sort((a, b) => byCodepoint(a.name, b.name))
@@ -78,10 +86,11 @@ export const generateIconManifest = async (
 	// Emit every module before writing any, so a specifier or node the emitter
 	// rejects cannot leave the directory holding a new manifest beside a stale
 	// imports map or node-data.
-	const header = generatedHeader(options.regenCommand)
+	const header = generatedHeader(options.regenCommand, attribution)
 	const manifestSource = emitManifestModule(icons, categories, header)
 	const importsSource = importFor ? emitImportsModule(icons, importFor, header) : undefined
 	const nodesSource = nodes ? emitNodesModule(icons, nodes, header) : undefined
+	const shardSources = shards && nodes ? emitShardModules(icons, nodes, header) : undefined
 	await mkdir(options.outDir, { recursive: true })
 	const files: string[] = []
 	const manifestPath = path.join(options.outDir, 'manifest.ts')
@@ -96,6 +105,22 @@ export const generateIconManifest = async (
 		const nodesPath = path.join(options.outDir, 'nodes.ts')
 		await writeFile(nodesPath, nodesSource)
 		files.push(nodesPath)
+	}
+	// Replaced whole, so a run that emits fewer shards leaves none of the old ones behind.
+	const shardsDir = path.join(options.outDir, 'shards')
+	await rm(shardsDir, { force: true, recursive: true })
+	if (shardSources === undefined) {
+		await rm(path.join(options.outDir, 'shards.ts'), { force: true })
+	} else {
+		const indexPath = path.join(options.outDir, 'shards.ts')
+		await writeFile(indexPath, shardSources.index)
+		files.push(indexPath)
+		await mkdir(shardsDir, { recursive: true })
+		for (const shard of shardSources.shards) {
+			const shardPath = path.join(shardsDir, `${shard.name}.ts`)
+			await writeFile(shardPath, shard.source)
+			files.push(shardPath)
+		}
 	}
 	return { files, iconCount: icons.length }
 }

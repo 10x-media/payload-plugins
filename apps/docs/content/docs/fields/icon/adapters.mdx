@@ -13,7 +13,7 @@ import { radixAdapter } from '@10x-media/fields/icon/adapters/radix'
 import { tablerAdapter } from '@10x-media/fields/icon/adapters/tabler'
 ```
 
-Each adapter has an optional peer dependency on its icon package (`lucide-react`, `@radix-ui/react-icons`, `@tabler/icons-react`); install the ones you use. Manifests are generated from the libraries' own metadata at this package's build time and ship as lazily imported modules, so registering an adapter adds nothing to any eager bundle.
+The Lucide and Tabler adapters need no icon package: their glyphs ship with this package as node-data. The Radix adapter has an optional peer dependency on `@radix-ui/react-icons`. Manifests are generated from the libraries' own metadata at this package's build time and ship as lazily imported modules, so registering an adapter adds nothing to any eager bundle.
 
 Register adapters globally through the plugin, or per field:
 
@@ -43,10 +43,10 @@ export const acmeIcons = defineIconAdapter({
 - `loadManifest` is called on first drawer open, never eagerly, and resolves the generated `manifest`. Its shape is `{ icons: [{ name, tags, categories, label? }], categories: string[] }`.
 - `label` on an icon is optional and replaces the label otherwise derived from its name. Supply it wherever a name is a code rather than words: `HUN` reads as `Hun` without one, and a screen reader announces exactly that. It accepts a per-locale record as well as a string. Every manifest without one is unaffected.
 - `resolveMeta(name, ctx)` is optional and answers one name exactly, serving both validation and label resolution. Supply it for a library whose contents change at runtime; it stays correct where a cached manifest snapshot cannot. See [layers](/fields/icon/layers).
-- `Icon` and `Assets` are import-map component paths (the same string-path convention as every admin component). `Icon` renders one icon by name, lazily; `Assets` loads the manifest for the drawer. An optional `Nodes` path supplies bulk glyph data for fast inline-SVG drawer rendering; omit it for libraries the drawer renders through the per-icon `Icon` component (Radix does). The first-party adapters are the reference implementation for these components.
+- `Icon` and `Assets` are import-map component paths (the same string-path convention as every admin component). `Icon` renders one icon by name, lazily (Lucide and Tabler load the shard of node-data that holds it); `Assets` loads the manifest for the drawer. An optional `Nodes` path supplies bulk glyph data for fast inline-SVG drawer rendering; omit it for libraries the drawer renders through the per-icon `Icon` component (Radix does). The first-party adapters are the reference implementation for these components.
 
 ### Labels an editor sees
 
 Where a library supplies `label`, the drawer deliberately shows two different things. The **accessible name** carries the label alone, so a screen reader browsing a country library announces "Hungary" rather than "Hungary HUN" across every cell. The **tooltip** shows the label with the raw name beside it, because that tooltip is the only place an editor can discover that "Hungary" stores as `flag:HUN`, which they need in order to write frontend code against the value.
 
-Hand-writing a manifest for a large library is busywork; [codegen](/fields/icon/codegen) generates the manifest, and the per-icon import map those components load, from an icon set you describe.
+Hand-writing a manifest for a large library is busywork; [codegen](/fields/icon/codegen) generates the manifest, and the shards or per-icon import map those components load, from an icon set you describe.

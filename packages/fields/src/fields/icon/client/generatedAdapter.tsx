@@ -2,7 +2,8 @@
 
 import type { ComponentType, CSSProperties } from 'react'
 import React, { Suspense, useEffect, useRef } from 'react'
-import type { IconManifest, IconNodeMap } from '../../../types'
+import type { IconManifest, IconNode, IconNodeMap } from '../../../types'
+import { createGlyphComponent, type GlyphStyle } from '../react/glyph'
 import type {
 	AdapterAssetsProps,
 	AdapterIconProps,
@@ -50,6 +51,85 @@ type CreateArgs = {
 }
 
 const Empty: GeneratedIconComponent = () => null
+
+/** Loads a library's manifest once and hands it back through `onReady`. */
+const createAssets = (
+	loadManifest: () => Promise<IconManifest>
+): ComponentType<AdapterAssetsProps> => {
+	const Assets: ComponentType<AdapterAssetsProps> = ({ onReady }) => {
+		const onReadyRef = useRef(onReady)
+		onReadyRef.current = onReady
+		useEffect(() => {
+			let live = true
+			void loadManifest().then((manifest) => {
+				if (live) {
+					onReadyRef.current(manifest)
+				}
+			})
+			return () => {
+				live = false
+			}
+		}, [])
+		return null
+	}
+	return Assets
+}
+
+/** Suspends on a per-name lazy component, with a placeholder the icon's size while it loads. */
+const createLazyIcon = (
+	lazyFor: (name: string) => ComponentType<{ className?: string; size: number }>
+): ComponentType<AdapterIconProps> => {
+	const Icon: ComponentType<AdapterIconProps> = ({ className, name, size = 20 }) => {
+		const Component = lazyFor(name)
+		return (
+			<Suspense
+				fallback={
+					<span
+						aria-hidden
+						className="tenx-icon-placeholder"
+						style={{ height: size, width: size }}
+					/>
+				}
+			>
+				<Component className={className} size={size} />
+			</Suspense>
+		)
+	}
+	return Icon
+}
+
+/**
+ * Builds the `Icon`/`Assets` pair for an adapter whose glyphs come from generated
+ * shards of node-data. Showing one icon loads the shard that holds it and draws it with
+ * the library's `GlyphStyle`, so a library is tens of chunks rather than one per icon,
+ * and each glyph renders the markup the library's own component would.
+ */
+export const createShardedAdapterComponents = ({
+	loadIconNodes,
+	loadManifest,
+	style,
+}: {
+	loadIconNodes: (name: string) => Promise<IconNode[] | null>
+	loadManifest: () => Promise<IconManifest>
+	style: GlyphStyle
+}): {
+	Assets: ComponentType<AdapterAssetsProps>
+	Icon: ComponentType<AdapterIconProps>
+} => {
+	const cache = new Map<string, ComponentType<{ className?: string; size: number }>>()
+	const lazyFor = (name: string) => {
+		let component = cache.get(name)
+		if (!component) {
+			component = React.lazy(async () => {
+				const nodes = await loadIconNodes(name)
+				return { default: nodes ? createGlyphComponent(name, nodes, style) : Empty }
+			})
+			cache.set(name, component)
+		}
+		return component
+	}
+	return { Assets: createAssets(loadManifest), Icon: createLazyIcon(lazyFor) }
+}
 
 /**
  * Builds the `Icon`/`Assets` pair for an adapter whose glyphs come from a

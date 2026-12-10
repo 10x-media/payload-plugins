@@ -1,11 +1,11 @@
+import { createGlyphComponent } from '../../react/glyph'
 import type { IconRendererAdapter } from '../../react/types'
+import { tablerGlyphStyle } from './glyphStyle'
 
 export const tablerRenderer = (): IconRendererAdapter => ({
 	slug: 'tabler',
 	loadIcon: async (name) => {
-		const imports = (await import('./generated/imports')).iconImports
-		const load = imports[name]
-		if (!load) return null
-		return (await load()).default
+		const nodes = await (await import('./generated/shards')).loadIconNodes(name)
+		return nodes ? createGlyphComponent(name, nodes, tablerGlyphStyle) : null
 	},
 })

@@ -69,11 +69,14 @@ describe('bundled library rendering is unchanged', () => {
 		)
 	})
 
+	// Retaken when the codegen began dropping Tabler's invisible canvas box, which six
+	// glyphs (cookie, cookie-man, copy-check, copy-minus, copy-plus, copy-x) still carried
+	// and @tabler/icons-react never drew. Nothing visible changed.
 	it('renders every tabler glyph identically', async () => {
 		const { nodes } = await import('./tabler/generated/nodes')
 		expect(Object.keys(nodes).length).toBeGreaterThan(4000)
 		expect(hashGlyphs(nodes)).toBe(
-			'98de3badb7d09f26bb4bf141c27d8a668839edc50bd2963f89a03fcf20dcf9b1'
+			'89816fd6462c11c9d59ab8d0448a2d35b513a76ed5845bd82beb381bd824468a'
 		)
 	})
 

@@ -1,9 +1,9 @@
 ---
 title: Codegen
-description: Generate a manifest and per-icon import map for any icon set, for use in a custom adapter.
+description: Generate a manifest, node-data shards or a per-icon import map for any icon set, for use in a custom adapter.
 ---
 
-`@10x-media/fields/icon/codegen` generates the artifacts an [adapter](/fields/icon/adapters) needs: a manifest (names, tags, categories for browsing and validation) and, optionally, a per-icon import map (for lazy loading) and bulk glyph node-data (for fast drawer rendering). Run it at build time in your project and commit the output next to your adapter.
+`@10x-media/fields/icon/codegen` generates the artifacts an [adapter](/fields/icon/adapters) needs: a manifest (names, tags, categories for browsing and validation) and, optionally, bulk glyph node-data (for fast drawer rendering), shards of that node-data or a per-icon import map (for rendering one icon lazily). Run it at build time in your project and commit the output next to your adapter.
 
 ```ts title="scripts/generate-acme-icons.ts"
 import { generateIconManifest } from '@10x-media/fields/icon/codegen'
@@ -21,13 +21,16 @@ await generateIconManifest({
 })
 ```
 
-You describe the icon set as a `source`: either a built-in library name (`'lucide' | 'radix' | 'tabler'`) or a custom object with an `icons` array (each entry a `{ name, tags, categories }`), an optional `importFor` that maps an icon to its dynamic import, and optional `nodes` bulk glyph data.
+You describe the icon set as a `source`: either a built-in library name (`'lucide' | 'radix' | 'tabler'`) or a custom object with an `icons` array (each entry a `{ name, tags, categories }`), an optional `importFor` that maps an icon to its dynamic import, optional `nodes` bulk glyph data, `shards: true` to split `nodes` into shards, and an optional `attribution` written into the header of every emitted file as a `/*! */` comment, which bundlers keep, for a set whose license asks for its notice to travel with copies.
 
 The run emits into `outDir`:
 
 - `manifest.ts` always, exporting a lazily importable `manifest`.
 - `imports.ts` when `importFor` is set, exporting an `iconImports` map of name to dynamic import.
 - `nodes.ts` when `nodes` is set, for inline-SVG drawer rendering (omit it for libraries the drawer renders through the per-icon `Icon` component, like Radix).
+- `shards.ts` and `shards/` when `shards` is set, exporting `loadIconNodes(name)`, which imports only the shard holding that icon (about 150 icons each). `shards/` is replaced whole on every run.
+
+Prefer shards to `importFor` for a large set. A bundler compiles and caches every `import()` target as a chunk of its own, so an import map of thousands of icons becomes thousands of chunks in each graph that renders an icon; shards keep it to tens. The first-party Lucide and Tabler adapters render from shards.
 
 Icon names are validated as kebab-case, de-duplicated, and sorted, so committed output is byte-stable across machines. `allowMissingCategories` lets a source that cannot fetch category metadata emit without categories (off by default, so a broken run fails loudly instead of dropping categories silently).
 
@@ -45,7 +48,7 @@ export const acmeIconsAdapter = defineIconAdapter({
 })
 ```
 
-The `Icon` component resolves a name through the generated `iconImports` map (a `React.lazy` per entry for the client, an awaited import for RSC).
+The `Icon` component resolves a name through the generated `iconImports` map (a `React.lazy` per entry for the client, an awaited import for RSC), or through `loadIconNodes` and an inline SVG when you emit shards; `lucide/client.tsx` and `lucide/renderer.ts` in this package show the shard path.
 
 ## In-house SVG sets
 

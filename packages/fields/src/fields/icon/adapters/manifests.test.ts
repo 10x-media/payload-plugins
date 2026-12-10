@@ -72,13 +72,26 @@ describe('committed adapter manifests', () => {
 		expect(Object.keys(iconImports).length).toBe(manifest.icons.length)
 	})
 
-	it('tabler manifest is well formed and has an imports map', async () => {
+	it('tabler manifest is well formed', async () => {
 		const { manifest } = await import('./tabler/generated/manifest')
 		assertManifestShape(manifest, 4000)
 		expect(manifest.categories.length).toBeGreaterThan(0)
-		const { iconImports } = await import('./tabler/generated/imports')
-		expect(Object.keys(iconImports).length).toBe(manifest.icons.length)
-		expect(iconImports.heart).toBeDefined()
+	})
+
+	// Single icons render from shards, so these libraries map no module per icon.
+	it.each(['lucide', 'tabler'])('%s renders single icons from shards', async (slug) => {
+		expect(existsSync(join(here, `${slug}/generated/shards.ts`))).toBe(true)
+		expect(existsSync(join(here, `${slug}/generated/imports.ts`))).toBe(false)
+		const { manifest } = (await import(`./${slug}/generated/manifest.ts`)) as {
+			manifest: IconManifest
+		}
+		const { nodes } = (await import(`./${slug}/generated/nodes.ts`)) as { nodes: IconNodeMap }
+		const { loadIconNodes } = (await import(`./${slug}/generated/shards.ts`)) as {
+			loadIconNodes: (name: string) => Promise<IconNodeMap[string] | null>
+		}
+		for (const icon of manifest.icons) {
+			expect(await loadIconNodes(icon.name)).toEqual(nodes[icon.name])
+		}
 	})
 
 	it('tabler node-data covers the manifest for inline drawer rendering', async () => {

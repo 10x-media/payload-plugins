@@ -3,7 +3,9 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { GENERATED_HEADER } from './emit'
+import type { IconNodeMap } from '../../../types'
+import { SHARD_OF_SOURCE, shardOf } from '../shared/shard'
+import { GENERATED_HEADER, shardFileName } from './emit'
 import { generateIconManifest } from './generate'
 
 const dirs: string[] = []
@@ -203,5 +205,74 @@ describe('generateIconManifest', () => {
 				},
 			})
 		).rejects.toThrow('duplicate icon name')
+	})
+
+	const manyIcons = (count: number) => {
+		const icons = Array.from({ length: count }, (_, index) => ({
+			name: `icon-${index}`,
+			tags: [],
+			categories: [],
+		}))
+		const nodes = Object.fromEntries(
+			icons.map((icon, index) => [icon.name, [['path', { d: `M${index} 0h1` }]]])
+		) as IconNodeMap
+		return { icons, nodes }
+	}
+
+	it('emits shards that load every icon back, and replaces old shards whole', async () => {
+		const outDir = await mkdtemp(path.join(tmpdir(), 'fields-codegen-'))
+		dirs.push(outDir)
+		const large = manyIcons(400)
+		await generateIconManifest({ outDir, source: { ...large, shards: true } })
+		expect(existsSync(path.join(outDir, 'shards', 's2.ts'))).toBe(true)
+		const index = await readFile(path.join(outDir, 'shards.ts'), 'utf8')
+		expect(index).toContain(SHARD_OF_SOURCE)
+		// Every icon sits in the shard the inlined function picks, so the runtime finds it.
+		for (const icon of large.icons) {
+			const shard = shardFileName(shardOf(icon.name, 3), 3)
+			const source = await readFile(path.join(outDir, 'shards', `${shard}.ts`), 'utf8')
+			expect(source).toContain(`"${icon.name}":`)
+		}
+		const small = manyIcons(10)
+		const result = await generateIconManifest({ outDir, source: { ...small, shards: true } })
+		expect(result.files.map((file) => path.basename(file))).toEqual([
+			'manifest.ts',
+			'nodes.ts',
+			'shards.ts',
+			's0.ts',
+		])
+		expect(existsSync(path.join(outDir, 'shards', 's2.ts'))).toBe(false)
+		await generateIconManifest({ outDir, source: small })
+		expect(existsSync(path.join(outDir, 'shards.ts'))).toBe(false)
+		expect(existsSync(path.join(outDir, 'shards'))).toBe(false)
+	})
+
+	it('writes the source attribution into every emitted header, and refuses one that ends a comment', async () => {
+		const outDir = await mkdtemp(path.join(tmpdir(), 'fields-codegen-'))
+		dirs.push(outDir)
+		const attribution = 'Glyph data from Acme Icons (MIT).'
+		const { files } = await generateIconManifest({
+			outDir,
+			source: { ...manyIcons(3), attribution, shards: true },
+		})
+		for (const file of files) {
+			expect(await readFile(file, 'utf8')).toMatch(
+				/^\/\* GENERATED[^\n]*\n\/\*! Glyph data from Acme Icons \(MIT\)\. \*\/\n/
+			)
+		}
+		await expect(
+			generateIconManifest({ outDir, source: { ...manyIcons(3), attribution: 'x */ y' } })
+		).rejects.toThrow('attribution may not contain')
+	})
+
+	it('refuses shards without node-data', async () => {
+		const outDir = await mkdtemp(path.join(tmpdir(), 'fields-codegen-'))
+		dirs.push(outDir)
+		await expect(
+			generateIconManifest({
+				outDir,
+				source: { icons: [{ name: 'solo', tags: [], categories: [] }], shards: true },
+			})
+		).rejects.toThrow('shards need node-data')
 	})
 })
