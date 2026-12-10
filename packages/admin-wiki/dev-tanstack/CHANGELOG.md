@@ -1,5 +1,12 @@
 # @10x-media/admin-wiki-dev-tanstack
 
+## 0.0.1-alpha.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @10x-media/fields@4.0.0-alpha.5
+
 ## 0.0.1-alpha.4
 
 ### Patch Changes
