@@ -51,7 +51,7 @@ Payload serves the stream itself at `POST /api/conversations/<instance>/events`.
 2. **A write in the same process.** The write calls `publish`, and the connections of that process that follow the key hear about it at once.
 3. **A write in another process.** It arrives through the **bus** (see below).
 4. **Channel filtering.** Each connection hears only its keys, and only in the channels its tokens allow. A customer is never signalled about an internal note.
-5. **Resuming after a drop.** The client reconnects with backoff (1, 2, 5, 10, 30 s). It sends the time of its last news, and the server replays what changed since then.
+5. **Resuming after a drop.** The client reconnects with backoff (1, 2, 5, 10, 30 s). It sends the time of its last news, and the server replays what changed since then. A 401 (the user signed out) stops the tries until the keys are watched again with fresh tokens, so a forgotten tab does not keep knocking.
 6. **While the stream is down.** Each tab polls. While the stream is up, polling is off.
 
 On a website, pass the client half yourself:
