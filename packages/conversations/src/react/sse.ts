@@ -36,7 +36,9 @@ export const parseEvents = (
 /**
  * The stream of the server's `sseTransport()`. Reconnects with backoff after
  * a drop and resumes from the last news, so nothing is missed in between; a
- * 404 (no stream on the server) ends the tries for the page's life.
+ * 404 (no stream on the server) ends the tries for the page's life, and a 401
+ * (signed out) until the keys are watched again, which a sign-in brings with
+ * fresh tokens.
  */
 export const createSseSource = ({
 	env,
@@ -54,6 +56,7 @@ export const createSseSource = ({
 	let stream: AbortController | null = null
 	let failures = 0
 	let unsupported = false
+	let signedOut = false
 	let destroyed = false
 	let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -106,11 +109,12 @@ export const createSseSource = ({
 		} catch (error) {
 			if (controller.signal.aborted) return
 			if (error instanceof ConversationsRequestError && error.status === 404) unsupported = true
+			if (error instanceof ConversationsRequestError && error.status === 401) signedOut = true
 		}
 		if (stream !== controller || destroyed) return
 		stream = null
 		handlers.health(false)
-		if (unsupported) return
+		if (unsupported || signedOut) return
 		schedule(BACKOFF_MS[Math.min(failures, BACKOFF_MS.length - 1)] ?? 30_000)
 		failures++
 	}
@@ -124,6 +128,7 @@ export const createSseSource = ({
 		watch: (entries, from) => {
 			watched = entries
 			since = from
+			signedOut = false
 			// Several changes in a row make one reconnect.
 			if (!unsupported) schedule(RECONNECT_DEBOUNCE_MS)
 		},
