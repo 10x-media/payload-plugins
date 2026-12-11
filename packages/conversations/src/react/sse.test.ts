@@ -141,4 +141,26 @@ describe('sse client transport', () => {
 		streamer.destroy()
 		expect(fallback.destroy).toHaveBeenCalled()
 	})
+
+	it('stops reconnecting when signed out until the keys are watched again', async () => {
+		const { events, fallback, runTimers, streamer } = setup()
+		events.mockRejectedValueOnce(new ConversationsRequestError('Unauthorized', 401))
+		streamer.watch([{ key: 'a', token: 't:a' }], '2026-01-01T00:00:00.000Z')
+		await runTimers()
+		await runTimers()
+		expect(events).toHaveBeenCalledTimes(1)
+		expect(fallback.watch).toHaveBeenLastCalledWith(
+			[{ key: 'a', token: 't:a' }],
+			'2026-01-01T00:00:00.000Z'
+		)
+
+		// Signed in again: fresh tokens reopen the stream.
+		streamer.watch([{ key: 'a', token: 't:a2' }], '2026-01-01T00:00:00.000Z')
+		await runTimers()
+		expect(events).toHaveBeenCalledTimes(2)
+		expect(events).toHaveBeenLastCalledWith(
+			{ since: '2026-01-01T00:00:00.000Z', tokens: ['t:a2'] },
+			expect.any(AbortSignal)
+		)
+	})
 })
