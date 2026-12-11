@@ -176,6 +176,7 @@
 		"conversations-initial-beta",
 		"conversations-locales",
 		"conversations-server-function",
+		"conversations-stream-signed-out",
 		"dedupe-access-and-scans",
 		"dedupe-initial",
 		"dedupe-merge-sections",
