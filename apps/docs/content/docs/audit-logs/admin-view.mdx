@@ -46,7 +46,7 @@ Values inside one filter match any of them; the filters combine with AND.
 | Event | Create, update and delete, then auth and custom events, each either as a whole ("All custom events") or by type. Custom types come from [`logs.eventTypes`](/audit-logs/configuration#eventtypes) and the keys of `view.components.customEvents`; any other can be typed in. |
 | Collection | Collections and globals, labelled from their config. Payload's own bookkeeping collections (`payload-preferences`, `payload-locked-documents`, `payload-kv` and the like) are not offered. |
 | User | Pick users from the list drawer, as a relationship field does, or type an id, which is how you find the work of a deleted account. |
-| Date | Presets for the last 24 hours, 7 days and 30 days fill the From date; From and To can also be set directly. |
+| Date | Presets for the last 24 hours, 7 days and 30 days fill the From date; From and To can also be set directly, and cover the whole day in your timezone. |
 | More filters | Documents (picked from the drawer, or typed as an id for a deleted one), changed fields, groups, and the API an entry came through. Group is present when `logs.group` is enabled. API offers `REST`, `GraphQL`, `local` and your [`logs.payloadAPIs`](/audit-logs/configuration#payloadapis); any other value can be typed. |
 
 The collection name on a row links to the document the entry is about, and, when the entry has a group, the expanded row links to every other entry sharing it.
