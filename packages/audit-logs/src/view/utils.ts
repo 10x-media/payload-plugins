@@ -36,6 +36,19 @@ export const rangeStart = (range: DateRange, now: number = Date.now()): string =
 	new Date(now - RANGE_MS[range]).toISOString()
 
 /**
+ * When a picked day starts (`dateFrom`) or ends (`dateTo`) in the viewer's timezone.
+ * Payload's day picker hands a day back as about noon UTC, so its UTC date is the day
+ * whatever the viewer's offset. The end is counted back from the next day because 23:59
+ * comes twice, or not at all, where the clocks change at midnight.
+ */
+export const dayBound = (picked: Date, field: 'dateFrom' | 'dateTo'): string => {
+	const startOf = (day: number) =>
+		new Date(picked.getUTCFullYear(), picked.getUTCMonth(), day).getTime()
+	const day = picked.getUTCDate()
+	return new Date(field === 'dateFrom' ? startOf(day) : startOf(day + 1) - 1).toISOString()
+}
+
+/**
  * The preset a `dateFrom` was set from, while it still matches within 1% of the
  * preset's window, so the Date pill keeps reading "Last 7 days" until it clearly
  * no longer is.

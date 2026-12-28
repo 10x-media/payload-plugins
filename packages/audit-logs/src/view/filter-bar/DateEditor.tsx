@@ -4,7 +4,7 @@ import { DatePicker, PillSelector } from '@payloadcms/ui'
 import { keys } from '../../translations/keys'
 import { useTranslation } from '../../translations/useTranslation'
 import type { Filters } from '../types'
-import { type DateRange, matchingRange, rangeStart } from '../utils'
+import { type DateRange, dayBound, matchingRange, rangeStart } from '../utils'
 import type { EditorProps } from './types'
 import { formatDatePill } from './utils'
 
@@ -16,10 +16,14 @@ const PRESETS: { key: (typeof keys)[keyof typeof keys]; range: DateRange }[] = [
 	{ key: keys.dateLast30d, range: '30d' },
 ]
 
-const toISO = (value: unknown): string | undefined => {
-	if (value instanceof Date) return value.toISOString()
+const toISO = (value: unknown, field: 'dateFrom' | 'dateTo'): string | undefined => {
+	if (value instanceof Date) return dayBound(value, field)
 	return typeof value === 'string' && value ? value : undefined
 }
+
+/** The picker gives the next picked day the time of its value, and some nights skip an hour. */
+const atNoon = (iso: string | undefined): Date | string =>
+	iso ? new Date(new Date(iso).setHours(12, 0, 0, 0)) : ''
 
 /**
  * One date range, with presets as shortcuts: a preset fills From relative to now
@@ -36,7 +40,7 @@ export function DateEditor({ setStaged, staged }: EditorProps) {
 		)
 
 	const setDate = (field: 'dateFrom' | 'dateTo', value: unknown) =>
-		setStaged((f): Filters => ({ ...f, [field]: toISO(value) }))
+		setStaged((f): Filters => ({ ...f, [field]: toISO(value, field) }))
 
 	return (
 		<div className="al-date-editor">
@@ -59,7 +63,7 @@ export function DateEditor({ setStaged, staged }: EditorProps) {
 					<DatePicker
 						onChange={(value) => setDate('dateFrom', value)}
 						placeholder={t(keys.startDate)}
-						value={staged.dateFrom ?? ''}
+						value={atNoon(staged.dateFrom)}
 					/>
 				</div>
 				<div className="al-date-editor__date">
@@ -67,7 +71,7 @@ export function DateEditor({ setStaged, staged }: EditorProps) {
 					<DatePicker
 						onChange={(value) => setDate('dateTo', value)}
 						placeholder={t(keys.endDate)}
-						value={staged.dateTo ?? ''}
+						value={atNoon(staged.dateTo)}
 					/>
 				</div>
 			</div>

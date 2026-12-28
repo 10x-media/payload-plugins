@@ -4,6 +4,7 @@ import {
 	apiBadgeClass,
 	apiLabel,
 	buildParams,
+	dayBound,
 	formatValue,
 	isLongValue,
 	matchingRange,
@@ -155,6 +156,21 @@ describe('rangeStart', () => {
 		expect(rangeStart('24h', now)).toBe('2026-10-01T12:00:00.000Z')
 		expect(rangeStart('7d', now)).toBe('2026-09-25T12:00:00.000Z')
 		expect(rangeStart('30d', now)).toBe('2026-09-02T12:00:00.000Z')
+	})
+})
+
+describe('dayBound', () => {
+	it('starts the day at midnight where the viewer is', () => {
+		const picked = new Date('2026-10-02T12:00:00.000Z')
+		expect(dayBound(picked, 'dateFrom')).toBe(new Date(2026, 9, 2).toISOString())
+	})
+
+	it('ends every day of a year right before the next one starts', () => {
+		const picked = (day: number) => new Date(Date.UTC(2026, 0, day, 12))
+		for (let day = 1; day <= 365; day++) {
+			const end = Date.parse(dayBound(picked(day), 'dateTo'))
+			expect(Date.parse(dayBound(picked(day + 1), 'dateFrom')) - end).toBe(1)
+		}
 	})
 })
 
