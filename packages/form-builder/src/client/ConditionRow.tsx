@@ -148,7 +148,7 @@ const ConditionValue = ({
 		return (
 			<ReactSelect
 				options={options}
-				value={options.find((option) => String(option.value) === String(value)) ?? options[0]}
+				value={options.find((option) => String(option.value) === String(value)) ?? []}
 				isClearable={false}
 				onChange={handleBooleanChange}
 			/>
